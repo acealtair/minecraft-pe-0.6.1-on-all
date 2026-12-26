@@ -74,7 +74,8 @@ public:
 		_buildMovement(0),
 		_sentFirstRemove(false),
 		_canDestroy(false),
-		_forceCanUse(false)
+		_forceCanUse(false),
+		sideJumpArea(0)
 	{
 		_area.deleteMe = false;
 		setSensitivity(sensitivity);
@@ -129,6 +130,7 @@ public:
 			_area.include(&screenArea);
 			_area.exclude(&moveArea);
 			_area.exclude(&inventoryArea);
+			if (sideJumpArea) _area.exclude(sideJumpArea);
 #ifdef __APPLE__
             _area.exclude(&pauseArea);
 #endif /*__APPLE__*/
@@ -362,6 +364,7 @@ public:
 	RectangleArea joyTouchArea;
 	RectangleArea inventoryArea;
     RectangleArea pauseArea;
+	IArea* sideJumpArea;
 
 private:
 	IInputHolder* _holder;
@@ -427,6 +430,7 @@ public:
 		_move.onConfigChanged(c);
 		_turnBuild.moveArea = _move.getRectangleArea();
 		_turnBuild.pauseArea = _move.getPauseRectangleArea();
+		_turnBuild.sideJumpArea = _move.getSideJumpArea();
 		_turnBuild.inventoryArea = _mc->gui.getRectangleArea( _mc->options.getBooleanValue(OPTIONS_IS_LEFT_HANDED)? 1 : -1 );
 		_turnBuild.setSensitivity(c.options->getBooleanValue(OPTIONS_IS_JOY_TOUCH_AREA)? 1.8f : 1.0f);
 		((ITurnInput*)&_turnBuild)->onConfigChanged(c);

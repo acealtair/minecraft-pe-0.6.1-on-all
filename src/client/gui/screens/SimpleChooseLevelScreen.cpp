@@ -14,9 +14,12 @@ SimpleChooseLevelScreen::SimpleChooseLevelScreen(const std::string& levelName)
 :   bOptions(nullptr),
     bWorld(),
     showOptions(false),
+    showRules(false),
+    bCrouchRule(nullptr),
+    bRulesDone(nullptr),
     bHeader(nullptr),
     bGamemode(nullptr),
-    bCheats(nullptr),
+    bRules(nullptr),
     bBack(nullptr),
     bCreate(nullptr),
     levelName(levelName),
@@ -32,7 +35,9 @@ SimpleChooseLevelScreen::~SimpleChooseLevelScreen()
 {
     if (bHeader) delete bHeader;
     delete bGamemode;
-    delete bCheats;
+    delete bRules;
+    delete bCrouchRule;
+    delete bRulesDone;
     delete bBack;
     delete bCreate;
     delete bOptions;
@@ -64,22 +69,22 @@ void SimpleChooseLevelScreen::init()
     }
     if (minecraft->options.getIntValue(OPTIONS_MENU_STYLE) != 2) {
         bGamemode = new Touch::TButton(1, I18n::get("selectWorld.gameMode.survival"));
-        bCheats  = new Touch::TButton(4, "Cheats: Off");
+        bRules   = new Touch::TButton(4, "World rules");
         bCreate  = new Touch::TButton(3, I18n::get("selectWorld.create"));
     } else {
         bGamemode = new Button(1, I18n::get("selectWorld.gameMode.survival"));
-        bCheats  = new Button(4, "Cheats: Off");
+        bRules   = new Button(4, "World rules");
         bCreate  = new Button(3, I18n::get("Create"));
     }
 
     buttons.push_back(bHeader);
     buttons.push_back(bBack);
     buttons.push_back(bGamemode);
-    buttons.push_back(bCheats);
+    buttons.push_back(bRules);
     buttons.push_back(bCreate);
 
     tabButtons.push_back(bGamemode);
-    tabButtons.push_back(bCheats);
+    tabButtons.push_back(bRules);
     tabButtons.push_back(bBack);
     tabButtons.push_back(bCreate);
 
@@ -91,6 +96,12 @@ void SimpleChooseLevelScreen::init()
         bWorld[i] = touch ? (Button*) new Touch::TButton(10 + i, "") : new Button(10 + i, "");
         buttons.push_back(bWorld[i]);
         tabButtons.push_back(bWorld[i]);
+    }
+    bCrouchRule = touch ? (Button*) new Touch::TButton(30, "") : new Button(30, "");
+    bRulesDone = touch ? (Button*) new Touch::TButton(31, "Done") : new Button(31, "Done");
+    for (Button* b : { bCrouchRule, bRulesDone }) {
+        buttons.push_back(b);
+        tabButtons.push_back(b);
     }
     updateOptionLabels();
 
@@ -110,6 +121,10 @@ void SimpleChooseLevelScreen::updateOptionLabels()
     bWorld[5]->msg = world.noVegetation ? "Vegetation: Off" : "Vegetation: On";
     bWorld[6]->msg = world.bigTrees ? "Big Tree (I hate myself): On" : "Big Tree (I hate myself): Off";
     bWorld[7]->msg = "Done";
+    bWorld[9]->msg = world.noPassive ? "Passive mobs: Off" : "Passive mobs: On";
+    bWorld[10]->msg = world.noHostile ? "Hostile mobs: Off" : "Hostile mobs: On";
+    bWorld[11]->msg = cheatsEnabled ? "Cheats: On" : "Cheats: Off";
+    bCrouchRule->msg = world.crouchSprint ? "Crouch and sprint: On" : "Crouch and sprint: Off";
 }
 
 void SimpleChooseLevelScreen::setupPositions()
@@ -144,11 +159,11 @@ void SimpleChooseLevelScreen::setupPositions()
     const int totalButtonWidth = buttonWidth * 3 + buttonSpacing * 2;
 
     bGamemode->width = buttonWidth;
-    bCheats->width = buttonWidth;
+    bRules->width = buttonWidth;
     bOptions->width = buttonWidth;
 
     bGamemode->x = centerX - totalButtonWidth / 2;
-    bCheats->x = bGamemode->x + buttonWidth + buttonSpacing;
+    bRules->x = bGamemode->x + buttonWidth + buttonSpacing;
 
     // compute vertical centre for buttons in remaining space
     {
@@ -159,40 +174,53 @@ void SimpleChooseLevelScreen::setupPositions()
         if (availHeight < 0) availHeight = 0;
         int y = availTop + (availHeight - bGamemode->height) / 2;
         bGamemode->y = y;
-        bCheats->y = y;
+        bRules->y = y;
         bOptions->y = y;
     }
-    bOptions->x = bCheats->x + buttonWidth + buttonSpacing;
+    bOptions->x = bRules->x + buttonWidth + buttonSpacing;
 
     bCreate->width = 100;
     bCreate->x = centerX - bCreate->width / 2;
     int bottomPadding = 20;
     bCreate->y = height - bottomPadding - bCreate->height;
 
-    // two columns: toggles first, then the water slider row and "Done"
-    static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6 };
-    for (int k = 0; k < 8; k++) {
+    // two columns: the toggles, then the water slider row and "Done"
+    static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6, 9, 10, 11 };
+    const int rowHeight = 19;
+    for (int k = 0; k < 11; k++) {
         Button* b = bWorld[order[k]];
         b->width = 164;
+        b->height = rowHeight - 1;
         b->x = (k % 2 == 0) ? centerX - 166 : centerX + 2;
-        b->y = buttonHeight + 4 + (k / 2) * (b->height + 3);
+        b->y = buttonHeight + 2 + (k / 2) * rowHeight;
     }
-    const int lastRow = buttonHeight + 4 + 4 * (bWorld[0]->height + 3);
-    waterSlider.x = showOptions ? centerX - 166 : -10000;
-    waterSlider.y = lastRow + 4;
-    waterSlider.width = 190;
+    // the slider fills the free cell next to the last toggle
+    waterSlider.x = showOptions ? centerX + 2 : -10000;
+    waterSlider.y = buttonHeight + 2 + 5 * rowHeight;
+    waterSlider.width = 164;
     waterSlider.height = 18;
     bWorld[7]->width = 120;
-    bWorld[7]->x = centerX + 44;
-    bWorld[7]->y = lastRow;
+    bWorld[7]->x = centerX - 60;
+    bWorld[7]->y = buttonHeight + 4 + 6 * rowHeight;
 
-    // only one page is shown: move the other one off screen
+    bCrouchRule->width = 180;
+    bCrouchRule->x = centerX - 90;
+    bCrouchRule->y = buttonHeight + 20;
+    bRulesDone->width = 120;
+    bRulesDone->x = centerX - 60;
+    bRulesDone->y = height - 20 - bRulesDone->height;
+
+    // only one page is shown: move the others off screen
     const int away = -10000;
-    if (showOptions) {
-        bGamemode->x = bCheats->x = bOptions->x = bCreate->x = away;
+    if (showOptions || showRules) {
+        bGamemode->x = bRules->x = bOptions->x = bCreate->x = away;
         tLevelName.x = tSeed.x = away;
-    } else {
+    }
+    if (!showOptions) {
         for (auto* b : bWorld) b->x = away;
+    }
+    if (!showRules) {
+        bCrouchRule->x = bRulesDone->x = away;
     }
 }
 
@@ -216,13 +244,16 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
         modeDesc = "Unlimited resources and flying";
     }
     if (showOptions) waterSlider.render(minecraft, xm, ym);
-    if (modeDesc && !showOptions) {
+    if (modeDesc && !showOptions && !showRules) {
         drawCenteredString(minecraft->font, modeDesc, width / 2, bGamemode->y + bGamemode->height + 4, 0xffcccccc);
     }
 
-    if (!showOptions) drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
-    if (!showOptions) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions && !showRules) drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions && !showRules) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
 
+    if (showRules) {
+        drawCenteredString(minecraft->font, "Sprint, crouch button, jump on the right", width / 2, bCrouchRule->y + bCrouchRule->height + 6, 0xffcccccc);
+    }
     Screen::render(xm, ym, a);
     glDisable2(GL_BLEND);
 }
@@ -278,6 +309,20 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         return;
     }
 
+    if (button == bRules || button == bRulesDone) {
+        showRules = (button == bRules);
+        tLevelName.loseFocus(minecraft);
+        tSeed.loseFocus(minecraft);
+        setupPositions();
+        return;
+    }
+
+    if (button == bCrouchRule) {
+        world.crouchSprint = !world.crouchSprint;
+        updateOptionLabels();
+        return;
+    }
+
     for (int i = 0; i < OPTION_BUTTONS; i++) {
         if (i == 7 || button != bWorld[i]) continue;
         if (i == 0) world.flat = !world.flat;
@@ -288,6 +333,9 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         if (i == 5) world.noVegetation = !world.noVegetation;
         if (i == 6) world.bigTrees = !world.bigTrees;
         if (i == 8) world.noTrees = !world.noTrees;
+        if (i == 9) world.noPassive = !world.noPassive;
+        if (i == 10) world.noHostile = !world.noHostile;
+        if (i == 11) cheatsEnabled = !cheatsEnabled;
         updateOptionLabels();
         return;
     }
@@ -295,12 +343,6 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
     if (button == bGamemode) {
         gamemode ^= 1;
         bGamemode->msg = (gamemode == GameType::Survival) ? "Survival mode" : "Creative mode";
-        return;
-    }
-
-    if (button == bCheats) {
-        cheatsEnabled = !cheatsEnabled;
-        bCheats->msg = cheatsEnabled ? "Cheats: On" : "Cheats: Off";
         return;
     }
 

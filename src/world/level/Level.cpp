@@ -191,8 +191,8 @@ void Level::tick() {
 		if (++_mobSpawnTick >= MobSpawnInterval) {
 			_mobSpawnTick = 0;
 			TIMER_PUSH("mobSpawner");
-			MobSpawner::tick(this,	_spawnEnemies && difficulty > Difficulty::PEACEFUL,
-				_spawnFriendlies && (levelData.getTime() % 400) < MobSpawnInterval);
+			MobSpawner::tick(this,	_spawnEnemies && difficulty > Difficulty::PEACEFUL && !levelData.worldOptions.noHostile,
+				_spawnFriendlies && !levelData.worldOptions.noPassive && (levelData.getTime() % 400) < MobSpawnInterval);
 			TIMER_POP();
 		}
 	}

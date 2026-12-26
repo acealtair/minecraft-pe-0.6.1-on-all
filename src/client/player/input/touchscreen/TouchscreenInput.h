@@ -40,11 +40,17 @@ public:
 
 	const RectangleArea& getRectangleArea();
     const RectangleArea& getPauseRectangleArea();
+	// the right-hand jump button; off screen unless the world rule is on
+	IArea* getSideJumpArea() { return &_sideJump; }
 
 private:
 	void clear();
 
 	RectangleArea _boundingRectangle;
+	RectangleArea _sideJump;
+	float _sideJumpX, _sideJumpY, _sideJumpSize;
+	bool _crouchRule;
+	void placeSideJump();
 
 	bool _keys[NumKeys];
 	Options* _options;

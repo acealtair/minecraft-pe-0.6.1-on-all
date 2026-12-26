@@ -25,6 +25,10 @@ struct WorldOptions
 	bool bigTrees = false;
 	bool noTrees = false;
 	int water = 0;	// 0 = normal, 1 = high, 2 = low, 3 = none
+	bool noPassive = false;
+	bool noHostile = false;
+	// World rule: sprint, sneak button, and jump moved to the right side
+	bool crouchSprint = false;
 };
 
 class LevelSettings

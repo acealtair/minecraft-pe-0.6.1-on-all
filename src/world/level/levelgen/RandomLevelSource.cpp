@@ -550,7 +550,7 @@ for (int i = 0; i < grassCount; i++) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	if (spawnMobs && !level->isClientSide)
+	if (spawnMobs && !options.noPassive && !level->isClientSide)
 		MobSpawner::postProcessSpawnMobs(level, biome, xo + 8, zo + 8, 16, 16, &random);
 
 	//LOGI("Reading temp: 1\n");

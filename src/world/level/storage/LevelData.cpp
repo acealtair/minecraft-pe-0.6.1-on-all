@@ -184,6 +184,9 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putBoolean("BigTrees", worldOptions.bigTrees);
 	tag->putBoolean("NoTrees", worldOptions.noTrees);
 	tag->putInt("WaterLevel", worldOptions.water);
+	tag->putBoolean("NoPassiveMobs", worldOptions.noPassive);
+	tag->putBoolean("NoHostileMobs", worldOptions.noHostile);
+	tag->putBoolean("CrouchSprint", worldOptions.crouchSprint);
 
 	if (playerTag != NULL) {
 		tag->putCompound("Player", playerTag);
@@ -213,6 +216,9 @@ void LevelData::getTagData( const CompoundTag* tag )
 	worldOptions.noLakes = tag->getBoolean("NoLakes");
 	worldOptions.noVegetation = tag->getBoolean("NoVegetation");
 	worldOptions.bigTrees = tag->getBoolean("BigTrees");
+	worldOptions.noPassive = tag->getBoolean("NoPassiveMobs");
+	worldOptions.noHostile = tag->getBoolean("NoHostileMobs");
+	worldOptions.crouchSprint = tag->getBoolean("CrouchSprint");
 	worldOptions.noTrees = tag->getBoolean("NoTrees");
 	worldOptions.water = tag->getInt("WaterLevel");
 

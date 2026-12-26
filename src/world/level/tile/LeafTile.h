@@ -66,9 +66,8 @@ public:
 		level->getBiomeSource()->getBiomeBlock(x, z, 1, 1);
 		float temperature = level->getBiomeSource()->temperatures[0];
         float rainfall = level->getBiomeSource()->downfalls[0];
-        // halfway between the plain leaf green and the grass colour
-		const int grass = GrassColor::get(temperature, rainfall);
-		return ((grass >> 1) & 0x7f7f7f) + ((0x48b518 >> 1) & 0x7f7f7f);
+		// like vanilla: oak leaves use the foliage colormap, grass uses its own
+		return FoliageColor::get(temperature, rainfall);
 		
     }
 

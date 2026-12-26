@@ -31,18 +31,21 @@ public:
 private:
 	void updateOptionLabels();
 
-	// "World options" page: type, biome, caves, ravines, lakes, vegetation, big trees, done
-	static const int OPTION_BUTTONS = 9;
+	// "World options" page toggles plus "Done"
+	static const int OPTION_BUTTONS = 12;
 	Button* bOptions;
 	Button* bWorld[OPTION_BUTTONS];
 	bool showOptions;
+	bool showRules;
+	Button* bCrouchRule;
+	Button* bRulesDone;
 	WaterSlider waterSlider;
 private:
 	WorldOptions world;
 
 	Touch::THeader* bHeader;
 	Button* bGamemode;
-	Button* bCheats;
+	Button* bRules;
 	ImageButton* bBack;
 	Button* bCreate;
 	bool hasChosen;

@@ -4,6 +4,9 @@
 #include "../../../gui/Gui.h"
 #include "../../../renderer/Tesselator.h"
 #include "../../../../world/entity/player/Player.h"
+#include "../../../../world/level/Level.h"
+#include "../../../../world/level/storage/LevelData.h"
+#include "../../../../platform/time.h"
 
 #include "../../../Minecraft.h"
 #include "../../../../platform/log.h"
@@ -21,6 +24,7 @@ static const int AREA_DPAD_E = 103;
 static const int AREA_DPAD_C = 104;
 static const int AREA_PAUSE = 105;
 static const int AREA_CHAT = 106;
+static const int AREA_JUMP = 107;
 
 static int cPressed = 0;
 static int cReleased = 0;
@@ -70,6 +74,9 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	_northJump(false),
 	_forward(false),
 	_boundingRectangle(0, 0, 1, 1),
+	_sideJump(-9999, -9999, -9999, -9999),
+	_sideJumpX(0), _sideJumpY(0), _sideJumpSize(0),
+	_crouchRule(false),
 	_pressedJump(false),
 	_pauseIsDown(false),
 	_sneakTapTime(-999),
@@ -82,6 +89,7 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	aUpRight(0),
 	_allowHeightChange(false)
 {
+	_sideJump.deleteMe = false;
 	releaseAllKeys();
 	onConfigChanged( createConfig(mc) );
 
@@ -162,6 +170,14 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	xx = BaseX + 2 * Bw; yy = BaseY + Bh;
 	_model.addArea(AREA_DPAD_E, aRight = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
 
+	// mirrored from the d-pad, level with its middle row
+	_sideJumpSize = Bw * 1.2f;
+	_sideJumpX = _options->getBooleanValue(OPTIONS_IS_LEFT_HANDED)? 8 + Bw * 0.8f
+											:	w - 8 - Bw * 2.0f;
+	_sideJumpY = BaseY + Bh * 0.9f;
+	placeSideJump();
+	_model.addArea(AREA_JUMP, &_sideJump);
+
     float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
     // float btnSize = Mth::Min(18 * Gui::GuiScale, maxPixels);
 	float btnSize = pc.millimetersToPixels(18 * Gui::GuiScale);
@@ -169,6 +185,14 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	_model.addArea(AREA_CHAT,  aChat  = new RectangleArea(w - 8 - btnSize * 2, 4, w - 8 - btnSize, 4 + btnSize));
 
 	//rebuild();
+}
+
+void TouchscreenInput_TestFps::placeSideJump()
+{
+	_sideJump._x0 = _crouchRule? _sideJumpX : -9999;
+	_sideJump._y0 = _crouchRule? _sideJumpY : -9999;
+	_sideJump._x1 = _crouchRule? _sideJumpX + _sideJumpSize : -9999;
+	_sideJump._y1 = _crouchRule? _sideJumpY + _sideJumpSize : -9999;
 }
 
 void TouchscreenInput_TestFps::setKey(int key, bool state)
@@ -225,8 +249,17 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	bool tmpForward = false;
 	bool tmpNorthJump = false;
 
-	for (int i = 0; i < 6; ++i)
+	for (int i = 0; i < 8; ++i)
 		_buttons[i] = false;
+
+	const bool rule = player->level->getLevelData()->worldOptions.crouchSprint;
+	if (rule != _crouchRule) {
+		_crouchRule = rule;
+		placeSideJump();
+		sneaking = false;
+		player->setSneaking(false);
+	}
+	bool heldCrouch = false;
 
 	const int* pointerIds;
 	int pointerCount = Multitouch::getActivePointerIdsThisUpdate(&pointerIds);
@@ -254,7 +287,30 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		if (Multitouch::isPressed(p))
 			_allowHeightChange = (areaId == AREA_DPAD_C);
 
-        if (areaId == AREA_DPAD_C)
+		if (areaId == AREA_JUMP)
+		{
+			setButton = true;
+			heldJump = true;
+			if (player->isInWater() || Multitouch::isPressed(p))
+				jumping = true;
+		}
+		else if (areaId == AREA_DPAD_C && _crouchRule)
+		{
+			setButton = true;
+			heldCrouch = true;
+			// double tap to toggle, as in the old pocket editions
+			if (Multitouch::isPressed(p) && !player->abilities.flying) {
+				float now = getTimeS();
+				if (now - _sneakTapTime < 0.4f) {
+					sneaking = !sneaking;
+					player->setSneaking(sneaking);
+					_sneakTapTime = -999;
+				} else {
+					_sneakTapTime = now;
+				}
+			}
+		}
+		else if (areaId == AREA_DPAD_C)
 		{
 			setButton = true;
 			heldJump = true;
@@ -340,7 +396,16 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	isChangingFlightHeight = false;
 	wantUp   = isButtonDown(AREA_DPAD_N) && (_allowHeightChange & (_pressedJump | wantUp));
 	wantDown = isButtonDown(AREA_DPAD_S) && (_allowHeightChange & (_pressedJump | wantDown));
-	if (player->abilities.flying && (wantUp || wantDown || (heldJump && !_forward)))
+	if (_crouchRule) {
+		// flying: jump goes up, crouch goes down
+		wantUp = heldJump;
+		wantDown = heldCrouch;
+		if (player->abilities.flying && sneaking) {
+			sneaking = false;
+			player->setSneaking(false);
+		}
+	}
+	if (player->abilities.flying && !_crouchRule && (wantUp || wantDown || (heldJump && !_forward)))
 	{
 		isChangingFlightHeight = true;
 		ya = 0;
@@ -493,11 +558,22 @@ void TouchscreenInput_TestFps::rebuild() {
 		drawRectangleArea(t, aDown, imageU + imageSize * 2, imageV, (float)imageSize);
 	}
 
+	if (_crouchRule)
+	{
+		// crouch takes the middle of the d-pad
+		t.colorABGR((sneaking || isButtonDown(AREA_DPAD_C))? cPressed : cReleased);
+		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
+		t.colorABGR(isButtonDown(AREA_JUMP)? cPressed : cReleased);
+		drawRectangleArea(t, &_sideJump, imageU + imageSize * 2, imageV + imageSize, (float)imageSize);
+	}
 	// render jump / flight button
-	if (_renderFlightImage && northDiagonals) t.colorABGR(cDiscreet);
+	else if (_renderFlightImage && northDiagonals) t.colorABGR(cDiscreet);
 	else if (isButtonDown(AREA_DPAD_C)) t.colorABGR(cPressed);
 	else						   t.colorABGR(cReleased);
-	if (_renderFlightImage)
+	if (_crouchRule)
+	{
+	}
+	else if (_renderFlightImage)
 	{
 		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV + imageSize, (float)imageSize);
 	}
