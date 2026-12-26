@@ -11,7 +11,10 @@
 #include <locale/I18n.h>
 
 SimpleChooseLevelScreen::SimpleChooseLevelScreen(const std::string& levelName)
-:   bHeader(nullptr),
+:   bOptions(nullptr),
+    bWorld(),
+    showOptions(false),
+    bHeader(nullptr),
     bGamemode(nullptr),
     bCheats(nullptr),
     bBack(nullptr),
@@ -32,6 +35,8 @@ SimpleChooseLevelScreen::~SimpleChooseLevelScreen()
     delete bCheats;
     delete bBack;
     delete bCreate;
+    delete bOptions;
+    for (auto* b : bWorld) delete b;
 }
 
 void SimpleChooseLevelScreen::init()
@@ -78,8 +83,31 @@ void SimpleChooseLevelScreen::init()
     tabButtons.push_back(bBack);
     tabButtons.push_back(bCreate);
 
+    const bool touch = minecraft->options.getIntValue(OPTIONS_MENU_STYLE) != 2;
+    bOptions = touch ? (Button*) new Touch::TButton(5, "World options") : new Button(5, "World options");
+    buttons.push_back(bOptions);
+    tabButtons.push_back(bOptions);
+    for (int i = 0; i < OPTION_BUTTONS; i++) {
+        bWorld[i] = touch ? (Button*) new Touch::TButton(10 + i, "") : new Button(10 + i, "");
+        buttons.push_back(bWorld[i]);
+        tabButtons.push_back(bWorld[i]);
+    }
+    updateOptionLabels();
+
     textBoxes.push_back(&tLevelName);
     textBoxes.push_back(&tSeed);
+}
+
+void SimpleChooseLevelScreen::updateOptionLabels()
+{
+    static const char* biomes[] = { "All", "Forest", "Plains", "Desert", "Taiga", "Tundra", "Rainforest", "Swamp" };
+    bWorld[0]->msg = world.flat ? "Type: Flat" : "Type: Normal";
+    bWorld[1]->msg = std::string("Biome: ") + biomes[world.biome];
+    bWorld[2]->msg = world.noCaves ? "Caves: Off" : "Caves: On";
+    bWorld[3]->msg = world.noRavines ? "Ravines: Off" : "Ravines: On";
+    bWorld[4]->msg = world.noLakes ? "Lakes: Off" : "Lakes: On";
+    bWorld[5]->msg = world.noTrees ? "Trees: Off" : "Trees: On";
+    bWorld[6]->msg = "Done";
 }
 
 void SimpleChooseLevelScreen::setupPositions()
@@ -109,12 +137,13 @@ void SimpleChooseLevelScreen::setupPositions()
     tSeed.x = tLevelName.x;
     tSeed.y = tLevelName.y + 30;
 
-    const int buttonWidth = 120;
-    const int buttonSpacing = 10;
-    const int totalButtonWidth = buttonWidth * 2 + buttonSpacing;
+    const int buttonWidth = 90;
+    const int buttonSpacing = 6;
+    const int totalButtonWidth = buttonWidth * 3 + buttonSpacing * 2;
 
     bGamemode->width = buttonWidth;
     bCheats->width = buttonWidth;
+    bOptions->width = buttonWidth;
 
     bGamemode->x = centerX - totalButtonWidth / 2;
     bCheats->x = bGamemode->x + buttonWidth + buttonSpacing;
@@ -129,12 +158,30 @@ void SimpleChooseLevelScreen::setupPositions()
         int y = availTop + (availHeight - bGamemode->height) / 2;
         bGamemode->y = y;
         bCheats->y = y;
+        bOptions->y = y;
     }
+    bOptions->x = bCheats->x + buttonWidth + buttonSpacing;
 
     bCreate->width = 100;
     bCreate->x = centerX - bCreate->width / 2;
     int bottomPadding = 20;
     bCreate->y = height - bottomPadding - bCreate->height;
+
+    for (int i = 0; i < OPTION_BUTTONS; i++) {
+        bWorld[i]->width = 130;
+        bWorld[i]->x = (i % 2 == 0) ? centerX - 133 : centerX + 3;
+        bWorld[i]->y = buttonHeight + 8 + (i / 2) * (bWorld[i]->height + 6);
+    }
+    bWorld[6]->x = centerX - 65;
+
+    // only one page is shown: move the other one off screen
+    const int away = -10000;
+    if (showOptions) {
+        bGamemode->x = bCheats->x = bOptions->x = bCreate->x = away;
+        tLevelName.x = tSeed.x = away;
+    } else {
+        for (auto* b : bWorld) b->x = away;
+    }
 }
 
 void SimpleChooseLevelScreen::tick()
@@ -155,12 +202,12 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
     } else if (gamemode == GameType::Creative) {
         modeDesc = "Unlimited resources and flying";
     }
-    if (modeDesc) {
+    if (modeDesc && !showOptions) {
         drawCenteredString(minecraft->font, modeDesc, width / 2, bGamemode->y + bGamemode->height + 4, 0xffcccccc);
     }
 
-    drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
-    drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions) drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
 
     Screen::render(xm, ym, a);
     glDisable2(GL_BLEND);
@@ -207,6 +254,26 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
     if (hasChosen)
         return;
 
+    if (button == bOptions || button == bWorld[6]) {
+        showOptions = (button == bOptions);
+        tLevelName.loseFocus(minecraft);
+        tSeed.loseFocus(minecraft);
+        setupPositions();
+        return;
+    }
+
+    for (int i = 0; i < 6; i++) {
+        if (button != bWorld[i]) continue;
+        if (i == 0) world.flat = !world.flat;
+        if (i == 1) world.biome = (world.biome + 1) % 8;
+        if (i == 2) world.noCaves = !world.noCaves;
+        if (i == 3) world.noRavines = !world.noRavines;
+        if (i == 4) world.noLakes = !world.noLakes;
+        if (i == 5) world.noTrees = !world.noTrees;
+        updateOptionLabels();
+        return;
+    }
+
     if (button == bGamemode) {
         gamemode ^= 1;
         bGamemode->msg = (gamemode == GameType::Survival) ? "Survival mode" : "Creative mode";
@@ -232,6 +299,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         }
         std::string levelId = getUniqueLevelName(tLevelName.text);
         LevelSettings settings(seed, gamemode, cheatsEnabled);
+        settings.world = world;
         minecraft->selectLevel(levelId, levelId, settings);
         minecraft->hostMultiplayer();
         minecraft->setScreen(new ProgressScreen());

@@ -32,6 +32,7 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 	loadedPlayerTag(NULL)
 {
 	//LOGI("ctor 2: %p\n", this);
+	worldOptions = settings.world;
 
 	if (generatorVersion < 0)
 		generatorVersion = SharedConstants::GeneratorVersion;
@@ -63,7 +64,8 @@ LevelData::LevelData( const LevelData& rhs )
 	spawnMobs(rhs.spawnMobs),
 	allowCheats(rhs.allowCheats),
 	loadedPlayerTag(NULL),
-	playerData(rhs.playerData)
+	playerData(rhs.playerData),
+	worldOptions(rhs.worldOptions)
 {
 	//LOGI("c-ctor: %p (%p)\n", this, &rhs);
 	setPlayerTag(rhs.loadedPlayerTag);
@@ -86,6 +88,7 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 		spawnMobs	= rhs.spawnMobs;
 		allowCheats	= rhs.allowCheats;
 		playerData  = rhs.playerData;
+		worldOptions = rhs.worldOptions;
 		playerDataVersion	= rhs.playerDataVersion;
 		generatorVersion	= rhs.generatorVersion;
 		storageVersion		= rhs.storageVersion;
@@ -172,6 +175,12 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putString("LevelName", levelName);
 	tag->putInt("StorageVersion", storageVersion);
 	tag->putInt("Platform", 2);
+	tag->putBoolean("FlatWorld", worldOptions.flat);
+	tag->putInt("SingleBiome", worldOptions.biome);
+	tag->putBoolean("NoCaves", worldOptions.noCaves);
+	tag->putBoolean("NoRavines", worldOptions.noRavines);
+	tag->putBoolean("NoLakes", worldOptions.noLakes);
+	tag->putBoolean("NoTrees", worldOptions.noTrees);
 
 	if (playerTag != NULL) {
 		tag->putCompound("Player", playerTag);
@@ -192,6 +201,14 @@ void LevelData::getTagData( const CompoundTag* tag )
 	sizeOnDisk = (int)tag->getLong("SizeOnDisk");
 	levelName = tag->getString("LevelName");
 	storageVersion = tag->getInt("StorageVersion");
+
+	// missing in older worlds, which reads as the defaults
+	worldOptions.flat = tag->getBoolean("FlatWorld");
+	worldOptions.biome = tag->getInt("SingleBiome");
+	worldOptions.noCaves = tag->getBoolean("NoCaves");
+	worldOptions.noRavines = tag->getBoolean("NoRavines");
+	worldOptions.noLakes = tag->getBoolean("NoLakes");
+	worldOptions.noTrees = tag->getBoolean("NoTrees");
 
 	spawnMobs = (gameType == GameType::Survival);
 

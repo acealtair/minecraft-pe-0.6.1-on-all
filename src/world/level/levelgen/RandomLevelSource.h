@@ -8,7 +8,8 @@ class Level;
 class LevelChunk;
 
 #if 1 || USE_MAP
-	#include <map>
+	#include "../LevelSettings.h"
+#include <map>
 	typedef std::map<int, LevelChunk*> ChunkMap;
 #else
 	#if defined(__APPLE__)
@@ -36,6 +37,8 @@ class RandomLevelSource: public ChunkSource
 
 public:
     static const int CHUNK_HEIGHT = 8;
+	WorldOptions options;
+	void prepareFlat(unsigned char* blocks, Biome** biomes);
     static const int CHUNK_WIDTH = 4;
 
 	RandomLevelSource(Level* level, long seed, int version, bool spawnMobs);

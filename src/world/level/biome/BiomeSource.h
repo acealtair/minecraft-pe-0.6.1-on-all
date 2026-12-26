@@ -43,6 +43,8 @@ public:
 private:
 	virtual Biome** getBiomeBlock(Biome** biomes, int x, int z, int w, int h);
 
+	int forcedBiome = 0;
+
 	Biome** biomes;
 	PerlinSimplexNoise* temperatureMap;
 	PerlinSimplexNoise* downfallMap;

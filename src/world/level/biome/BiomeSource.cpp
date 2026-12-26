@@ -1,9 +1,23 @@
 #include "BiomeSource.h"
 #include "Biome.h"
 #include "../Level.h"
+#include "../storage/LevelData.h"
 #include "../ChunkPos.h"
 
 const float BiomeSource::zoom = 2 * 1;
+
+// Order matches the names on the create world screen. Index 0 is "all".
+static const float SINGLE_BIOMES[][2] = {	// temperature, downfall
+	{ 0.00f, 0.00f },
+	{ 0.80f, 0.60f },	// forest
+	{ 1.00f, 0.30f },	// plains
+	{ 1.00f, 0.05f },	// desert
+	{ 0.40f, 0.60f },	// taiga
+	{ 0.05f, 0.30f },	// tundra
+	{ 1.00f, 0.95f },	// rainforest
+	{ 0.60f, 0.90f },	// swamp
+};
+static const int SINGLE_BIOME_COUNT = 8;
 
 const float BiomeSource::tempScale = zoom / 80.0f;
 const float BiomeSource::downfallScale = zoom / 40.0f;
@@ -44,6 +58,9 @@ BiomeSource::BiomeSource( Level* level )
 
 	biomes = new Biome*[16*16];
 	temperatures = new float[16*16];
+
+	forcedBiome = level->getLevelData()->worldOptions.biome;
+	if (forcedBiome < 0 || forcedBiome >= SINGLE_BIOME_COUNT) forcedBiome = 0;
 }
 
 BiomeSource::~BiomeSource() {
@@ -113,6 +130,11 @@ Biome** BiomeSource::getBiomeBlock( Biome** biomes__, int x, int z, int w, int h
 			if (temperature > 1) temperature = 1;
 			if (downfall > 1) downfall = 1;
 
+			if (forcedBiome) {
+				temperature = SINGLE_BIOMES[forcedBiome][0];
+				downfall = SINGLE_BIOMES[forcedBiome][1];
+			}
+
 			temperatures[pp] = temperature;
 			downfalls[pp] = downfall;
 			// System.out.println(downfall);
@@ -161,6 +183,9 @@ float* BiomeSource::getTemperatureBlock( float* temperatures__, int x, int z, in
 
 	// System.out.println(min+", "+max);
 
+	if (forcedBiome) {
+		for (int i = 0; i < w * h; i++) temperatures__[i] = SINGLE_BIOMES[forcedBiome][0];
+	}
 	return temperatures;
 }
 

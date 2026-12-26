@@ -77,6 +77,7 @@ public:
 
 public:
 	PlayerData playerData;
+	WorldOptions worldOptions;
 	int playerDataVersion;
 	std::string levelName;
 private:

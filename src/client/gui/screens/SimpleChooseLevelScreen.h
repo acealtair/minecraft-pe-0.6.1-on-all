@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_CLIENT_GUI_SCREENS__DemoChooseLevelScreen_H__
 
 #include "ChooseLevelScreen.h"
+#include "../../../world/level/LevelSettings.h"
 #include "../components/TextBox.h"
 #include "../components/Button.h"    // for Touch::THeader
 class Button;
@@ -26,6 +27,15 @@ public:
 	virtual void mouseClicked(int x, int y, int buttonNum);
 
 private:
+	void updateOptionLabels();
+
+	// "World options" page: type, biome, caves, ravines, lakes, trees, done
+	static const int OPTION_BUTTONS = 7;
+	Button* bOptions;
+	Button* bWorld[OPTION_BUTTONS];
+	bool showOptions;
+	WorldOptions world;
+
 	Touch::THeader* bHeader;
 	Button* bGamemode;
 	Button* bCheats;

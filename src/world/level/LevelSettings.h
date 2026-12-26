@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_WORLD_LEVEL__LevelSettings_H__
 
 //package net.minecraft.world.level;
+#include <string>
 
 namespace GameType {
 	const int Undefined = -1;
@@ -11,9 +12,23 @@ namespace GameType {
 	const int Default = Creative;
 }
 
+// Chosen on the create screen and saved in level.dat. All defaults mean the
+// normal generator.
+struct WorldOptions
+{
+	bool flat = false;
+	int biome = 0;	// 0 = all biomes, otherwise see BiomeSource.cpp
+	bool noCaves = false;
+	bool noRavines = false;
+	bool noLakes = false;
+	bool noTrees = false;
+};
+
 class LevelSettings
 {
 public:
+	WorldOptions world;
+
     LevelSettings(long seed, int gameType, bool allowCheats = false)
     :   seed(seed),
         gameType(gameType),

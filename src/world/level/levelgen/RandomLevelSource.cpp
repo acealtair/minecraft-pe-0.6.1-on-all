@@ -2,6 +2,7 @@
 
 #include "feature/FeatureInclude.h"
 #include "../Level.h"
+#include "../storage/LevelData.h"
 #include "../ChunkPos.h"
 #include "../MobSpawner.h"
 #include "../biome/Biome.h"
@@ -38,6 +39,8 @@ RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool 
 
 	buffer = new float[MAX_BUFFER_SIZE];
 
+	options = level->getLevelData()->worldOptions;
+
 	Random randomCopy = random;
 	printf("random.get : %d\n", randomCopy.nextInt());
 }
@@ -60,6 +63,25 @@ RandomLevelSource::~RandomLevelSource() {
 	delete[] dr;
 	delete[] fi;
 	delete[] fis;
+}
+
+// Bedrock, stone, three layers of soil; the surface block sits at y = 63.
+void RandomLevelSource::prepareFlat(unsigned char* blocks, Biome** biomes) {
+	for (int x = 0; x < 16; x++) {
+		for (int z = 0; z < 16; z++) {
+			Biome* b = biomes[x + z * 16];
+			const bool sand = b->topMaterial == (char) Tile::sand->id;
+			int offs = (z * 16 + x) * 128;
+			for (int y = 0; y < 128; y++) {
+				int tile = 0;
+				if (y == 0) tile = Tile::unbreakable->id;
+				else if (y < 60) tile = Tile::rock->id;
+				else if (y < 63) tile = sand ? Tile::sand->id : Tile::dirt->id;
+				else if (y == 63) tile = (unsigned char) b->topMaterial;
+				blocks[offs + y] = (unsigned char) tile;
+			}
+		}
+	}
 }
 
 /*public*/
@@ -240,7 +262,9 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	// @todo - add generation options to enable or disable extra features like lava lakes or water lakes as they affect seed parity with the original vanilla game - shredder
 
 	// //@todo: hide those chunks if they are aren't visible
-	if (random.nextInt(4) == 0) {
+	const bool noLakes = options.flat || options.noLakes;
+
+	if (random.nextInt(4) == 0 && !noLakes) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -250,7 +274,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	}
 
 	////@todo: hide those chunks if they are aren't visible
-	if (random.nextInt(8) == 0) {
+	if (random.nextInt(8) == 0 && !noLakes) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(random.nextInt(120) + 8);
 		int z = zo + random.nextInt(16) + 8;
@@ -366,6 +390,8 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	if (biome == Biome::desert) forests -= 20;
 	if (biome == Biome::tundra) forests -= 20;
 	if (biome == Biome::plains) forests -= 20;
+
+	if (options.noTrees) forests = 0;
 
 	for (int i = 0; i < forests; i++) {
 		int x = xo + random.nextInt(16) + 8;
@@ -491,7 +517,7 @@ for (int i = 0; i < grassCount; i++) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	for (int i = 0; i < 50; i++) {
+	for (int i = 0; i < (options.flat ? 0 : 50); i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(random.nextInt(120) + 8);
 		int z = zo + random.nextInt(16) + 8;
@@ -499,7 +525,7 @@ for (int i = 0; i < grassCount; i++) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	for (int i = 0; i < 20; i++) {
+	for (int i = 0; i < (options.flat ? 0 : 20); i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(random.nextInt(random.nextInt(112) + 8) + 8);
 		int z = zo + random.nextInt(16) + 8;
@@ -556,12 +582,16 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 
 	Biome** biomes = level->getBiomeSource()->getBiomeBlock(/*biomes, */xOffs * 16, zOffs * 16, 16, 16);
 	float* temperatures = level->getBiomeSource()->temperatures;
-	prepareHeights(xOffs, zOffs, blocks, 0, temperatures);//biomes, temperatures);
-	buildSurfaces(xOffs, zOffs, blocks, biomes);
+	if (options.flat) {
+		prepareFlat(blocks, biomes);
+	} else {
+		prepareHeights(xOffs, zOffs, blocks, 0, temperatures);//biomes, temperatures);
+		buildSurfaces(xOffs, zOffs, blocks, biomes);
 
-	// Carve caves into the chunk
-	caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
-	canyonFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+		// Carve caves into the chunk
+		if (!options.noCaves) caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+		if (!options.noRavines) canyonFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+	}
 	levelChunk->recalcHeightmap();
 
 	return levelChunk;
