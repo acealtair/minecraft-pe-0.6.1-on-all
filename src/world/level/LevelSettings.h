@@ -21,7 +21,8 @@ struct WorldOptions
 	bool noCaves = false;
 	bool noRavines = false;
 	bool noLakes = false;
-	bool noTrees = false;
+	bool noVegetation = false;	// trees, grass, flowers, mushrooms, reeds, cacti
+	bool bigTrees = false;
 };
 
 class LevelSettings

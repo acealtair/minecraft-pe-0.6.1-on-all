@@ -29,8 +29,8 @@ public:
 private:
 	void updateOptionLabels();
 
-	// "World options" page: type, biome, caves, ravines, lakes, trees, done
-	static const int OPTION_BUTTONS = 7;
+	// "World options" page: type, biome, caves, ravines, lakes, vegetation, big trees, done
+	static const int OPTION_BUTTONS = 8;
 	Button* bOptions;
 	Button* bWorld[OPTION_BUTTONS];
 	bool showOptions;

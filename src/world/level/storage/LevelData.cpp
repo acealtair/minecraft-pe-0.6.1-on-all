@@ -180,7 +180,8 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putBoolean("NoCaves", worldOptions.noCaves);
 	tag->putBoolean("NoRavines", worldOptions.noRavines);
 	tag->putBoolean("NoLakes", worldOptions.noLakes);
-	tag->putBoolean("NoTrees", worldOptions.noTrees);
+	tag->putBoolean("NoVegetation", worldOptions.noVegetation);
+	tag->putBoolean("BigTrees", worldOptions.bigTrees);
 
 	if (playerTag != NULL) {
 		tag->putCompound("Player", playerTag);
@@ -208,7 +209,8 @@ void LevelData::getTagData( const CompoundTag* tag )
 	worldOptions.noCaves = tag->getBoolean("NoCaves");
 	worldOptions.noRavines = tag->getBoolean("NoRavines");
 	worldOptions.noLakes = tag->getBoolean("NoLakes");
-	worldOptions.noTrees = tag->getBoolean("NoTrees");
+	worldOptions.noVegetation = tag->getBoolean("NoVegetation");
+	worldOptions.bigTrees = tag->getBoolean("BigTrees");
 
 	spawnMobs = (gameType == GameType::Survival);
 

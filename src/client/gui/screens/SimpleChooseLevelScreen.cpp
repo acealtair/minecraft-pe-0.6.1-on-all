@@ -100,14 +100,15 @@ void SimpleChooseLevelScreen::init()
 
 void SimpleChooseLevelScreen::updateOptionLabels()
 {
-    static const char* biomes[] = { "All", "Forest", "Plains", "Desert", "Taiga", "Tundra", "Rainforest", "Swamp" };
+    static const char* biomes[] = { "All", "Forest", "Plains", "Desert", "Taiga", "Tundra", "Rainforest" };
     bWorld[0]->msg = world.flat ? "Type: Flat" : "Type: Normal";
     bWorld[1]->msg = std::string("Biome: ") + biomes[world.biome];
     bWorld[2]->msg = world.noCaves ? "Caves: Off" : "Caves: On";
     bWorld[3]->msg = world.noRavines ? "Ravines: Off" : "Ravines: On";
     bWorld[4]->msg = world.noLakes ? "Lakes: Off" : "Lakes: On";
-    bWorld[5]->msg = world.noTrees ? "Trees: Off" : "Trees: On";
-    bWorld[6]->msg = "Done";
+    bWorld[5]->msg = world.noVegetation ? "Vegetation: Off" : "Vegetation: On";
+    bWorld[6]->msg = world.bigTrees ? "Big Tree (I hate myself): On" : "Big Tree (I hate myself): Off";
+    bWorld[7]->msg = "Done";
 }
 
 void SimpleChooseLevelScreen::setupPositions()
@@ -170,9 +171,12 @@ void SimpleChooseLevelScreen::setupPositions()
     for (int i = 0; i < OPTION_BUTTONS; i++) {
         bWorld[i]->width = 130;
         bWorld[i]->x = (i % 2 == 0) ? centerX - 133 : centerX + 3;
-        bWorld[i]->y = buttonHeight + 8 + (i / 2) * (bWorld[i]->height + 6);
+        bWorld[i]->y = buttonHeight + 4 + (i / 2) * (bWorld[i]->height + 3);
     }
-    bWorld[6]->x = centerX - 65;
+    // the long label gets a row of its own; "Done" goes under it
+    bWorld[6]->width = bWorld[7]->width = 180;
+    bWorld[6]->x = bWorld[7]->x = centerX - 90;
+    bWorld[7]->y = bWorld[6]->y + bWorld[6]->height + 3;
 
     // only one page is shown: move the other one off screen
     const int away = -10000;
@@ -254,7 +258,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
     if (hasChosen)
         return;
 
-    if (button == bOptions || button == bWorld[6]) {
+    if (button == bOptions || button == bWorld[7]) {
         showOptions = (button == bOptions);
         tLevelName.loseFocus(minecraft);
         tSeed.loseFocus(minecraft);
@@ -262,14 +266,15 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         return;
     }
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
         if (button != bWorld[i]) continue;
         if (i == 0) world.flat = !world.flat;
-        if (i == 1) world.biome = (world.biome + 1) % 8;
+        if (i == 1) world.biome = (world.biome + 1) % 7;
         if (i == 2) world.noCaves = !world.noCaves;
         if (i == 3) world.noRavines = !world.noRavines;
         if (i == 4) world.noLakes = !world.noLakes;
-        if (i == 5) world.noTrees = !world.noTrees;
+        if (i == 5) world.noVegetation = !world.noVegetation;
+        if (i == 6) world.bigTrees = !world.bigTrees;
         updateOptionLabels();
         return;
     }

@@ -1,6 +1,7 @@
 #include "RandomLevelSource.h"
 
 #include "feature/FeatureInclude.h"
+#include "feature/BasicTree.h"
 #include "../Level.h"
 #include "../storage/LevelData.h"
 #include "../ChunkPos.h"
@@ -391,13 +392,17 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	if (biome == Biome::tundra) forests -= 20;
 	if (biome == Biome::plains) forests -= 20;
 
-	if (options.noTrees) forests = 0;
+	if (options.noVegetation) forests = 0;
 
 	for (int i = 0; i < forests; i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int z = zo + random.nextInt(16) + 8;
 		int y = level->getHeightmap(x, z);
 		Feature* tree = biome->getTreeFeature(&random);
+		if (options.bigTrees && tree && biome != Biome::taiga && random.nextInt(5) == 0) {
+			delete tree;
+			tree = new BasicTree(false);
+		}
 		if (tree) {
 			tree->init(1, 1, 1);
 			tree->place(level, &random, x, y, z);
@@ -418,7 +423,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	////printf("placing tree at %d, %d, %d\n", x, y, z);
 	//  }
 
-	for (int i = 0; i < 2; i++) {
+	for (int i = 0; i < (options.noVegetation ? 0 : 2); i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -426,7 +431,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	if (random.nextInt(2) == 0) {
+	if (random.nextInt(2) == 0 && !options.noVegetation) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -434,7 +439,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	if (random.nextInt(4) == 0) {
+	if (random.nextInt(4) == 0 && !options.noVegetation) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -442,7 +447,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	if (random.nextInt(8) == 0) {
+	if (random.nextInt(8) == 0 && !options.noVegetation) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -471,6 +476,8 @@ else if (biome == Biome::seasonalForest) { grassCount = 2; }
 else if (biome == Biome::taiga) { grassCount = 1; }
 else if (biome == Biome::plains) { grassCount = 10; }
 
+if (options.noVegetation) grassCount = 0;
+
 for (int i = 0; i < grassCount; i++) {
     int grassMetadata = TallGrass::TALL_GRASS;
     
@@ -489,7 +496,7 @@ for (int i = 0; i < grassCount; i++) {
 }
 
 
-	for (int i = 0; i < 10; i++) {
+	for (int i = 0; i < (options.noVegetation ? 0 : 10); i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -506,7 +513,7 @@ for (int i = 0; i < grassCount; i++) {
 	//}
 
 	int cacti = 0;
-	if (biome == Biome::desert) cacti += 5;
+	if (biome == Biome::desert && !options.noVegetation) cacti += 5;
 
 	for (int i = 0; i < cacti; i++) {
 		int x = xo + random.nextInt(16) + 8;

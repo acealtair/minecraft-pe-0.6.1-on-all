@@ -15,9 +15,8 @@ static const float SINGLE_BIOMES[][2] = {	// temperature, downfall
 	{ 0.40f, 0.60f },	// taiga
 	{ 0.05f, 0.30f },	// tundra
 	{ 1.00f, 0.95f },	// rainforest
-	{ 0.60f, 0.90f },	// swamp
 };
-static const int SINGLE_BIOME_COUNT = 8;
+static const int SINGLE_BIOME_COUNT = 7;
 
 const float BiomeSource::tempScale = zoom / 80.0f;
 const float BiomeSource::downfallScale = zoom / 40.0f;
@@ -184,7 +183,7 @@ float* BiomeSource::getTemperatureBlock( float* temperatures__, int x, int z, in
 	// System.out.println(min+", "+max);
 
 	if (forcedBiome) {
-		for (int i = 0; i < w * h; i++) temperatures__[i] = SINGLE_BIOMES[forcedBiome][0];
+		for (int i = 0; i < w * h; i++) temperatures[i] = SINGLE_BIOMES[forcedBiome][0];
 	}
 	return temperatures;
 }
