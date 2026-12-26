@@ -84,7 +84,8 @@ function find_android_platform_dir() {
 ANDROID_BUILD_TOOLS_DIR="$(find_build_tools_dir)"
 ANDROID_PLATFORM_DIR="$(find_android_platform_dir)"
 
-KEYSTORE_FILE="$BUILD_DIR/debug.keystore"
+# committed so every build is signed with the same key and installs as an update
+KEYSTORE_FILE="$REPO_ROOT/project/android_java/debug.keystore"
 PACKAGE_NAME="com.mojang.minecraftbe"
 
 # android tool binaries
