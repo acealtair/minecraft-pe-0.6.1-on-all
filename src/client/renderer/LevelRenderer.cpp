@@ -196,7 +196,8 @@ void LevelRenderer::allChanged()
 	TileRenderer::setUseTint(sideTint);
 
 
-	int dist = (512 >> 3) << (3 - lastViewDistance);
+	// the "Debug" step (4) would otherwise shift by a negative amount
+	int dist = (512 >> 3) << (3 - (lastViewDistance > 3 ? 3 : lastViewDistance));
 	if (lastViewDistance <= 2 && mc->isPowerVR())
 		dist = (int)((float)dist * 0.8f);
 	LOGI("last: %d, power: %d\n", lastViewDistance, mc->isPowerVR());

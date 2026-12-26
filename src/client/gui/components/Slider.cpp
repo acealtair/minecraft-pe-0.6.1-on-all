@@ -35,6 +35,8 @@ void Slider::render( Minecraft* minecraft, int xm, int ym ) {
 void Slider::mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum ) {
 	if(pointInside(x, y)) {
 		m_mouseDownOnElement = true;
+		// move on touch, so a plain tap also sets the value
+		m_percentage = Mth::clamp(float(x - this->x) / float(width), 0.0f, 1.0f);
 	}
 }
 
@@ -74,9 +76,11 @@ void SliderInt::render( Minecraft* minecraft, int xm, int ym ) {
 }
 
 void SliderInt::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum ) {
+	// apply even if the finger was lifted outside the slider
+	const bool wasDown = m_mouseDownOnElement;
 	Slider::mouseReleased(minecraft, x, y, buttonNum);
 
-	if (pointInside(x, y)) {
+	if (wasDown) {
 		int curStep = int(m_percentage * (m_numSteps-1) + 0.5f);
 		curStep = Mth::clamp(curStep + m_option->getMin(), m_option->getMin(), m_option->getMax());
 		m_percentage = float(curStep - m_option->getMin()) / (m_numSteps-1);
@@ -86,9 +90,11 @@ void SliderInt::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum
 }
 
 void SliderFloat::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum ) {
+	// apply even if the finger was lifted outside the slider
+	const bool wasDown = m_mouseDownOnElement;
 	Slider::mouseReleased(minecraft, x, y, buttonNum);
 
-	if (pointInside(x, y)) {
+	if (wasDown) {
 		minecraft->options.set(m_optId, m_percentage * (m_option->getMax() - m_option->getMin()) + m_option->getMin());
 	}
 }

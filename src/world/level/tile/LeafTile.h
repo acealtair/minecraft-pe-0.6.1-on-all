@@ -9,6 +9,7 @@
 #include "../../item/Item.h"
 #include "../../item/ItemInstance.h"
 #include "../FoliageColor.h"
+#include "../GrassColor.h"
 #include "../LevelSource.h"
 #include "../biome/BiomeSource.h"
 
@@ -65,7 +66,7 @@ public:
 		level->getBiomeSource()->getBiomeBlock(x, z, 1, 1);
 		float temperature = level->getBiomeSource()->temperatures[0];
         float rainfall = level->getBiomeSource()->downfalls[0];
-        return FoliageColor::get(temperature, rainfall);
+        return GrassColor::get(temperature, rainfall);
 		
     }
 
