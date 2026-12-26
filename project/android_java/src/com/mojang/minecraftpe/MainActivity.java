@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         _glView = new GLView(getApplication(), this);
         //_glView.setEGLConfigChooser(8, 8, 8, 8, 16, 0);
 
-        _glView.setEGLConfigChooser(true);
+        _glView.setEGLConfigChooser(new DepthConfigChooser());
         //_glView
 
         _glView.commit();
@@ -796,4 +796,27 @@ class TextViewReader implements StringValue {
 		return _view.getText().toString();
 	}
 	private TextView _view;
+}
+
+// Prefers a 24-bit depth buffer: with 16 bits, distant faces z-fight.
+class DepthConfigChooser implements android.opengl.GLSurfaceView.EGLConfigChooser {
+    @Override
+    public EGLConfig chooseConfig(javax.microedition.khronos.egl.EGL10 egl,
+                                  javax.microedition.khronos.egl.EGLDisplay display) {
+        for (int depth : new int[] { 24, 16 }) {
+            int[] attribs = {
+                javax.microedition.khronos.egl.EGL10.EGL_RED_SIZE, 8,
+                javax.microedition.khronos.egl.EGL10.EGL_GREEN_SIZE, 8,
+                javax.microedition.khronos.egl.EGL10.EGL_BLUE_SIZE, 8,
+                javax.microedition.khronos.egl.EGL10.EGL_DEPTH_SIZE, depth,
+                javax.microedition.khronos.egl.EGL10.EGL_NONE
+            };
+            EGLConfig[] configs = new EGLConfig[1];
+            int[] count = new int[1];
+            if (egl.eglChooseConfig(display, attribs, configs, 1, count) && count[0] > 0) {
+                return configs[0];
+            }
+        }
+        throw new IllegalStateException("No usable EGL config");
+    }
 }
