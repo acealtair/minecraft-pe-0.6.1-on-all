@@ -1,3 +1,5 @@
+#include "../../world/food/SimpleFoodData.h"
+#include "../../world/level/storage/LevelData.h"
 #include "Gui.h"
 #include "Font.h"
 #include "client/Options.h"
@@ -99,6 +101,7 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 			t.beginOverride();
 			t.colorABGR(0xffffffff);
 			renderHearts();
+			renderHunger();
 			renderBubbles();
 			t.endOverrideAndDraw();
 		}
@@ -705,6 +708,24 @@ void Gui::renderHearts() {
 	}
 }
 
+// takes the row under (or over) the hearts, so bubbles move one further
+void Gui::renderHunger() {
+	if (!SimpleFoodData::hungerEnabled(minecraft->player)) return;
+	const bool onTop = minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP);
+	int screenWidth = (int)(minecraft->width * InvGuiScale);
+	int screenHeight = (int)(minecraft->height * InvGuiScale);
+	int xx = onTop ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2;
+	int yo = onTop ? screenHeight - 42 : 12;
+	const int food = minecraft->player->foodData.getFoodLevel();
+	for (int i = 0; i < 10; i++) {
+		int xo = xx + (9 - i) * 8;
+		int ip2 = i + i + 1;
+		blit(xo, yo, 16, 27, 9, 9);
+		if (ip2 < food) blit(xo, yo, 16 + 4 * 9, 27, 9, 9);
+		else if (ip2 == food) blit(xo, yo, 16 + 5 * 9, 27, 9, 9);
+	}
+}
+
 void Gui::renderBubbles() {
 	if (minecraft->player->isUnderLiquid(Material::water)) {
 		int screenWidth = (int)(minecraft->width * InvGuiScale);
@@ -712,6 +733,8 @@ void Gui::renderBubbles() {
 
 		int xx = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2;
 		int yo = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenHeight - 42 : 12;
+		if (SimpleFoodData::hungerEnabled(minecraft->player))
+			yo += minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP) ? -10 : 10;
 		int count = (int) std::ceil((minecraft->player->airSupply - 2) * 10.0f / Player::TOTAL_AIR_SUPPLY);
 		int extra = (int) std::ceil((minecraft->player->airSupply) * 10.0f / Player::TOTAL_AIR_SUPPLY) - count;
 		for (int i = 0; i < count + extra; i++) {

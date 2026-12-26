@@ -30,7 +30,7 @@ public:
 
 	ItemInstance useTimeDepleted(ItemInstance* instance, Level* level, Player* player) {
 		instance->count--;
-		player->foodData.eat(this);
+		player->foodData.eat(this, player);
 		level->playSound(player, "random.burp", 0.5f, level->random.nextFloat() * 0.1f + 0.9f);
 		return *instance;
 	}
@@ -44,7 +44,9 @@ public:
     }
 
 	ItemInstance* use(ItemInstance* instance, Level* level, Player* player) {
-		if (!player->abilities.invulnerable && player->isHurt()) {
+		const bool wants = SimpleFoodData::hungerEnabled(player)
+			? player->foodData.getFoodLevel() < 20 : player->isHurt();
+		if (!player->abilities.invulnerable && wants) {
 			player->startUsingItem(*instance, getUseDuration(instance));
 		}
 		return instance;
@@ -54,11 +56,9 @@ public:
         return nutrition;
     }
 
-	/*
     float getSaturationModifier() {
         return saturationModifier;
     }
-	*/
 
     bool isMeat() {
         return _isMeat;

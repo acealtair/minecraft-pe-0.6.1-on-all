@@ -1,4 +1,5 @@
 #include "BucketItem.h"
+#include "SpawnEggItem.h"
 #include "ItemInclude.h"
 #include "ItemCategory.h"
 #include "../level/tile/Tile.h"
@@ -128,6 +129,7 @@ Item* Item::slimeBall = NULL;
 //Item* Item::minecart_chest = NULL;
 //Item* Item::minecart_furnace = NULL;
 Item* Item::egg = NULL;
+Item* Item::spawnEgg = NULL;
 Item* Item::compass = NULL;
 //Item* Item::fishingRod = NULL;
 Item* Item::clock = NULL;
@@ -263,6 +265,7 @@ void Item::initItems() {
 	Item::slimeBall = (new Item(85))->setIcon(14, 1)->setCategory(ItemCategory::Decorations)->setDescriptionId("slimeball");
 	//Item::minecart_chest = (new MinecartItem(86, Minecart::CHEST))->setIcon(7, 9)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("minecartChest");
 	//Item::minecart_furnace = (new MinecartItem(87, Minecart::FURNACE))->setIcon(7, 10)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("minecartFurnace");
+	Item::spawnEgg = (new SpawnEggItem(127))->setCategory(ItemCategory::Tools)->setDescriptionId("spawnEgg");
 	Item::egg = (new EggItem(88))->setIcon(12, 0)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("egg");
 	Item::compass = (new Item(89))->setIcon(6, 3)->setCategory(ItemCategory::Tools)->setDescriptionId("compass");
 	//Item::fishingRod = (new FishingRodItem(90))->setIcon(5, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("fishingRod");

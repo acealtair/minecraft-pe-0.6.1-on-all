@@ -172,6 +172,7 @@ public:
     static Item* minecart_chest;
     static Item* minecart_furnace;
     static Item* egg;
+	static Item* spawnEgg;
     static Item* compass;
     static Item* fishingRod;
     static Item* clock;

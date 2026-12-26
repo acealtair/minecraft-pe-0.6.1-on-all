@@ -49,6 +49,7 @@ public:
 	void openFurnace(FurnaceTileEntity* e);
 
     bool isSneaking();
+	void jumpFromGround();
 
     void actuallyHurt(int dmg);
     void hurtTo(int newHealth);

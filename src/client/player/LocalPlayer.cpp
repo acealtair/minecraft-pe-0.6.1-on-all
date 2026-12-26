@@ -1,3 +1,5 @@
+#include "../../world/food/SimpleFoodData.h"
+#include "../../world/level/storage/LevelData.h"
 #include "LocalPlayer.h"
 #include "../Minecraft.h"
 #include "../../ErrorCodes.h"
@@ -488,6 +490,11 @@ void LocalPlayer::tick() {
 	//LOGI("biome: %s\n", level->getBiomeSource()->getBiome((int)x >> 4, (int)z >> 4)->name.c_str());
 }
 
+void LocalPlayer::jumpFromGround() {
+	super::jumpFromGround();
+	foodData.addExhaustion(sprinting? 0.2f : 0.05f);
+}
+
 /*public*/
 void LocalPlayer::aiStep() {
 	jumpTriggerTime--;
@@ -503,7 +510,8 @@ void LocalPlayer::aiStep() {
 	// Sprint: detect W double-tap
 	{
 		bool forwardHeld = (input->ya > 0);
-		if (forwardHeld && !prevForwardHeld && level->getLevelData()->worldOptions.crouchSprint) {
+		if (forwardHeld && !prevForwardHeld && level->getLevelData()->worldOptions.crouchSprint
+				&& (abilities.invulnerable || foodData.getFoodLevel() > 6)) {
 			// leading edge of W press
 			if (sprintDoubleTapTimer > 0)
 				sprinting = true;
@@ -516,8 +524,12 @@ void LocalPlayer::aiStep() {
 		if (sprintDoubleTapTimer > 0) sprintDoubleTapTimer--;
 		prevForwardHeld = forwardHeld;
 	}
-	if (input->sneaking)
+	if (input->sneaking || (!abilities.invulnerable && foodData.getFoodLevel() <= 6))
 		sprinting = false;
+	if (sprinting && !abilities.flying) {
+		const float dx = x - xo, dz = z - zo;
+		foodData.addExhaustion(0.1f * Mth::sqrt(dx * dx + dz * dz));
+	}
 
     if (input->sneaking) {
         if (ySlideOffset < 0.2f) ySlideOffset = 0.2f;

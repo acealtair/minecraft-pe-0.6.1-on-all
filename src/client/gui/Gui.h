@@ -59,6 +59,7 @@ public:
 	void renderSleepAnimation( const int screenWidth, const int screenHeight );
 
 	void renderBubbles();
+	void renderHunger();
 	void renderHearts();
 	void renderDebugInfo();
 	void renderPlayerList(Font* font, int screenWidth, int screenHeight);

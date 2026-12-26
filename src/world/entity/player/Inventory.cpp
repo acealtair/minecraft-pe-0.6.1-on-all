@@ -1,3 +1,4 @@
+#include "../../item/SpawnEggItem.h"
 #include "Inventory.h"
 #include "../../level/material/Material.h"
 #include "../../level/tile/QuartzBlockTile.h"
@@ -146,6 +147,8 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Item::bucket_empty));
 		addItem(new ItemInstance(Item::bucket_water));
 		addItem(new ItemInstance(Item::bucket_lava));
+		for (int i = 0; i < SpawnEggItem::NUM_MOBS; i++)
+			addItem(new ItemInstance(Item::spawnEgg, 1, SpawnEggItem::MOBS[i]));
 		
 		Sel[7] = addItem(new ItemInstance(Tile::treeTrunk, 1, 0));
 		addItem(new ItemInstance(Tile::treeTrunk, 1, 1));

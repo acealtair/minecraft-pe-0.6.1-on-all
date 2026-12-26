@@ -491,6 +491,7 @@ void Player::die(Entity* source) {
 
 void Player::reset() {
 	super::reset();
+	foodData.reset();
 	this->_init();
 }
 
@@ -568,6 +569,7 @@ bool Player::canDestroy(Tile* tile) {
 //@SuppressWarnings("unchecked")
 void Player::readAdditionalSaveData(CompoundTag* entityTag) {
     super::readAdditionalSaveData(entityTag);
+	foodData.load(entityTag);
 
 	if (entityTag->contains("Inventory", Tag::TAG_List)) {
 		ListTag* inventoryList = entityTag->getList("Inventory");
@@ -607,6 +609,7 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 
 void Player::addAdditonalSaveData(CompoundTag* entityTag) {
     super::addAdditonalSaveData(entityTag);
+	foodData.save(entityTag);
 	
 	ListTag* inventoryTag = inventory->save(new ListTag());
  //   if (inventoryTag->size() > 0)
@@ -684,6 +687,7 @@ bool Player::hurt(Entity* source, int dmg) {
     }
 
    if (dmg == 0) return false;
+	foodData.addExhaustion(0.1f);
 
  //   Entity* attacker = source;
  //   //if (attacker instanceof Arrow) {
@@ -721,6 +725,7 @@ void Player::attack(Entity* entity) {
 	int dmg = inventory->getAttackDamage(entity);
     if (dmg > 0) {
         entity->hurt(this, dmg);
+		foodData.addExhaustion(0.3f);
         ItemInstance* item = inventory->getSelected();
         if (item != NULL && entity->isMob() && abilities.instabuild != true) {
             item->hurtEnemy((Mob*) entity);
