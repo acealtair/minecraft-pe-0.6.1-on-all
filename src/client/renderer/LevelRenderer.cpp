@@ -106,6 +106,19 @@ LevelRenderer::~LevelRenderer()
 #endif
 }
 
+// chunk columns of the world that have terrain on screen, indexed x * wide + z
+std::vector<bool> LevelRenderer::shownColumns( int wide ) const {
+	std::vector<bool> shown(wide * wide, false);
+	const int total = xChunks * yChunks * zChunks;
+	for (int i = 0; chunks && i < total; ++i) {
+		Chunk* c = chunks[i];
+		if (!c->isCompiled() || c->isEmpty()) continue;
+		const int x = c->x >> 4, z = c->z >> 4;
+		if (x >= 0 && x < wide && z >= 0 && z < wide) shown[x * wide + z] = true;
+	}
+	return shown;
+}
+
 void LevelRenderer::generateSky() {
 	Tesselator& t = Tesselator::instance;
 	float yy;
@@ -1248,7 +1261,13 @@ void LevelRenderer::renderSky(float alpha) {
 	// ported over void plane (the blue bottom plane seen in java) because pocket edition lacks it @TODO test if it's buggy - shredder
 
 //	glColor3f(sc.x * 0.2f + 0.04f, sc.y * 0.2f + 0.04f, sc.z * 0.6f + 0.1f);
-	glColor4f(sc.x * 0.2f + 0.04f, sc.y * 0.2f + 0.04f, sc.z * 0.6f + 0.1f, 1.0f);
+	// above ground, below the horizon fades into the fog rather than a dark sea
+	if (mc->cameraTargetPlayer->y > 50) {
+		const Vec3 fog = level->getFogColor(alpha);
+		glColor4f(fog.x, fog.y, fog.z, 1.0f);
+	} else {
+		glColor4f(sc.x * 0.2f + 0.04f, sc.y * 0.2f + 0.04f, sc.z * 0.6f + 0.1f, 1.0f);
+	}
 	glDisable(GL_TEXTURE_2D);
 	if(mc->options.getBooleanValue(OPTIONS_BETA_SKY)){
 		drawArrayVT(voidBuffer, voidVertexCount);

@@ -1,5 +1,8 @@
 #include "BorderRenderer.h"
 #include "Tesselator.h"
+#include "LevelRenderer.h"
+#include "../../world/level/FoliageColor.h"
+#include "../../util/Random.h"
 #include "../../world/level/Level.h"
 #include "../../world/level/LevelConstants.h"
 #include "../../world/level/GrassColor.h"
@@ -11,14 +14,14 @@
 #include "../../world/level/tile/Tile.h"
 #include "../../world/level/material/Material.h"
 
-static const int WALL_Y0 = 40;
-static const int WALL_ABOVE = 5;	// glass rows above the ground
-static const int MAX_DROP = 24;	// deepest cliff face drawn
+static const int GLASS_REACH = 8;	// how close before the wall shows
+static const int DEPTH_BELOW = 24;	// deepest cliff face drawn
+static const int LEAF_TEX = 53;		// the solid leaf tiles
+static const int SPRUCE_TEX = 53 + 5 * 16;
 
 BorderRenderer::BorderRenderer()
-:	_level(NULL), _seed(0), _width(0), _darken(-1), _chunksWide(0), _hasBuffers(false)
+:	_level(NULL), _seed(0), _width(0), _darken(-1), _chunksWide(0)
 {
-	for (int i = 0; i < SIDES; ++i) _count[i] = 0;
 }
 
 void BorderRenderer::generate( Level* level ) {
@@ -26,6 +29,9 @@ void BorderRenderer::generate( Level* level ) {
 	_chunksWide = inner + 2;
 	_chunkIndex.assign(_chunksWide * _chunksWide, -1);
 	_blocks.assign((size_t)(4 * inner + 4) * 32768, 0);
+	for (size_t i = 0; i < _meshes.size(); ++i)
+		glDeleteBuffers(1, &_meshes[i].vbo);
+	_meshes.clear();
 
 	RandomLevelSource source(level, level->getSeed(), level->getLevelData()->getGeneratorVersion(), false);
 	source.options = level->getLevelData()->worldOptions;
@@ -43,113 +49,177 @@ void BorderRenderer::generate( Level* level ) {
 			source.prepareHeights(cx, cz, blocks, 0, temperatures);
 			source.buildSurfaces(cx, cz, blocks, biomes);
 		}
+		decorate(level, blocks, cx, cz, biomes);
 		_chunkIndex[(cx + 1) * _chunksWide + cz + 1] = n++;
+
+		Mesh mesh = { cx, cz, 0, 0 };
+		glGenBuffers2(1, &mesh.vbo);
+		_meshes.push_back(mesh);
 	}
 }
 
-// ring blocks come from our own copy, blocks inside the world from the level
+// Scenery trees and plants. They stay two blocks inside their ring chunk, so
+// no canopy ever reaches into the world where only part of it could be cut.
+void BorderRenderer::decorate( Level* level, unsigned char* blocks, int cx, int cz, Biome** biomes ) {
+	const WorldOptions& options = level->getLevelData()->worldOptions;
+	Random random((long)level->getSeed() + cx * 341873128l + cz * 132897987l);
+
+	Biome* biome = biomes[8 * 16 + 8];
+	int trees = 1;
+	if (biome == Biome::forest || biome == Biome::rainForest || biome == Biome::taiga) trees = 7;
+	if (biome == Biome::desert || biome == Biome::tundra) trees = 0;
+	if (options.noTrees) trees = 0;
+
+	for (int i = 0; i < trees; ++i) {
+		const int x = 2 + random.nextInt(12), z = 2 + random.nextInt(12);
+		unsigned char* column = blocks + ((x * 16 + z) << 7);
+		int y = 110;
+		while (y > 1 && column[y] == 0) --y;
+		if (column[y] != Tile::grass->id) continue;
+
+		const int height = 4 + random.nextInt(3);
+		for (int ly = y + height - 2; ly <= y + height + 1; ++ly) {
+			const int r = ly > y + height - 1 ? 1 : 2;
+			for (int ox = -r; ox <= r; ++ox)
+			for (int oz = -r; oz <= r; ++oz) {
+				if ((ox == r || ox == -r) && (oz == r || oz == -r) && random.nextInt(2)) continue;
+				unsigned char& block = blocks[(((x + ox) * 16 + z + oz) << 7) + ly];
+				if (block == 0) block = (unsigned char) ((Tile*)Tile::leaves)->id;
+			}
+		}
+		for (int ly = y + 1; ly <= y + height; ++ly)
+			column[ly] = (unsigned char) Tile::treeTrunk->id;
+	}
+
+	if (options.noVegetation) return;
+	for (int i = 0; i < 24; ++i) {
+		unsigned char* column = blocks + ((random.nextInt(16) * 16 + random.nextInt(16)) << 7);
+		int y = 110;
+		while (y > 1 && column[y] == 0) --y;
+		if (column[y] != Tile::grass->id) continue;
+		column[y + 1] = (unsigned char) (i < 21 ? ((Tile*)Tile::tallgrass)->id : ((Tile*)Tile::flower)->id);
+	}
+}
+
+// ring blocks come from our own copy, -1 is inside the world or past the rim
 int BorderRenderer::blockAt( Level* level, int x, int y, int z ) const {
-	if (x >= 0 && x < _width && z >= 0 && z < _width) return level->getTile(x, y, z);
+	if (x >= 0 && x < _width && z >= 0 && z < _width) return -1;
 	if (x < -16 || z < -16 || x >= _width + 16 || z >= _width + 16) return -1;
 	const int index = _chunkIndex[((x + 16) >> 4) * _chunksWide + ((z + 16) >> 4)];
 	return _blocks[(size_t)index * 32768 + (((x & 15) * 16 + (z & 15)) << 7) + y];
 }
 
-static void quad(Tesselator& t, int tex, const float (&p)[4][3]) {
+// vertices fade out over the outer half of the ring
+static void quad(Tesselator& t, int tex, const float (&p)[4][3], int rgb, float light, float width) {
 	const float u0 = (tex & 15) / 16.0f, v0 = (tex >> 4) / 16.0f;
 	const float u1 = u0 + 0.0624f, v1 = v0 + 0.0624f;
-	t.vertexUV(p[0][0], p[0][1], p[0][2], u0, v0);
-	t.vertexUV(p[1][0], p[1][1], p[1][2], u0, v1);
-	t.vertexUV(p[2][0], p[2][1], p[2][2], u1, v1);
-	t.vertexUV(p[3][0], p[3][1], p[3][2], u1, v0);
+	const float uv[4][2] = { {u0, v0}, {u0, v1}, {u1, v1}, {u1, v0} };
+	for (int i = 0; i < 4; ++i) {
+		const float x = p[i][0], z = p[i][2];
+		const float out = Mth::Max(Mth::Max(-x, x - width), Mth::Max(-z, z - width));
+		const float alpha = Mth::clamp((16.0f - out) / 8.0f, 0.0f, 1.0f);
+		t.color((int)(((rgb >> 16) & 0xff) * light), (int)(((rgb >> 8) & 0xff) * light),
+			(int)((rgb & 0xff) * light), (int)(alpha * 255));
+		t.vertexUV(x, p[i][1], z, uv[i][0], uv[i][1]);
+	}
 }
 
-static void shade(Tesselator& t, int rgb, float light) {
-	t.color((int)(((rgb >> 16) & 0xff) * light), (int)(((rgb >> 8) & 0xff) * light), (int)((rgb & 0xff) * light), 255);
+static const int DX[] = { -1, 1, 0, 0 }, DZ[] = { 0, 0, -1, 1 };
+
+void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
+	Tesselator& t = Tesselator::instance;
+	const float fx = (float)x, fz = (float)z, width = (float)_width;
+	const int leaves = ((Tile*)Tile::leaves)->id;
+	const int water = Tile::calmWater->id;
+	const int tallgrass = ((Tile*)Tile::tallgrass)->id, flower = ((Tile*)Tile::flower)->id;
+
+	level->getBiomeSource()->getBiomeBlock(x, z, 1, 1);
+	const float temperature = level->getBiomeSource()->temperatures[0];
+	const float downfall = level->getBiomeSource()->downfalls[0];
+	const bool spruce = temperature < 0.5f;
+
+	int top = 126;
+	while (top > 0 && blockAt(level, x, top, z) <= 0) --top;
+	int ground = top;
+	while (ground > 0) {
+		const int id = blockAt(level, x, ground, z);
+		if (id != 0 && id != water && id != leaves && id != tallgrass && id != flower) break;
+		--ground;
+	}
+
+	for (int y = top; y > 0 && y > ground - DEPTH_BELOW; --y) {
+		const int id = blockAt(level, x, y, z);
+		if (id <= 0 || !Tile::tiles[id]) continue;
+		const float y0 = (float)y, y1 = y + 1.0f;
+
+		if (id == tallgrass || id == flower) {
+			const int tint = id == tallgrass ? GrassColor::get(temperature, downfall) : 0xffffff;
+			const int tex = Tile::tiles[id]->getTexture(0, id == tallgrass ? 1 : 0);
+			const float a[4][3] = { {fx, y1, fz}, {fx, y0, fz}, {fx + 1, y0, fz + 1}, {fx + 1, y1, fz + 1} };
+			const float b[4][3] = { {fx, y1, fz + 1}, {fx, y0, fz + 1}, {fx + 1, y0, fz}, {fx + 1, y1, fz} };
+			quad(t, tex, a, tint, light, width);
+			quad(t, tex, b, tint, light, width);
+			continue;
+		}
+
+		int tint = 0xffffff;
+		if (id == leaves) tint = spruce ? FoliageColor::getEvergreenColor() : FoliageColor::get(temperature, downfall);
+		const int above = blockAt(level, x, y + 1, z);
+		const bool open = above == 0 || above == tallgrass || above == flower || (above == water && id != water);
+
+		if (open) {
+			const int upTint = id == Tile::grass->id ? GrassColor::get(temperature, downfall) : tint;
+			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(1, 0);
+			const float up[4][3] = { {fx, y1, fz}, {fx, y1, fz + 1}, {fx + 1, y1, fz + 1}, {fx + 1, y1, fz} };
+			// water is solid out here, so dim it to match the see-through kind
+			quad(t, tex, up, upTint, id == water ? light * 0.75f : light, width);
+		}
+		if (id == water) continue;
+
+		for (int face = 0; face < 4; ++face) {
+			const int other = blockAt(level, x + DX[face], y, z + DZ[face]);
+			if (other != 0 && other != water && other != tallgrass && other != flower) continue;
+			const float ex = fx + (face == 1 ? 1 : 0), ez = fz + (face == 3 ? 1 : 0);
+			const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
+			const float side[4][3] = { {ex, y1, ez}, {ex, y0, ez}, {ex + ax, y0, ez + az}, {ex + ax, y1, ez + az} };
+			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(2 + face, 0);
+			quad(t, tex, side, tint, light * (face < 2 ? 0.6f : 0.8f), width);
+		}
+	}
+
+	// Columns on the edge get a full face towards the world, so digging or
+	// looking through water or caves there never shows an empty gap.
+	for (int face = 0; face < 4; ++face) {
+		const int nx = x + DX[face], nz = z + DZ[face];
+		if (nx < 0 || nx >= _width || nz < 0 || nz >= _width) continue;
+		const float ex = fx + (face == 1 ? 1 : 0), ez = fz + (face == 3 ? 1 : 0);
+		const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
+		for (int y = 0; y <= ground; ++y) {
+			const int id = blockAt(level, x, y, z);
+			if (id <= 0 || id == water || !Tile::tiles[id]) continue;
+			const float side[4][3] = { {ex, y + 1.0f, ez}, {ex, (float)y, ez},
+				{ex + ax, (float)y, ez + az}, {ex + ax, y + 1.0f, ez + az} };
+			const float depth = Mth::clamp(1.0f - (ground - y) * 0.08f, 0.25f, 1.0f);
+			quad(t, Tile::tiles[id]->getTexture(2 + face, 0), side, 0xffffff, light * depth * 0.7f, width);
+		}
+	}
 }
 
 void BorderRenderer::build( Level* level ) {
-	if (!_hasBuffers) {
-		glGenBuffers2(SIDES, _vbo);
-		_hasBuffers = true;
-	}
 	const float light = level->dimension->brightnessRamp[Mth::clamp(15 - level->skyDarken, 0, 15)];
-	const int w = _width;
-	const int x0s[] = { -16, w, 0, 0 },     x1s[] = { 0, w + 16, w, w };
-	const int z0s[] = { -16, -16, -16, w }, z1s[] = { w + 16, w + 16, 0, w + 16 };
-	static const int dx[] = { -1, 1, 0, 0 }, dz[] = { 0, 0, -1, 1 };
 	Tesselator& t = Tesselator::instance;
-
-	for (int side = 0; side < 4; ++side) {
+	for (size_t i = 0; i < _meshes.size(); ++i) {
+		Mesh& mesh = _meshes[i];
 		t.begin();
-		for (int x = x0s[side]; x < x1s[side]; ++x)
-		for (int z = z0s[side]; z < z1s[side]; ++z) {
-			int y = 127;
-			while (y > 0 && blockAt(level, x, y, z) <= 0) --y;
-			const int id = blockAt(level, x, y, z);
-			Tile* tile = id > 0 ? Tile::tiles[id] : NULL;
-			if (!tile) continue;
-
-			const float fx = (float)x, fz = (float)z, top = y + 1.0f;
-			int tint = 0xffffff;
-			if (tile == (Tile*)Tile::grass) {
-				level->getBiomeSource()->getBiomeBlock(x, z, 1, 1);
-				tint = GrassColor::get(level->getBiomeSource()->temperatures[0], level->getBiomeSource()->downfalls[0]);
-			}
-			// opaque here, so dim water to match the see-through kind
-			shade(t, tint, tile->material == Material::water ? light * 0.75f : light);
-			const float up[4][3] = { {fx, top, fz}, {fx, top, fz + 1}, {fx + 1, top, fz + 1}, {fx + 1, top, fz} };
-			quad(t, tile->getTexture(1, 0), up);
-
-			for (int face = 0; face < 4; ++face) {
-				const int nx = x + dx[face], nz = z + dz[face];
-				if (blockAt(level, nx, 0, nz) < 0) continue;	// outer rim
-				for (int by = y; by > 0 && by > y - MAX_DROP; --by) {
-					if (blockAt(level, nx, by, nz) > 0) break;
-					const int bid = blockAt(level, x, by, z);
-					if (bid <= 0 || !Tile::tiles[bid]) continue;
-					const float ex = fx + (face == 1 ? 1 : 0), ez = fz + (face == 3 ? 1 : 0);
-					const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
-					const float side4[4][3] = { {ex, by + 1.0f, ez}, {ex, (float)by, ez},
-						{ex + ax, (float)by, ez + az}, {ex + ax, by + 1.0f, ez + az} };
-					shade(t, 0xffffff, light * (face < 2 ? 0.6f : 0.8f));
-					quad(t, Tile::tiles[bid]->getTexture(2 + face, 0), side4);
-				}
-			}
-		}
-		RenderChunk chunk = t.end(true, _vbo[side]);
-		_count[side] = chunk.vertexCount;
-	}
-
-	// glass along the four edges
-	const int glass = Tile::glass->getTexture(2, 0);
-	for (int side = 0; side < 4; ++side) {
-		t.begin();
-		shade(t, 0xffffff, light);
-		const float edge = (side & 1) ? w - 0.01f : 0.01f;
-		for (int i = 0; i < w; ++i) {
-		// follow the ground just outside the edge
-		const int ox = side < 2 ? (side ? w : -1) : i;
-		const int oz = side < 2 ? i : (side == 3 ? w : -1);
-		int ground = 127;
-		while (ground > WALL_Y0 && blockAt(level, ox, ground, oz) <= 0) --ground;
-		for (int y = WALL_Y0; y < ground + 1 + WALL_ABOVE; ++y) {
-			const float a = (float)i, b = i + 1.0f, lo = (float)y, hi = y + 1.0f;
-			if (side < 2) {
-				const float p[4][3] = { {edge, hi, a}, {edge, lo, a}, {edge, lo, b}, {edge, hi, b} };
-				quad(t, glass, p);
-			} else {
-				const float p[4][3] = { {a, hi, edge}, {a, lo, edge}, {b, lo, edge}, {b, hi, edge} };
-				quad(t, glass, p);
-			}
-		}
-		}
-		RenderChunk chunk = t.end(true, _vbo[4 + side]);
-		_count[4 + side] = chunk.vertexCount;
+		for (int x = mesh.cx * 16; x < mesh.cx * 16 + 16; ++x)
+		for (int z = mesh.cz * 16; z < mesh.cz * 16 + 16; ++z)
+			buildColumn(level, x, z, light);
+		RenderChunk chunk = t.end(true, mesh.vbo);
+		mesh.count = chunk.vertexCount;
 	}
 }
 
-void BorderRenderer::render( Level* level, float camX, float camY, float camZ ) {
+void BorderRenderer::render( Level* level, LevelRenderer* renderer, float camX, float camY, float camZ ) {
 	if (!level || level->dimension == NULL) return;
 	if (level != _level || level->getSeed() != _seed || LevelConstants::LEVEL_WIDTH != _width) {
 		_level = level;
@@ -163,35 +233,70 @@ void BorderRenderer::render( Level* level, float camX, float camY, float camZ ) 
 		build(level);
 	}
 
+	// only next to terrain that is already on screen, never ahead of it
+	const int inner = _width / 16;
+	std::vector<bool> shown = renderer->shownColumns(inner);
+
 	glDisable2(GL_CULL_FACE);
+	glEnable2(GL_BLEND);
+	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthFunc(GL_LEQUAL);
 	glPushMatrix2();
 	glTranslatef2(-camX, -camY, -camZ);
-	for (int i = 0; i < SIDES; ++i)
-		if (_count[i] > 0) drawArrayVTC(_vbo[i], _count[i], VertexSizeBytes);
+	// depth first, so each pixel of the fading part is blended only once
+	for (int pass = 0; pass < 2; ++pass) {
+		const GLboolean colour = pass == 1 ? GL_TRUE : GL_FALSE;
+		glColorMask(colour, colour, colour, colour);
+		for (size_t i = 0; i < _meshes.size(); ++i) {
+			const Mesh& mesh = _meshes[i];
+			const int ix = Mth::clamp(mesh.cx, 0, inner - 1), iz = Mth::clamp(mesh.cz, 0, inner - 1);
+			if (mesh.count > 0 && shown[ix * inner + iz])
+				drawArrayVTC(mesh.vbo, mesh.count, VertexSizeBytes);
+		}
+	}
 	glPopMatrix2();
+
+	renderGlass(level, camX, camY, camZ);
+	glDisable2(GL_BLEND);
 	glEnable2(GL_CULL_FACE);
 }
 
-void BorderRenderer::renderFog( Level* level, float camX, float camY, float camZ, float a ) {
-	if (level != _level) return;
-	const Vec3 fog = level->getFogColor(a);
-	const float w = (float)_width;
+// only the patch of wall around the player, at any height
+void BorderRenderer::renderGlass( Level* level, float camX, float camY, float camZ ) {
+	const float light = level->dimension->brightnessRamp[Mth::clamp(15 - level->skyDarken, 0, 15)];
+	const int glass = Tile::glass->getTexture(2, 0);
+	const float u0 = (glass & 15) / 16.0f, v0 = (glass >> 4) / 16.0f;
+	const int grey = (int)(255 * light);
 	Tesselator& t = Tesselator::instance;
 
-	glDisable2(GL_TEXTURE_2D);
-	glEnable2(GL_BLEND);
-	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	// layers from the outside in, so they blend back to front
-	for (int d = 16; d >= 8; d -= 2) {
-		const float lo = (float)-d, hi = w + d, y0 = -camY, y1 = 100 - camY;
-		const float x0 = lo - camX, x1 = hi - camX, z0 = lo - camZ, z1 = hi - camZ;
-		t.begin();
-		t.color((float)fog.x, (float)fog.y, (float)fog.z, d == 16 ? 1.0f : 0.35f);
-		t.vertex(x0, y0, z0); t.vertex(x0, y1, z0); t.vertex(x0, y1, z1); t.vertex(x0, y0, z1);
-		t.vertex(x1, y0, z0); t.vertex(x1, y1, z0); t.vertex(x1, y1, z1); t.vertex(x1, y0, z1);
-		t.vertex(x0, y0, z0); t.vertex(x0, y1, z0); t.vertex(x1, y1, z0); t.vertex(x1, y0, z0);
-		t.vertex(x0, y0, z1); t.vertex(x0, y1, z1); t.vertex(x1, y1, z1); t.vertex(x1, y0, z1);
-		t.draw();
+	bool any = false;
+	for (int side = 0; side < 4; ++side) {
+		const float edge = (side & 1) ? _width - 0.02f : 0.02f;
+		const float across = side < 2 ? camX - edge : camZ - edge;
+		const float along = side < 2 ? camZ : camX;
+		if (Mth::abs(across) >= GLASS_REACH) continue;
+
+		for (int i = (int)along - GLASS_REACH; i <= (int)along + GLASS_REACH; ++i) {
+			if (i < 0 || i >= _width) continue;
+			for (int y = (int)camY - GLASS_REACH; y <= (int)camY + GLASS_REACH; ++y) {
+				const float da = i + 0.5f - along, dy = y + 0.5f - camY;
+				const float dist = Mth::sqrt(across * across + da * da + dy * dy);
+				const int alpha = (int)(255 * Mth::clamp((GLASS_REACH - dist) / 4.0f, 0.0f, 1.0f));
+				if (alpha == 0) continue;
+				if (!any) {
+					t.begin();
+					any = true;
+				}
+				t.color(grey, grey, grey, alpha);
+				for (int k = 0; k < 4; ++k) {
+					const float a = i + (k >= 2 ? 1.0f : 0.0f);
+					const float h = y + (k == 0 || k == 3 ? 1.0f : 0.0f);
+					const float u = u0 + (k >= 2 ? 0.0624f : 0), v = v0 + (k == 1 || k == 2 ? 0.0624f : 0);
+					if (side < 2) t.vertexUV(edge - camX, h - camY, a - camZ, u, v);
+					else t.vertexUV(a - camX, h - camY, edge - camZ, u, v);
+				}
+			}
+		}
 	}
-	glEnable2(GL_TEXTURE_2D);
+	if (any) t.draw();
 }

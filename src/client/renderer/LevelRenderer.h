@@ -24,6 +24,7 @@ class TripodCamera;
 class LevelRenderer: public LevelListener
 {
 public:
+	std::vector<bool> shownColumns(int wide) const;
     static const int CHUNK_SIZE;
     static const int MAX_VISIBLE_REBUILDS_PER_FRAME = 3;
     static const int MAX_INVISIBLE_REBUILDS_PER_FRAME = 1;

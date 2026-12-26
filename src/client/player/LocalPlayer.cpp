@@ -1,3 +1,4 @@
+#include "../../world/level/LevelConstants.h"
 #include "../../world/item/FoodItem.h"
 #include "../../world/food/SimpleFoodData.h"
 #include "../../world/level/storage/LevelData.h"
@@ -569,6 +570,12 @@ void LocalPlayer::aiStep() {
 
 	Mob::aiStep();
     super::aiStep();
+
+	// the old invisible walls stop at the build height, the border does not
+	const float edge = 0.3f;
+	const float cx = Mth::clamp(x, edge, LevelConstants::LEVEL_WIDTH - edge);
+	const float cz = Mth::clamp(z, edge, LevelConstants::LEVEL_DEPTH - edge);
+	if (cx != x || cz != z) setPos(cx, y, cz);
 
 	//if (onGround && abilities.flying)
 	//	abilities.flying = false;

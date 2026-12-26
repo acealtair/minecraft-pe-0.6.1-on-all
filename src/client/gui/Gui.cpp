@@ -693,13 +693,13 @@ void Gui::renderHearts() {
 	}
 }
 
-// sits beside the hearts
 void Gui::renderHunger() {
 	if (!SimpleFoodData::hungerEnabled(minecraft->player)) return;
 	const bool onTop = minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP);
 	int screenWidth = (int)(minecraft->width * InvGuiScale);
 	int screenHeight = (int)(minecraft->height * InvGuiScale);
-	int xx = (onTop ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2) + 84;
+	// top right of the screen, or the right end above the hotbar
+	int xx = (onTop ? screenWidth / 2 + getNumSlots() * 10 : screenWidth - 1) - 82;
 	int yo = onTop ? screenHeight - 32 : 2;
 	const int food = minecraft->player->foodData.getFoodLevel();
 	for (int i = 0; i < 10; i++) {

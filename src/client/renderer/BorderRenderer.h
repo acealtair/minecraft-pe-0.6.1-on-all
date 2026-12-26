@@ -5,24 +5,31 @@
 #include <vector>
 
 class Level;
+class Biome;
+class LevelRenderer;
 
 // Scenery outside the world: one ring of chunks generated from the seed, a
-// glass wall on the edge and fog over the far half. It is only drawn, so
+// fading out with distance, and a glass wall that shows up close. Only drawn, so
 // nothing out there can be touched, saved or spawned in.
 class BorderRenderer
 {
 public:
 	BorderRenderer();
 
-	// solid parts; call with the camera position, terrain state set up
-	void render(Level* level, float camX, float camY, float camZ);
-	// call after the water layer
-	void renderFog(Level* level, float camX, float camY, float camZ, float a);
+	// call with the camera position, terrain state set up
+	void render(Level* level, LevelRenderer* renderer, float camX, float camY, float camZ);
 private:
-	static const int SIDES = 8;	// 4 of terrain, 4 of glass
+	struct Mesh {
+		int cx, cz;		// ring chunk position
+		GLuint vbo;
+		int count;
+	};
 
 	void generate(Level* level);
+	void decorate(Level* level, unsigned char* blocks, int cx, int cz, Biome** biomes);
 	void build(Level* level);
+	void buildColumn(Level* level, int x, int z, float light);
+	void renderGlass(Level* level, float camX, float camY, float camZ);
 	int blockAt(Level* level, int x, int y, int z) const;
 
 	Level* _level;
@@ -30,9 +37,7 @@ private:
 	int _width, _darken, _chunksWide;
 	std::vector<unsigned char> _blocks;	// ring chunks, 32768 bytes each
 	std::vector<int> _chunkIndex;		// per chunk of the outer square, -1 inside
-	GLuint _vbo[SIDES];
-	int _count[SIDES];
-	bool _hasBuffers;
+	std::vector<Mesh> _meshes;
 };
 
 #endif

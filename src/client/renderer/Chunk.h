@@ -36,6 +36,7 @@ public:
 	RenderChunk& getRenderChunk(int layer);
 
 	bool isEmpty();
+	bool isCompiled() const { return compiled; }
     void cull(Culler* culler);
 
     void renderBB();
