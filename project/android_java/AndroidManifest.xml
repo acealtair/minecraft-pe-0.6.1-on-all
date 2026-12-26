@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-      package="com.mojang.minecraftpe"
+      package="com.mojang.minecraftbe"
       android:versionCode="6010"
       android:versionName="0.6.1-alpha-0.0.3">
 
@@ -25,7 +25,7 @@
         android:requestLegacyExternalStorage="true">
 
         <activity
-            android:name="com.mojang.minecraftpe.Minecraft_Market"
+            android:name="com.mojang.minecraftbe.Minecraft_Market"
             android:label="@string/app_name_short"
             android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
             android:screenOrientation="landscape"
@@ -43,14 +43,14 @@
         </activity>
 
         <activity
-            android:name="com.mojang.minecraftpe.MainActivity"
+            android:name="com.mojang.minecraftbe.MainActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:exported="false"/>
 
         <activity
-            android:name="com.mojang.minecraftpe.MainMenuOptionsActivity"
+            android:name="com.mojang.minecraftbe.MainMenuOptionsActivity"
             android:exported="false"/>
 
         <meta-data

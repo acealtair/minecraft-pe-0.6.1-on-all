@@ -1,9 +1,9 @@
-package com.mojang.minecraftpe;
+package com.mojang.minecraftbe;
 
 import java.util.ArrayList;
 
 import com.mojang.android.EditTextAscii;
-//import com.mojang.minecraftpe.R;
+//import com.mojang.minecraftbe.R;
 
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
