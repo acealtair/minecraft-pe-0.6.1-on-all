@@ -576,10 +576,11 @@ static void upgradeInventoryTag(ListTag* list, int savedSize) {
 		CompoundTag* tag = (CompoundTag*) list->get(i);
 		const int slot = tag->getByte("Slot") & 0xff;
 		if (slot >= OLD_SIZE) {
-			tag->putByte("Slot", (char)(slot + shift));
+			// put() does not replace an existing key, so change it in place
+			((ByteTag*) tag->get("Slot"))->data = (char)(slot + shift);
 		} else if (tag->getShort("Damage") >= OLD_SIZE) {
 			// selection slots keep the linked slot number in the damage value
-			tag->putShort("Damage", (short)(tag->getShort("Damage") + shift));
+			((ShortTag*) tag->get("Damage"))->data += shift;
 		}
 	}
 }
