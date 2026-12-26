@@ -106,6 +106,7 @@ void SimpleChooseLevelScreen::updateOptionLabels()
     bWorld[2]->msg = world.noCaves ? "Caves: Off" : "Caves: On";
     bWorld[3]->msg = world.noRavines ? "Ravines: Off" : "Ravines: On";
     bWorld[4]->msg = world.noLakes ? "Lakes: Off" : "Lakes: On";
+    bWorld[8]->msg = world.noTrees ? "Trees: Off" : "Trees: On";
     bWorld[5]->msg = world.noVegetation ? "Vegetation: Off" : "Vegetation: On";
     bWorld[6]->msg = world.bigTrees ? "Big Tree (I hate myself): On" : "Big Tree (I hate myself): Off";
     bWorld[7]->msg = "Done";
@@ -168,15 +169,22 @@ void SimpleChooseLevelScreen::setupPositions()
     int bottomPadding = 20;
     bCreate->y = height - bottomPadding - bCreate->height;
 
-    for (int i = 0; i < OPTION_BUTTONS; i++) {
-        bWorld[i]->width = 130;
-        bWorld[i]->x = (i % 2 == 0) ? centerX - 133 : centerX + 3;
-        bWorld[i]->y = buttonHeight + 4 + (i / 2) * (bWorld[i]->height + 3);
+    // two columns: toggles first, then the water slider row and "Done"
+    static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6 };
+    for (int k = 0; k < 8; k++) {
+        Button* b = bWorld[order[k]];
+        b->width = 164;
+        b->x = (k % 2 == 0) ? centerX - 166 : centerX + 2;
+        b->y = buttonHeight + 4 + (k / 2) * (b->height + 3);
     }
-    // the long label gets a row of its own; "Done" goes under it
-    bWorld[6]->width = bWorld[7]->width = 180;
-    bWorld[6]->x = bWorld[7]->x = centerX - 90;
-    bWorld[7]->y = bWorld[6]->y + bWorld[6]->height + 3;
+    const int lastRow = buttonHeight + 4 + 4 * (bWorld[0]->height + 3);
+    waterSlider.x = showOptions ? centerX - 166 : -10000;
+    waterSlider.y = lastRow + 4;
+    waterSlider.width = 190;
+    waterSlider.height = 18;
+    bWorld[7]->width = 120;
+    bWorld[7]->x = centerX + 44;
+    bWorld[7]->y = lastRow;
 
     // only one page is shown: move the other one off screen
     const int away = -10000;
@@ -190,6 +198,7 @@ void SimpleChooseLevelScreen::setupPositions()
 
 void SimpleChooseLevelScreen::tick()
 {
+    waterSlider.tick(minecraft);
     // let any textboxes handle their own blinking/input
     for (auto* tb : textBoxes)
         tb->tick(minecraft);
@@ -206,6 +215,7 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
     } else if (gamemode == GameType::Creative) {
         modeDesc = "Unlimited resources and flying";
     }
+    if (showOptions) waterSlider.render(minecraft, xm, ym);
     if (modeDesc && !showOptions) {
         drawCenteredString(minecraft->font, modeDesc, width / 2, bGamemode->y + bGamemode->height + 4, 0xffcccccc);
     }
@@ -220,6 +230,8 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
 // mouse clicks should also manage textbox focus explicitly
 void SimpleChooseLevelScreen::mouseClicked(int x, int y, int buttonNum)
 {
+    if (showOptions) waterSlider.mouseClicked(minecraft, x, y, buttonNum);
+
     if (buttonNum == MouseAction::ACTION_LEFT) {
         // determine if the click landed on either textbox or its label above
         int lvlTop = tLevelName.y - (Font::DefaultLineHeight + 4);
@@ -266,8 +278,8 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         return;
     }
 
-    for (int i = 0; i < 7; i++) {
-        if (button != bWorld[i]) continue;
+    for (int i = 0; i < OPTION_BUTTONS; i++) {
+        if (i == 7 || button != bWorld[i]) continue;
         if (i == 0) world.flat = !world.flat;
         if (i == 1) world.biome = (world.biome + 1) % 7;
         if (i == 2) world.noCaves = !world.noCaves;
@@ -275,6 +287,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         if (i == 4) world.noLakes = !world.noLakes;
         if (i == 5) world.noVegetation = !world.noVegetation;
         if (i == 6) world.bigTrees = !world.bigTrees;
+        if (i == 8) world.noTrees = !world.noTrees;
         updateOptionLabels();
         return;
     }
@@ -304,6 +317,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         }
         std::string levelId = getUniqueLevelName(tLevelName.text);
         LevelSettings settings(seed, gamemode, cheatsEnabled);
+        world.water = waterSlider.water();
         settings.world = world;
         minecraft->selectLevel(levelId, levelId, settings);
         minecraft->hostMultiplayer();
@@ -331,4 +345,10 @@ bool SimpleChooseLevelScreen::handleBackEvent(bool isDown) {
 	if (!isDown)
 		minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
 	return true; 
+}
+
+void SimpleChooseLevelScreen::mouseReleased(int x, int y, int buttonNum)
+{
+    waterSlider.mouseReleased(minecraft, x, y, buttonNum);
+    ChooseLevelScreen::mouseReleased(x, y, buttonNum);
 }

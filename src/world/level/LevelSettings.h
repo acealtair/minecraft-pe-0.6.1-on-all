@@ -23,6 +23,8 @@ struct WorldOptions
 	bool noLakes = false;
 	bool noVegetation = false;	// trees, grass, flowers, mushrooms, reeds, cacti
 	bool bigTrees = false;
+	bool noTrees = false;
+	int water = 0;	// 0 = normal, 1 = high, 2 = low, 3 = none
 };
 
 class LevelSettings

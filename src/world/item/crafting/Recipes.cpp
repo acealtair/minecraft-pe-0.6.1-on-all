@@ -303,6 +303,12 @@ Recipes::Recipes()
 
 	//	definition('#', Item::ironIngot));
 
+	addShapedRecipe(ItemInstance(Item::bucket_empty, 1), //
+		"# #", //
+		" # ", //
+
+		definition('#', Item::ironIngot));
+
 	addShapedRecipe(ItemInstance(Item::flintAndSteel, 1), //
 		"A ", //
 		" B", //

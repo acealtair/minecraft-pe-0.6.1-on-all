@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_CLIENT_GUI_SCREENS__DemoChooseLevelScreen_H__
 
 #include "ChooseLevelScreen.h"
+#include "WaterSlider.h"
 #include "../../../world/level/LevelSettings.h"
 #include "../components/TextBox.h"
 #include "../components/Button.h"    // for Touch::THeader
@@ -25,15 +26,18 @@ public:
 	bool handleBackEvent(bool isDown);
 	virtual void keyPressed(int eventKey);
 	virtual void mouseClicked(int x, int y, int buttonNum);
+	virtual void mouseReleased(int x, int y, int buttonNum);
 
 private:
 	void updateOptionLabels();
 
 	// "World options" page: type, biome, caves, ravines, lakes, vegetation, big trees, done
-	static const int OPTION_BUTTONS = 8;
+	static const int OPTION_BUTTONS = 9;
 	Button* bOptions;
 	Button* bWorld[OPTION_BUTTONS];
 	bool showOptions;
+	WaterSlider waterSlider;
+private:
 	WorldOptions world;
 
 	Touch::THeader* bHeader;

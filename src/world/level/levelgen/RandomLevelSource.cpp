@@ -85,6 +85,15 @@ void RandomLevelSource::prepareFlat(unsigned char* blocks, Biome** biomes) {
 	}
 }
 
+int RandomLevelSource::waterLevel() const {
+	switch (options.water) {
+		case 1: return 72;
+		case 2: return 56;
+		case 3: return 0;
+	}
+	return Level::DEPTH - 64;
+}
+
 /*public*/
 void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* blocks, /*Biome*/void* biomes, float* temperatures) {
 	
@@ -92,7 +101,7 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
 	// 16-block LevelChunk width, which made terrain flat and stretched.
 	const int CELL_WIDTH = 4;
 	int xChunks = 16 / CELL_WIDTH;
-    int waterHeight = Level::DEPTH - 64;
+    int waterHeight = waterLevel();
 
 	int xSize = xChunks + 1;
 	int ySize = 128 / CHUNK_HEIGHT + 1;
@@ -163,7 +172,7 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
 }
 
 void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* blocks, Biome** biomes) {
-	int waterHeight = Level::DEPTH - 64;
+	int waterHeight = waterLevel();
 
 	float s = 1 / 32.0f;
 	perlinNoise2.getRegion(sandBuffer, (float)(xOffs * 16), (float)(zOffs * 16), 0, 16, 16, 1, s, s, 1);
@@ -264,8 +273,9 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 
 	// //@todo: hide those chunks if they are aren't visible
 	const bool noLakes = options.flat || options.noLakes;
+	const bool noWater = options.water == 3;
 
-	if (random.nextInt(4) == 0 && !noLakes) {
+	if (random.nextInt(4) == 0 && !noLakes && !noWater) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(128);
 		int z = zo + random.nextInt(16) + 8;
@@ -392,7 +402,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	if (biome == Biome::tundra) forests -= 20;
 	if (biome == Biome::plains) forests -= 20;
 
-	if (options.noVegetation) forests = 0;
+	if (options.noTrees) forests = 0;
 
 	for (int i = 0; i < forests; i++) {
 		int x = xo + random.nextInt(16) + 8;
@@ -524,7 +534,7 @@ for (int i = 0; i < grassCount; i++) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	for (int i = 0; i < (options.flat ? 0 : 50); i++) {
+	for (int i = 0; i < (options.flat || noWater ? 0 : 50); i++) {
 		int x = xo + random.nextInt(16) + 8;
 		int y = random.nextInt(random.nextInt(120) + 8);
 		int z = zo + random.nextInt(16) + 8;

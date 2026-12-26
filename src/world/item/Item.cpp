@@ -1,3 +1,4 @@
+#include "BucketItem.h"
 #include "ItemInclude.h"
 #include "ItemCategory.h"
 #include "../level/tile/Tile.h"
@@ -21,6 +22,9 @@ Item* Item::hatchet_iron = NULL;
 Item* Item::flintAndSteel = NULL;
 Item* Item::apple = NULL;
 Item* Item::bow = NULL;
+Item* Item::bucket_empty = NULL;
+Item* Item::bucket_water = NULL;
+Item* Item::bucket_lava = NULL;
 Item* Item::arrow = NULL;
 Item* Item::coal = NULL;
 Item* Item::emerald = NULL;
@@ -263,6 +267,9 @@ void Item::initItems() {
 	Item::compass = (new Item(89))->setIcon(6, 3)->setCategory(ItemCategory::Tools)->setDescriptionId("compass");
 	//Item::fishingRod = (new FishingRodItem(90))->setIcon(5, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("fishingRod");
 	Item::clock = (new Item(91))->setIcon(6, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("clock");
+	Item::bucket_empty = (new BucketItem(69, 0))->setIcon(10, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucket");
+	Item::bucket_water = (new BucketItem(70, Tile::water->id))->setIcon(11, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketWater");
+	Item::bucket_lava = (new BucketItem(71, Tile::lava->id))->setIcon(12, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketLava");
 	Item::yellowDust = (new Item(92))->setIcon(9, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("yellowDust");
 	//Item::fish_raw = (new FoodItem(93, 2, false))->setIcon(9, 5)->setCategory(ItemCategory::Tools)->setDescriptionId("fishRaw");
 	//Item::fish_cooked = (new FoodItem(94, 5, false))->setIcon(10, 5)->setCategory(ItemCategory::Tools)->setDescriptionId("fishCooked");

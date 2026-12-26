@@ -469,6 +469,10 @@ void Level::validateSpawn() {
 
 int Level::getTopTile(int x, int z) {
 	int y = 63;
+	// the ground can be below sea level, e.g. with a low water level
+	while (y > 0 && isEmptyTile(x, y, z)) {
+		y--;
+	}
 	while (!isEmptyTile(x, y + 1, z)) {
 		y++;
 	}
@@ -477,6 +481,10 @@ int Level::getTopTile(int x, int z) {
 
 int Level::getTopTileY(int x, int z) {
 	int y = 63;
+	// the ground can be below sea level, e.g. with a low water level
+	while (y > 0 && isEmptyTile(x, y, z)) {
+		y--;
+	}
 	while (!isEmptyTile(x, y + 1, z)) {
 		y++;
 	}

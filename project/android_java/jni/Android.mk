@@ -168,6 +168,7 @@ LOCAL_SRC_FILES := ../../../src/main.cpp \
 ../../../src/world/item/ItemInstance.cpp \
 ../../../src/world/item/HangingEntityItem.cpp \
 ../../../src/world/item/HatchetItem.cpp \
+../../../src/world/item/BucketItem.cpp \
 ../../../src/world/item/HoeItem.cpp \
 ../../../src/world/item/PickaxeItem.cpp \
 ../../../src/world/item/ShovelItem.cpp \

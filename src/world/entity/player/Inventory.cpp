@@ -143,6 +143,9 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::sandStone, 1, 2));
 		addItem(new ItemInstance(Tile::sand));
 		addItem(new ItemInstance(Tile::gravel));
+		addItem(new ItemInstance(Item::bucket_empty));
+		addItem(new ItemInstance(Item::bucket_water));
+		addItem(new ItemInstance(Item::bucket_lava));
 		
 		Sel[7] = addItem(new ItemInstance(Tile::treeTrunk, 1, 0));
 		addItem(new ItemInstance(Tile::treeTrunk, 1, 1));

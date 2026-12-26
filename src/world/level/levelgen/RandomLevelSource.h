@@ -38,6 +38,7 @@ class RandomLevelSource: public ChunkSource
 public:
     static const int CHUNK_HEIGHT = 8;
 	WorldOptions options;
+	int waterLevel() const;
 	void prepareFlat(unsigned char* blocks, Biome** biomes);
     static const int CHUNK_WIDTH = 4;
 
