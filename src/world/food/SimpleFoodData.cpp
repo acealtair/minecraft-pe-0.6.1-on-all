@@ -1,3 +1,5 @@
+#include "../../network/packet/SetHealthPacket.h"
+#include "../../network/RakNetInstance.h"
 #include "SimpleFoodData.h"
 #include "FoodConstants.h"
 #include "../item/FoodItem.h"
@@ -67,12 +69,24 @@ void SimpleFoodData::tick( Player* player ) {
 	if (++tickTimer < FoodConstants::HEALTH_TICK_COUNT) return;
 	tickTimer = 0;
 
+	int change = 0;
 	if (heals) {
-		player->heal(1);
+		change = 1;
 		addExhaustion(3);
 	} else if (player->health > 10 || difficulty == Difficulty::HARD
 			|| (player->health > 1 && difficulty == Difficulty::NORMAL)) {
-		player->hurt(NULL, 1);
+		change = -1;
+	}
+	if (change == 0) return;
+
+	if (player->level->isClientSide) {
+		// the server owns health; positive means damage
+		SetHealthPacket packet((signed char)(SetHealthPacket::HEALTH_MODIFY_OFFSET - change));
+		player->level->raknetInstance->send(packet);
+	} else if (change > 0) {
+		player->heal(change);
+	} else {
+		player->hurt(NULL, -change);
 	}
 }
 

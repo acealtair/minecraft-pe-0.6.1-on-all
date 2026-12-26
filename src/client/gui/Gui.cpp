@@ -492,24 +492,8 @@ void Gui::onConfigChanged( const Config& c ) {
 	rcFeedbackInner = t.end(true, rcFeedbackInner.vboId);
 
 	if (c.minecraft->useTouchscreen()) {
-		// I'll bump this up to 6.
-		int num = 6; // without "..." dots
-		if (!c.minecraft->options.getBooleanValue(OPTIONS_IS_JOY_TOUCH_AREA) && c.width > 480) {
-			while (num < Inventory::MAX_SELECTION_SIZE - 1) {
-				int x0, x1, y;
-				getSlotPos(0, x0, y);
-				getSlotPos(num, x1, y);
-				int width = x1 - x0;
-				float leftoverPixels = c.width - c.guiScale*width;
-				if (c.pixelCalc.pixelsToMillimeters(leftoverPixels) < 80)
-					break;
-				num++;
-			}
-		}
-		_numSlots = num;
-#if defined(__APPLE__)
-		_numSlots = Mth::Min(7, _numSlots);
-#endif
+		// as many slots as fit the screen at this GUI size, plus "..."
+		_numSlots = Mth::clamp((int)(c.width * InvGuiScale - 8) / 20, 5, (int)Inventory::MAX_SELECTION_SIZE);
 	} else {
 		_numSlots = Inventory::MAX_SELECTION_SIZE; // Xperia Play
 	}
@@ -686,7 +670,8 @@ void Gui::renderHearts() {
 		int ip2 = i + i + 1;
 
 		if (armor > 0) {
-			int xo = xx + 80 + i * 8 + 4;
+			int xo = xx + i * 8;
+			const int yo = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenHeight - 42 : 12;
 			if (ip2 < armor) blit(xo, yo, 16 + 2 * 9, 9 * 1, 9, 9);
 			else if (ip2 == armor) blit(xo, yo, 16 + 4 * 9, 9 * 1, 9, 9);
 			else if (ip2 > armor) blit(xo, yo, 16 + 0 * 9, 9 * 1, 9, 9);
@@ -708,14 +693,14 @@ void Gui::renderHearts() {
 	}
 }
 
-// takes the row under (or over) the hearts, so bubbles move one further
+// sits beside the hearts
 void Gui::renderHunger() {
 	if (!SimpleFoodData::hungerEnabled(minecraft->player)) return;
 	const bool onTop = minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP);
 	int screenWidth = (int)(minecraft->width * InvGuiScale);
 	int screenHeight = (int)(minecraft->height * InvGuiScale);
-	int xx = onTop ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2;
-	int yo = onTop ? screenHeight - 42 : 12;
+	int xx = (onTop ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2) + 84;
+	int yo = onTop ? screenHeight - 32 : 2;
 	const int food = minecraft->player->foodData.getFoodLevel();
 	for (int i = 0; i < 10; i++) {
 		int xo = xx + (9 - i) * 8;
@@ -733,7 +718,7 @@ void Gui::renderBubbles() {
 
 		int xx = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2;
 		int yo = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenHeight - 42 : 12;
-		if (SimpleFoodData::hungerEnabled(minecraft->player))
+		if (minecraft->player->getArmorValue() > 0)
 			yo += minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP) ? -10 : 10;
 		int count = (int) std::ceil((minecraft->player->airSupply - 2) * 10.0f / Player::TOTAL_AIR_SUPPLY);
 		int extra = (int) std::ceil((minecraft->player->airSupply) * 10.0f / Player::TOTAL_AIR_SUPPLY) - count;
@@ -1148,7 +1133,9 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 	const float baseItemX = (float)xBase + 3;
 	const int slotsWidth = 20 * getNumSlots();
 	// Left + right side of the selection bar
-	blit(xBase, yBase, 0, 0, slotsWidth, 22);
+	blit(xBase, yBase, 0, 0, Mth::Min(slotsWidth, 180), 22);
+	if (slotsWidth > 180)
+		blit(xBase + 180, yBase, 20, 0, slotsWidth - 180, 22);
 	blit(xBase + slotsWidth, yBase, 180, 0, 2, 22);
 
 	if (_currentDropSlot >= 0 && inventory->getItem(_currentDropSlot)) {
@@ -1207,7 +1194,8 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 	t.beginOverride();
 	x = baseItemX;
 	for (int i = 0; i < slots; i++) {
-		ItemRenderer::renderGuiItemDecorations(minecraft->player->inventory->getItem(i), x, (float)ySlot);
+		if (minecraft->gameMode->isSurvivalType())
+			ItemRenderer::renderGuiItemDecorations(minecraft->player->inventory->getItem(i), x, (float)ySlot);
 		x += 20;
 	}
 	t.endOverrideAndDraw();

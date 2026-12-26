@@ -191,10 +191,12 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 	LevelStorageSource* storageSource = minecraft->getLevelSource();
 	storageSource->deleteLevel(levelId);
 	//level = new Level(storageSource->selectLevel(levelId, true), "temp", packet->levelSeed, SharedConstants::StorageVersion);
+	LevelSettings settings(packet->levelSeed, LevelSettings::validateGameType(packet->gameType));
+	settings.world = packet->world;
 	MultiPlayerLevel* level = new MultiPlayerLevel(
 		storageSource->selectLevel(levelId, true),
 		"temp",
-		LevelSettings(packet->levelSeed, LevelSettings::validateGameType(packet->gameType)),
+		settings,
 		SharedConstants::StorageVersion);
 	level->isClientSide = true;
 

@@ -167,6 +167,22 @@ Player* Level::getNearestPlayer(Entity* source, float maxDist) {
 }
 
 /*public*/
+Player* Level::getNearestAttackablePlayer(Entity* source, float maxDist) {
+	float best = maxDist * maxDist;
+	Player* result = NULL;
+	for (unsigned int i = 0; i < players.size(); i++) {
+		Player* p = players[i];
+		if (p->removed || p->abilities.invulnerable) continue;
+		float dist = p->distanceToSqr(source->x, source->y, source->z);
+		if (dist < best) {
+			best = dist;
+			result = p;
+		}
+	}
+	return result;
+}
+
+/*public*/
 Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
 	float maxDistSqr = maxDist * maxDist;
 	float best = -1;

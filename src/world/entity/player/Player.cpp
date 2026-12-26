@@ -261,7 +261,8 @@ void Player::tick() {
         }
 		// Awful hack ends here
 
-		foodData.tick(this);
+		if (!SimpleFoodData::hungerEnabled(this))
+			foodData.tick(this);
 		//	if (containerMenu != NULL && !containerMenu->stillValid(this)) {
 		//		closeContainer();
 		//	}
@@ -566,13 +567,32 @@ bool Player::canDestroy(Tile* tile) {
 	return inventory->canDestroy(tile);
 }
 
+// Saves from before the hotbar grew have their items one slot lower
+static void upgradeInventoryTag(ListTag* list, int savedSize) {
+	const int OLD_SIZE = 9;
+	const int shift = Inventory::MAX_SELECTION_SIZE - OLD_SIZE;
+	if (savedSize != 0 || shift == 0) return;
+	for (int i = 0; i < list->size(); ++i) {
+		CompoundTag* tag = (CompoundTag*) list->get(i);
+		const int slot = tag->getByte("Slot") & 0xff;
+		if (slot >= OLD_SIZE) {
+			tag->putByte("Slot", (char)(slot + shift));
+		} else if (tag->getShort("Damage") >= OLD_SIZE) {
+			// selection slots keep the linked slot number in the damage value
+			tag->putShort("Damage", (short)(tag->getShort("Damage") + shift));
+		}
+	}
+}
+
 //@SuppressWarnings("unchecked")
 void Player::readAdditionalSaveData(CompoundTag* entityTag) {
     super::readAdditionalSaveData(entityTag);
 	foodData.load(entityTag);
+	abilities.flying = entityTag->getBoolean("Flying");
 
 	if (entityTag->contains("Inventory", Tag::TAG_List)) {
 		ListTag* inventoryList = entityTag->getList("Inventory");
+		upgradeInventoryTag(inventoryList, entityTag->getInt("SelectionSize"));
 		inventory->load(inventoryList);
 	}
 	if (entityTag->contains("Armor", Tag::TAG_List)) {
@@ -610,6 +630,8 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 void Player::addAdditonalSaveData(CompoundTag* entityTag) {
     super::addAdditonalSaveData(entityTag);
 	foodData.save(entityTag);
+	entityTag->putBoolean("Flying", abilities.flying);
+	entityTag->putInt("SelectionSize", Inventory::MAX_SELECTION_SIZE);
 	
 	ListTag* inventoryTag = inventory->save(new ListTag());
  //   if (inventoryTag->size() > 0)

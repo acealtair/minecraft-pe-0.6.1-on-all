@@ -44,8 +44,9 @@ public:
     }
 
 	ItemInstance* use(ItemInstance* instance, Level* level, Player* player) {
-		const bool wants = SimpleFoodData::hungerEnabled(player)
-			? player->foodData.getFoodLevel() < 20 : player->isHurt();
+		// the host does not know a guest's hunger, so it trusts them
+		const bool wants = !SimpleFoodData::hungerEnabled(player) ? player->isHurt()
+			: (!level->isClientSide && !player->isLocalPlayer()) || player->foodData.getFoodLevel() < 20;
 		if (!player->abilities.invulnerable && wants) {
 			player->startUsingItem(*instance, getUseDuration(instance));
 		}

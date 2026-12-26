@@ -1,3 +1,4 @@
+#include "player/Player.h"
 #include "PathfinderMob.h"
 #include "../level/Level.h"
 #include "../phys/Vec3.h"
@@ -74,7 +75,8 @@ void PathfinderMob::updateAi()
 		}
 	} else {
 		attackTarget = level->getEntity(attackTargetId);
-		if (!attackTarget || !attackTarget->isAlive()) {
+		if (!attackTarget || !attackTarget->isAlive()
+				|| (attackTarget->isPlayer() && ((Player*)attackTarget)->abilities.invulnerable)) {
 			attackTargetId = 0;
 			attackTarget = NULL;
 		} else {

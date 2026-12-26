@@ -1,3 +1,4 @@
+#include <client/player/LocalPlayer.h>
 #include "CommandGimmieItems.hpp"
 #include <client/Minecraft.h>
 #include <world/level/Level.h>
@@ -7,6 +8,8 @@ CommandGimmieItems::CommandGimmieItems() : Command("gimmieitems") {}
 
 std::string CommandGimmieItems::execute(Minecraft& mc, Player& player, const std::vector<std::string>& args) {
     if (mc.level != nullptr) {
+        if (&player != (Player*) mc.player)
+            return "Only the host can use cheats!";
         if (mc.level->getLevelData()->getAllowCheats()) {
             player.inventory->add(new ItemInstance(Item::ironIngot, 64));
             player.inventory->add(new ItemInstance(Item::ironIngot, 34));

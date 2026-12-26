@@ -1,3 +1,4 @@
+#include "../../world/item/FoodItem.h"
 #include "../../world/food/SimpleFoodData.h"
 #include "../../world/level/storage/LevelData.h"
 #include "LocalPlayer.h"
@@ -421,6 +422,8 @@ bool LocalPlayer::isSolidTile(int x, int y, int z) {
 void LocalPlayer::tick() {
 
 	super::tick();
+	if (SimpleFoodData::hungerEnabled(this))
+		foodData.tick(this);
 	if(!useItem.isNull()) {
 		ItemInstance* item = inventory->getSelected();
 		if(item != NULL && *item == useItem) {
@@ -433,6 +436,9 @@ void LocalPlayer::tick() {
 				} else {
 					EntityEventPacket p(entityId, EntityEvent::USE_ITEM_COMPLETE);
 					level->raknetInstance->send(p);
+					// the server only tracks health, hunger is ours
+					if (SimpleFoodData::hungerEnabled(this) && useItem.getItem()->isFood())
+						foodData.eat((FoodItem*) useItem.getItem(), this);
 				}
 			}
 		}

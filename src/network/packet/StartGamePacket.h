@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_NETWORK_PACKET__StartGamePacket_H__
 #define NET_MINECRAFT_NETWORK_PACKET__StartGamePacket_H__
 
+#include "world/level/LevelSettings.h"
 #include "../Packet.h"
 #include "world/level/LevelConstants.h"
 #include <cstdint>
@@ -16,6 +17,7 @@ public:
 	float x, y, z;
 
 	int chunkCacheWidth = 0;
+	WorldOptions world;	// guests follow the host's world options and rules
 	StartGamePacket()
 	{
 	}
@@ -44,6 +46,12 @@ public:
 		bitStream->Write(y);
 		bitStream->Write(z);
 		bitStream->Write(LevelConstants::CHUNK_CACHE_WIDTH);
+		bitStream->Write(world.biome);
+		bitStream->Write(world.water);
+		const int flags = world.flat | world.noCaves << 1 | world.noRavines << 2 | world.noLakes << 3
+			| world.noVegetation << 4 | world.bigTrees << 5 | world.noTrees << 6
+			| world.noPassive << 7 | world.noHostile << 8 | world.crouchSprint << 9;
+		bitStream->Write(flags);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -58,6 +66,17 @@ public:
 
 		if (bitStream->GetNumberOfUnreadBits() > 0) {
 			bitStream->Read(chunkCacheWidth);
+		}
+		if (bitStream->GetNumberOfUnreadBits() > 0) {
+			int flags = 0;
+			bitStream->Read(world.biome);
+			bitStream->Read(world.water);
+			bitStream->Read(flags);
+			world.flat = flags & 1;          world.noCaves = flags & 2;
+			world.noRavines = flags & 4;     world.noLakes = flags & 8;
+			world.noVegetation = flags & 16; world.bigTrees = flags & 32;
+			world.noTrees = flags & 64;      world.noPassive = flags & 128;
+			world.noHostile = flags & 256;   world.crouchSprint = flags & 512;
 		}
 	}
 

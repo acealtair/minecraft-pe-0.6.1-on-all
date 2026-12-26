@@ -3,6 +3,7 @@
 
 //package net.minecraft.client.renderer;
 
+#include "BorderRenderer.h"
 #include "gles.h"
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
@@ -93,6 +94,7 @@ private:
 	float cameraRoll;
 	float cameraRollO;
 
+	BorderRenderer borderRenderer;
 	float fr;
 	float fg;
 	float fb;

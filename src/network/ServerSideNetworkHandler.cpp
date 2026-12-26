@@ -301,14 +301,16 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
 			? GameType::Creative
 			: GameType::Survival;
 
-        StartGamePacket(
+        StartGamePacket startPacket(
             level->getSeed(),
             level->getLevelData()->getGeneratorVersion(),
             gameType,
             newPlayer->entityId,
             newPlayer->x, newPlayer->y - newPlayer->heightOffset, newPlayer->z,
 			LevelConstants::CHUNK_CACHE_WIDTH
-        ).write(&bitStream);
+        );
+		startPacket.world = level->getLevelData()->worldOptions;
+		startPacket.write(&bitStream);
 
         rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 	}

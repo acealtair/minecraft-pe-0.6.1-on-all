@@ -98,6 +98,8 @@ public:
 
 	int getMaxHealth();
 	bool isHurt();
+	// true for the player this device controls
+	virtual bool isLocalPlayer() { return false; }
 
 	bool hurt(Entity* source, int dmg);
 	void hurtArmor(int dmg);

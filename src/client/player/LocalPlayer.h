@@ -49,6 +49,7 @@ public:
 	void openFurnace(FurnaceTileEntity* e);
 
     bool isSneaking();
+	bool isLocalPlayer() { return true; }
 	void jumpFromGround();
 
     void actuallyHurt(int dmg);

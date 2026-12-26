@@ -336,6 +336,7 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("terrain-1");
 		glEnable2(GL_ALPHA_TEST);
 		levelRenderer->render(cameraEntity, 1, a);
+		borderRenderer.render(mc->level, xOff, yOff, zOff);
 
 		glShadeModel2(GL_FLAT);
 		Lighting::turnOn(mc);
@@ -375,6 +376,8 @@ void GameRenderer::renderLevel(float a) {
 			glEnable2(GL_DEPTH_TEST);
 			levelRenderer->render(cameraEntity, 2, a);
 			//glDepthRangef(0, 1);
+			borderRenderer.renderFog(mc->level, xOff, yOff, zOff, a);
+			mc->textures->loadAndBindTexture("terrain.png");
 
 		}
 
