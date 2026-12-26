@@ -1,4 +1,4 @@
-package com.mojang.minecraftbe;
+package com.mojang.minecraftpe;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -49,7 +49,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.view.inputmethod.*;
-import com.mojang.minecraftbe.R;
+import com.mojang.minecraftpe.R;
 
 public class MainActivity extends NativeActivity {
 	private boolean _isTouchscreen = true;

@@ -24,7 +24,7 @@ $sdkTools   = "$env:LOCALAPPDATA\Android\Sdk\build-tools\35.0.0"
 $androidJar = "$env:LOCALAPPDATA\Android\Sdk\platforms\android-36\android.jar"
 $adb        = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 $keystore   = "$apkbuild\debug.keystore"
-$pkg        = "com.mojang.minecraftbe"
+$pkg        = "com.mojang.minecraftpe"
 
 # Auto-detect keytool from JAVA_HOME, then from common install locations
 $keytool = if ($env:JAVA_HOME) { "$env:JAVA_HOME\bin\keytool.exe" } else {
@@ -164,8 +164,8 @@ public class SliderPreference extends DialogPreference implements SeekBar.OnSeek
 }
 "@
 
-Write-Stub "com\mojang\minecraftbe\MainMenuOptionsActivity.java" @"
-package com.mojang.minecraftbe;
+Write-Stub "com\mojang\minecraftpe\MainMenuOptionsActivity.java" @"
+package com.mojang.minecraftpe;
 import android.app.Activity;
 public class MainMenuOptionsActivity extends Activity {
     public static final String Internal_Game_DifficultyPeaceful="internal_game_difficulty_peaceful";
@@ -174,25 +174,25 @@ public class MainMenuOptionsActivity extends Activity {
 }
 "@
 
-Write-Stub "com\mojang\minecraftbe\Minecraft_Market.java" @"
-package com.mojang.minecraftbe;
+Write-Stub "com\mojang\minecraftpe\Minecraft_Market.java" @"
+package com.mojang.minecraftpe;
 import android.app.Activity; import android.content.Intent; import android.os.Bundle;
 public class Minecraft_Market extends Activity {
     @Override protected void onCreate(Bundle s){super.onCreate(s);startActivity(new Intent(this,MainActivity.class));finish();}
 }
 "@
 
-Write-Stub "com\mojang\minecraftbe\Minecraft_Market_Demo.java" @"
-package com.mojang.minecraftbe;
+Write-Stub "com\mojang\minecraftpe\Minecraft_Market_Demo.java" @"
+package com.mojang.minecraftpe;
 import android.content.Intent; import android.net.Uri;
 public class Minecraft_Market_Demo extends MainActivity {
-    @Override public void buyGame(){startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id=com.mojang.minecraftbe")));}
+    @Override public void buyGame(){startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id=com.mojang.minecraftpe")));}
     @Override protected boolean isDemo(){return true;}
 }
 "@
 
-Write-Stub "com\mojang\minecraftbe\GameModeButton.java" @"
-package com.mojang.minecraftbe;
+Write-Stub "com\mojang\minecraftpe\GameModeButton.java" @"
+package com.mojang.minecraftpe;
 import com.mojang.android.StringValue;
 import android.content.Context; import android.util.AttributeSet;
 import android.view.View; import android.view.View.OnClickListener;

@@ -1,4 +1,4 @@
-package com.mojang.minecraftbe;
+package com.mojang.minecraftpe;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -51,8 +51,8 @@ import android.view.ViewGroup.LayoutParams;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import com.mojang.minecraftbe.R;
-import com.mojang.minecraftbe.sound.SoundPlayer;
+import com.mojang.minecraftpe.R;
+import com.mojang.minecraftpe.sound.SoundPlayer;
 
 public class MainActivity extends Activity {
 	/** Called when the activity is first created. */

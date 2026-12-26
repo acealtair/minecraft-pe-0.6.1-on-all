@@ -1,4 +1,4 @@
-package com.mojang.minecraftbe;
+package com.mojang.minecraftpe;
 
 import android.os.Bundle;
 

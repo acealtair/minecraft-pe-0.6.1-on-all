@@ -419,7 +419,7 @@ void NinecraftApp::writeDemoFile() {
 }
 
 bool NinecraftApp::hasPlayedDemo() {
-	std::string filename = externalStoragePath + "/games/com.mojang/minecraftbe/played_demo";
+	std::string filename = externalStoragePath + "/games/com.mojang/minecraftpe/played_demo";
 	FILE* fp = fopen(filename.c_str(), "r");
 	if (!fp) return false;
 	fclose(fp);
