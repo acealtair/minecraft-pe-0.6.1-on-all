@@ -179,6 +179,9 @@ public:
 	float thunderLevel = 0, oThunderLevel = 0;
 	int lightningFlash = 0;
 	int thunderCount = 0;
+	int boltX = 0, boltY = 0, boltZ = 0, boltTicks = 0;
+	bool isRainingAt(int x, int y, int z);
+	void settleSnow();
 	bool weatherStarted = false;
 	float getRainLevel(float a) { return oRainLevel + (rainLevel - oRainLevel) * a; }
 	float getThunderLevel(float a) { return (oThunderLevel + (thunderLevel - oThunderLevel) * a) * getRainLevel(a); }
@@ -186,7 +189,7 @@ public:
 	void sendWeather();
 	void tickWeather();
 	void cycleWeather();
-	void strikeLightning();
+	void strikeLightning(int x, int y, int z);
 	void greyForWeather(float a, float daylight, float& r, float& g, float& b);
     Vec3 getCloudColor(float a);
     Vec3 getSkyColor(Entity* source, float a);

@@ -17,6 +17,7 @@ SimpleChooseLevelScreen::SimpleChooseLevelScreen(const std::string& levelName)
     showRules(false),
     bCrouchRule(nullptr),
     bKeepRule(nullptr),
+    bWeatherRule(nullptr),
     bRulesDone(nullptr),
     bHeader(nullptr),
     bGamemode(nullptr),
@@ -39,6 +40,7 @@ SimpleChooseLevelScreen::~SimpleChooseLevelScreen()
     delete bRules;
     delete bCrouchRule;
     delete bKeepRule;
+    delete bWeatherRule;
     delete bRulesDone;
     delete bBack;
     delete bCreate;
@@ -102,7 +104,8 @@ void SimpleChooseLevelScreen::init()
     bCrouchRule = touch ? (Button*) new Touch::TButton(30, "") : new Button(30, "");
     bRulesDone = touch ? (Button*) new Touch::TButton(31, "Done") : new Button(31, "Done");
     bKeepRule = touch ? (Button*) new Touch::TButton(31, "") : new Button(31, "");
-    for (Button* b : { bCrouchRule, bKeepRule, bRulesDone }) {
+    bWeatherRule = touch ? (Button*) new Touch::TButton(31, "") : new Button(31, "");
+    for (Button* b : { bCrouchRule, bKeepRule, bWeatherRule, bRulesDone }) {
         buttons.push_back(b);
         tabButtons.push_back(b);
     }
@@ -128,6 +131,7 @@ void SimpleChooseLevelScreen::updateOptionLabels()
     bWorld[10]->msg = world.noHostile ? "Hostile mobs: Off" : "Hostile mobs: On";
     bWorld[11]->msg = cheatsEnabled ? "Cheats: On" : "Cheats: Off";
     bCrouchRule->msg = world.crouchSprint ? "Modern movement: On" : "Modern movement: Off";
+    bWeatherRule->msg = world.weatherCycle ? "Weather cycle: On" : "Weather cycle: Off";
     bKeepRule->msg = world.keepInventory ? "Keep inventory: On" : "Keep inventory: Off";
 }
 
@@ -208,8 +212,8 @@ void SimpleChooseLevelScreen::setupPositions()
     bWorld[7]->y = buttonHeight + 4 + 6 * rowHeight;
 
     // world rules use the same grid as world options
-    Button* rules[] = { bCrouchRule, bKeepRule, bWorld[11] };
-    for (int k = 0; k < 3; k++) {
+    Button* rules[] = { bCrouchRule, bKeepRule, bWorld[11], bWeatherRule };
+    for (int k = 0; k < 4; k++) {
         rules[k]->width = 164;
         rules[k]->height = rowHeight - 1;
         rules[k]->x = (k % 2 == 0) ? centerX - 166 : centerX + 2;
@@ -229,7 +233,7 @@ void SimpleChooseLevelScreen::setupPositions()
         for (auto* b : bWorld) b->x = away;
     }
     if (!showRules) {
-        bCrouchRule->x = bKeepRule->x = bRulesDone->x = away;
+        bCrouchRule->x = bKeepRule->x = bWeatherRule->x = bRulesDone->x = away;
     } else {
         bWorld[11]->x = centerX - 166;
     }
@@ -325,6 +329,12 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         tLevelName.loseFocus(minecraft);
         tSeed.loseFocus(minecraft);
         setupPositions();
+        return;
+    }
+
+    if (button == bWeatherRule) {
+        world.weatherCycle = !world.weatherCycle;
+        updateOptionLabels();
         return;
     }
 

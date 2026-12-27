@@ -18,7 +18,7 @@ public class SoundPlayer
 		_stream = streamType;
 		
 		_random = new Random();
-		_pool = new SoundPool(4, _stream, 0);
+		_pool = new SoundPool(8, _stream, 0);
 
 		_init();
 	}
@@ -131,6 +131,13 @@ public class SoundPlayer
 			new SoundId(R.raw.eat3, "random.eat"),
 			new SoundId(R.raw.burp1, "random.burp"),
 			new SoundId(R.raw.fuse, "random.fuse"),
+			new SoundId(R.raw.rain1, "weather.rain"),
+			new SoundId(R.raw.rain2, "weather.rain"),
+			new SoundId(R.raw.rain3, "weather.rain"),
+			new SoundId(R.raw.rain4, "weather.rain"),
+			new SoundId(R.raw.thunder1, "weather.thunder"),
+			new SoundId(R.raw.thunder2, "weather.thunder"),
+			new SoundId(R.raw.thunder3, "weather.thunder"),
 
 			new SoundId(R.raw.zpig1, "mob.zombiepig.zpig"),
 			new SoundId(R.raw.zpig2, "mob.zombiepig.zpig"),

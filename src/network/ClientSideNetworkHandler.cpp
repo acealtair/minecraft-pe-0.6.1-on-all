@@ -542,7 +542,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LevelEve
 		options.thundering = (packet->data & 2) != 0;
 	}
 	else if(packet->eventId == Level::EVENT_LIGHTNING) {
-		level->strikeLightning();
+		level->strikeLightning(packet->x, packet->y, packet->z);
 	}
 	else if(packet->eventId == LevelEvent::ALL_PLAYERS_SLEEPING) {
 		minecraft->player->setAllPlayersSleeping();

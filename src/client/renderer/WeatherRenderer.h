@@ -16,6 +16,7 @@ public:
 private:
 	struct Column { int x, z, floor; bool snow; };
 	void findColumns(Level* level, int x, int z);
+	void renderBolt(Level* level, float camX, float camY, float camZ);
 
 	std::vector<Column> columns;
 	Level* lastLevel = nullptr;

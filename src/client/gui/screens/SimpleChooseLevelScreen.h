@@ -39,6 +39,7 @@ private:
 	bool showRules;
 	Button* bCrouchRule;
 	Button* bKeepRule;
+	Button* bWeatherRule;
 	Button* bRulesDone;
 	WaterSlider waterSlider;
 private:

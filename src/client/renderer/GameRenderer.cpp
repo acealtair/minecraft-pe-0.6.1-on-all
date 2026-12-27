@@ -400,8 +400,6 @@ void GameRenderer::renderLevel(float a) {
 			}
 		}
 
-		TIMER_POP_PUSH("weather");
-		weatherRenderer.render(mc, xOff, yOff, zOff, a);
 		glDisable2(GL_FOG);
 		// Normally this is commented out, but this is how java does it and should fix both 2d/3d clouds, a
 		if(mc->options.getBooleanValue(OPTIONS_BETA_SKY)){
@@ -410,6 +408,8 @@ void GameRenderer::renderLevel(float a) {
 		        levelRenderer->renderClouds(a);
 		        glDisable2(GL_FOG);
 		}
+		TIMER_POP_PUSH("weather");
+		weatherRenderer.render(mc, xOff, yOff, zOff, a);
 		// SHREDDER END
 		setupFog(1);
 

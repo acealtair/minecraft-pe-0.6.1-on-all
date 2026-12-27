@@ -1,4 +1,5 @@
 #include "Level.h"
+#include "material/Material.h"
 #include "LevelListener.h"
 #include "tile/entity/TileEntity.h"
 #include "../entity/player/Player.h"
@@ -1378,13 +1379,51 @@ void Level::cycleWeather() {
 	if ((++ticks & 63) == 0) sendWeather();
 
 	if (o.raining && o.thundering && thunderLevel > 0.9f && random.nextInt(300) == 0) {
-		LevelEventPacket packet(EVENT_LIGHTNING, 0, 0, 0, 0);
-		raknetInstance->send(packet);
-		strikeLightning();
+		// somewhere in view of one of the players
+		if (!players.empty()) {
+			Player* near = players[random.nextInt(players.size())];
+			int x = (int) near->x + random.nextInt(65) - 32;
+			int z = (int) near->z + random.nextInt(65) - 32;
+			x = x < 0 ? 0 : (x > 255 ? 255 : x);
+			z = z < 0 ? 0 : (z > 255 ? 255 : z);
+			const int y = getTopSolidBlock(x, z);
+			LevelEventPacket packet(EVENT_LIGHTNING, x, y, z, 0);
+			raknetInstance->send(packet);
+			strikeLightning(x, y, z);
+		}
+	}
+	if (o.raining && rainLevel > 0.9f) settleSnow();
+}
+
+// a few random columns a tick, so cold ground turns white as it keeps falling
+void Level::settleSnow() {
+	for (int i = 0; i < 12; ++i) {
+		const int x = random.nextInt(256), z = random.nextInt(256);
+		int y = 127;
+		while (y > 0 && getTile(x, y, z) == 0) --y;
+		const Material* ground = getMaterial(x, y, z);
+		if (y >= 127 || !ground->blocksMotion() || ground == Material::ice) continue;
+		if (!isSolidBlockingTile(x, y, z) && getTile(x, y, z) != ((Tile*) Tile::leaves)->id) continue;
+		Biome** biomes = getBiomeSource()->getBiomeBlock(x, z, 1, 1);
+		if (biomes[0] == Biome::desert) continue;
+		if (getBiomeSource()->temperatures[0] - (y + 1 - 64) / 64.0f * 0.3f >= 0.5f) continue;
+		setTile(x, y + 1, z, Tile::topSnow->id);
 	}
 }
 
-void Level::strikeLightning() {
+bool Level::isRainingAt(int x, int y, int z) {
+	if (rainLevel < 0.2f) return false;
+	if (getBiomeSource()->getBiomeBlock(x, z, 1, 1)[0] == Biome::desert) return false;
+	for (int above = y + 1; above < 128; ++above) {
+		const Material* m = getMaterial(x, above, z);
+		if (m->blocksMotion() || m->isLiquid()) return false;
+	}
+	return true;
+}
+
+void Level::strikeLightning(int x, int y, int z) {
+	boltX = x; boltY = y; boltZ = z;
+	boltTicks = 8;
 	lightningFlash = 3;
 	++thunderCount;
 }
@@ -1407,6 +1446,7 @@ void Level::tickWeather() {
 	rainLevel = ease(rainLevel, o.raining);
 	thunderLevel = ease(thunderLevel, o.thundering);
 	if (lightningFlash > 0) --lightningFlash;
+	if (boltTicks > 0) --boltTicks;
 }
 
 int Level::getTopSolidBlock(int x, int z) {

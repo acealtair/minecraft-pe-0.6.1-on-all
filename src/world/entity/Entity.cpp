@@ -350,6 +350,10 @@ void Entity::move(float xa, float ya, float za) {
         }
     }
 
+    // rain and snow put burning things out too
+    if (!water && onFire > 0 && level->isRainingAt(Mth::floor(x), Mth::floor(bb.y1), Mth::floor(z)))
+        water = true;
+
     if (water && onFire > 0) {
         //level.playSound(this-> "random.fizz", 0.7f, 1.6f + (random.nextFloat() - random.nextFloat()) * 0.4f);
         onFire = -flameTime;

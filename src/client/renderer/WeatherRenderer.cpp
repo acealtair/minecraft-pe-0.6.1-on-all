@@ -1,5 +1,6 @@
 #include "WeatherRenderer.h"
 
+#include <cmath>
 #include <cstdlib>
 
 #include "Tesselator.h"
@@ -74,10 +75,47 @@ void WeatherRenderer::tick(Minecraft* mc) {
 	}
 }
 
+// a jagged white streak from the clouds to where it struck
+void WeatherRenderer::renderBolt(Level* level, float camX, float camY, float camZ) {
+	glPushMatrix2();
+	glTranslatef2(-camX, -camY, -camZ);
+	glDisable2(GL_TEXTURE_2D);
+	glDisable2(GL_CULL_FACE);
+	glEnable2(GL_BLEND);
+	glBlendFunc2(GL_SRC_ALPHA, GL_ONE);
+
+	Tesselator& t = Tesselator::instance;
+	// a soft halo, then the bright core
+	for (int layer = 0; layer < 2; ++layer) {
+		const float w = layer == 0 ? 0.7f : 0.2f;
+		t.begin();
+		t.color(0.75f, 0.8f, 1.0f, layer == 0 ? 0.35f : 1.0f);
+		unsigned int seed = level->boltX * 341873128u + level->boltZ * 132897987u + 1;
+		float x = level->boltX + 0.5f, z = level->boltZ + 0.5f, y = (float) level->boltY;
+		while (y < 128) {
+			seed = seed * 1103515245u + 12345u;
+			const float nx = x + ((int) ((seed >> 8) & 15) - 7.5f) * 0.3f;
+			const float nz = z + ((int) ((seed >> 16) & 15) - 7.5f) * 0.3f;
+			const float ny = y + 7;
+			t.vertex(x - w, y, z); t.vertex(x + w, y, z); t.vertex(nx + w, ny, nz); t.vertex(nx - w, ny, nz);
+			t.vertex(x, y, z - w); t.vertex(x, y, z + w); t.vertex(nx, ny, nz + w); t.vertex(nx, ny, nz - w);
+			x = nx; y = ny; z = nz;
+		}
+		t.draw();
+	}
+
+	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDisable2(GL_BLEND);
+	glEnable2(GL_CULL_FACE);
+	glEnable2(GL_TEXTURE_2D);
+	glPopMatrix2();
+}
+
 void WeatherRenderer::render(Minecraft* mc, float camX, float camY, float camZ, float a) {
 	Level* level = mc->level;
 	if (!level || level != lastLevel) return;
 	const float rain = level->getRainLevel(a);
+	if (level->boltTicks > 0) renderBolt(level, camX, camY, camZ);
 	if (rain <= 0 || columns.empty()) return;
 
 	glPushMatrix2();
@@ -106,14 +144,18 @@ void WeatherRenderer::render(Minecraft* mc, float camX, float camY, float camZ, 
 			const float dx = c.x + 0.5f - camX, dz = c.z + 0.5f - camZ;
 			float d = Mth::sqrt(dx * dx + dz * dz);
 			if (d < 0.01f) d = 0.01f;
-			const float px = -dz / d * 0.5f, pz = dx / d * 0.5f;
 
 			const int hash = (c.x * 3121 + c.z * 4537 + c.x * c.z * 71) & 31;
-			const float fall = snow ? time / 256.0f + hash / 32.0f : (((int) time + hash) & 31) / 32.0f + a / 32.0f;
+			const float px = 0.45f, pz = (hash & 1) ? 0.45f : -0.45f;
+			// texture repeats every 4 blocks: rain covers about 14 a second
+			const float fall = snow ? time / 256.0f + hash / 32.0f
+				: fmodf(time * 0.18f + hash / 32.0f, 1.0f);
 			const float drift = snow ? Mth::sin(time * 0.01f + hash) * 0.3f : 0.0f;
 
 			float alpha = (1.0f - d * d / (RADIUS * RADIUS)) * 0.5f + 0.4f;
 			alpha = (alpha < 0 ? 0 : alpha) * rain;
+			// thin out whatever is right against the eye
+			if (d < 1.5f) alpha *= d / 1.5f;
 			t.color(light, light, light, alpha);
 
 			const float x = c.x + 0.5f, z = c.z + 0.5f;

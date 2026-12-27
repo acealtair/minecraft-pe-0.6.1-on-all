@@ -79,6 +79,10 @@ public:
             level->setData(x, y, z, age + 1);
             level->addToTickNextTick(x, y, z, id, getTickDelay());
         }
+        if (!infiniBurn && level->isRainingAt(x, y, z)) {
+            level->setTile(x, y, z, 0);
+            return;
+        }
         if (!infiniBurn && !isValidFireLocation(level, x, y, z)) {
             if (!level->isSolidBlockingTile(x, y - 1, z) || age > 3) level->setTile(x, y, z, 0);
             return;
