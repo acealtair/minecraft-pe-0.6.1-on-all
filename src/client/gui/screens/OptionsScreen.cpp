@@ -192,7 +192,8 @@ void OptionsScreen::generateOptionScreens() {
 
 	// General Pane
 	optionPanes[0]->addOptionItem(OPTIONS_USERNAME, minecraft)
-		.addOptionItem(OPTIONS_SENSITIVITY, minecraft);
+		.addOptionItem(OPTIONS_SENSITIVITY, minecraft)
+		.addOptionItem(OPTIONS_FOV, minecraft);
 
 	// Game Pane
 	optionPanes[1]->addOptionItem(OPTIONS_DIFFICULTY, minecraft)

@@ -328,8 +328,10 @@ static void randomlyFillItemPack(ItemPack* ip, int numItems) {
 }
 
 static bool sortCanCraftPredicate(const CItem* a, const CItem* b) {
-	//if (a->maxBuildCount == 0 && b->maxBuildCount > 0) return false;
-	//if (b->maxBuildCount == 0 && a->maxBuildCount > 0) return true;
+	// craftable first, then by name
+	CItem* first = const_cast<CItem*>(a);
+	CItem* second = const_cast<CItem*>(b);
+	if (first->canCraft() != second->canCraft()) return first->canCraft();
 	return a->sortText < b->sortText;
 }
 
@@ -388,6 +390,13 @@ void PaneCraftingScreen::recheckRecipes() {
 
 	for (unsigned int c = 0; c < _categories.size(); ++c)
 		std::stable_sort(_categories[c].begin(), _categories[c].end(), sortCanCraftPredicate);
+
+	// the list may have reordered under the highlight
+	if (pane && currentItem && currentCategory >= 0 && currentCategory < (int)_categories.size()) {
+		const ItemList& list = _categories[currentCategory];
+		for (unsigned int i = 0; i < list.size(); ++i)
+			if (list[i] == currentItem) pane->setSelected(i, true);
+	}
 }
 
 void PaneCraftingScreen::addItem( Recipe* recipe )

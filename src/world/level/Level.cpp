@@ -235,6 +235,14 @@ void Level::tick() {
 			setTime(curTime%TICKS_PER_DAY);
 		}
 	}
+	else if (!levelData.worldOptions.daylightCycle) {
+		// keep telling guests, they run their own clocks
+		static int ticks = 0;
+		if ((++ticks & 127) == 0) {
+			SetTimePacket packet(levelData.getTime());
+			raknetInstance->send(packet);
+		}
+	}
 	else {
 		long time = levelData.getTime() + 1;
 		//if (time % (saveInterval) == 0) {

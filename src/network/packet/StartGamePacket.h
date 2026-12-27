@@ -50,7 +50,7 @@ public:
 		bitStream->Write(world.water);
 		const int flags = world.flat | world.noCaves << 1 | world.noRavines << 2 | world.noLakes << 3
 			| world.noVegetation << 4 | world.bigTrees << 5 | world.noTrees << 6
-			| world.noPassive << 7 | world.noHostile << 8 | world.crouchSprint << 9;
+			| world.noPassive << 7 | world.noHostile << 8 | world.crouchSprint << 9 | world.keepInventory << 10;
 		bitStream->Write(flags);
 	}
 
@@ -77,6 +77,7 @@ public:
 			world.noVegetation = flags & 16; world.bigTrees = flags & 32;
 			world.noTrees = flags & 64;      world.noPassive = flags & 128;
 			world.noHostile = flags & 256;   world.crouchSprint = flags & 512;
+			world.keepInventory = flags & 1024;
 		}
 	}
 

@@ -48,6 +48,7 @@ OptionFloat sensitivityOpt("sensitivity", 0.5f, SENSITIVITY_MIN_VALUE, SENSITIVI
 
 OptionBool invertYMouse("invertMouse", false);
 OptionInt viewDistance("renderDistance", 2, 0, 4);
+OptionFloat fieldOfView("fov", 70.f, 30.f, 110.f);
 
 OptionBool anaglyph3d("anaglyph3d", false);
 OptionBool limitFramerate("limitFramerate", false);
@@ -149,6 +150,7 @@ void Options::initTable() {
 
     m_options[OPTIONS_INVERT_Y_MOUSE] = &invertYMouse;
     m_options[OPTIONS_VIEW_DISTANCE] = &viewDistance;
+	m_options[OPTIONS_FOV] = &fieldOfView;
 
     m_options[OPTIONS_ANAGLYPH_3D] = &anaglyph3d;
     m_options[OPTIONS_LIMIT_FRAMERATE] = &limitFramerate;

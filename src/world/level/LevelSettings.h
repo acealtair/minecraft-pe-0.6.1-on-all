@@ -28,7 +28,9 @@ struct WorldOptions
 	bool noPassive = false;
 	bool noHostile = false;
 	// World rule: sprint, sneak button, and jump moved to the right side
-	bool crouchSprint = false;
+	bool crouchSprint = true;	// gamerule modernMovement
+	bool keepInventory = false;
+	bool daylightCycle = true;
 };
 
 class LevelSettings

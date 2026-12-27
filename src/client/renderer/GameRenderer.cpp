@@ -437,12 +437,13 @@ void GameRenderer::tickFov() {
 /*private*/
 float GameRenderer::getFov(float a, bool applyEffects) {
 	Mob* player = mc->cameraTargetPlayer;
-	float fov = 70;
+	// the hand in view keeps the default angle
+	float fov = applyEffects ? mc->options.getProgressValue(OPTIONS_FOV) : 70;
 
 	if (applyEffects)
 		fov *= this->oFov + (this->fov - this->oFov) * a;
 
-	if (player->isUnderLiquid(Material::water)) fov = 60;
+	if (player->isUnderLiquid(Material::water)) fov *= 60.0f / 70.0f;
 	if (player->hasDied()) {
 		float duration = player->deathTime + a;
 

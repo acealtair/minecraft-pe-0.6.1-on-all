@@ -1,4 +1,5 @@
 #include "CommandWorld.hpp"
+#include "world/level/LevelSettings.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -164,12 +165,44 @@ std::string CommandWeather::help(Minecraft& mc) {
 
 CommandGamerule::CommandGamerule() : Command("gamerule") {}
 
+namespace {
+struct Rule {
+    const char* name;
+    bool WorldOptions::* field;
+    bool inverted;    // the field stores the opposite
+};
+const Rule RULES[] = {
+    { "modernMovement", &WorldOptions::crouchSprint, false },
+    { "keepInventory", &WorldOptions::keepInventory, false },
+    { "doDaylightCycle", &WorldOptions::daylightCycle, false },
+    { "spawnPassiveMobs", &WorldOptions::noPassive, true },
+    { "spawnHostileMobs", &WorldOptions::noHostile, true },
+};
+}
+
 std::string CommandGamerule::execute(Minecraft& mc, Player& player, const std::vector<std::string>& args) {
-    return "Game rules are not in the game yet";
+    if (!mc.level) return "World not loaded";
+    if (args.size() > 2) return help(mc);
+
+    WorldOptions& options = mc.level->getLevelData()->worldOptions;
+    std::string out;
+    for (const Rule& rule : RULES) {
+        if (!args.empty() && lower(args[0]) != lower(rule.name)) continue;
+        if (args.size() == 2) {
+            if (const char* no = refuseCheat(mc, player)) return no;
+            const std::string value = lower(args[1]);
+            if (value != "true" && value != "false") return help(mc);
+            options.*rule.field = (value == "true") != rule.inverted;
+            mc.level->saveLevelData();
+        }
+        if (!out.empty()) out += "\n";
+        out += std::string(rule.name) + " = " + (options.*rule.field != rule.inverted ? "true" : "false");
+    }
+    return out.empty() ? "gamerule: no rule called " + args[0] : out;
 }
 
 std::string CommandGamerule::help(Minecraft& mc) {
-    return "/gamerule (not working yet)";
+    return "/gamerule [rule] [true|false]";
 }
 
 CommandSeed::CommandSeed() : Command("seed") {}

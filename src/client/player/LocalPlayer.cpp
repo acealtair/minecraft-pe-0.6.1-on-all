@@ -744,6 +744,11 @@ void LocalPlayer::respawn()
 
 void LocalPlayer::die(Entity* source)
 {
+	if (level->getLevelData()->worldOptions.keepInventory) {
+		super::die(source);
+		return;
+	}
+
 	// If we're an online client, send the inventory to be dropped
 	// If we're the server, drop the inventory immediately
 	if (level->isClientSide) {
@@ -753,7 +758,7 @@ void LocalPlayer::die(Entity* source)
 	inventory->dropAll(level->isClientSide);
 	for (int i = 0; i < NUM_ARMOR; ++i) {
 		ItemInstance* item = getArmor(i);
-		if (!ItemInstance::isArmorItem(item)) return;
+		if (!ItemInstance::isArmorItem(item)) continue;
 
 		drop(new ItemInstance(*item), true);
 		setArmor(i, NULL);

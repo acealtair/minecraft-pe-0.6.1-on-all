@@ -115,6 +115,14 @@ void ItemPane::renderBatch( std::vector<GridItem>& items, float alpha )
 	}
 	t.endOverrideAndDraw();
 
+	// shade the whole row of anything that can't be crafted
+	for (unsigned int i = 0; i < items.size(); ++i) {
+		GridItem& item = items[i];
+		if (cat[item.id]->canCraft()) continue;
+		const int left = (int)item.xf - 1, top = (int)item.yf;
+		fill(left, top, left + (int)itemBbox.w, top + (int)itemBbox.h, 0x38000000);
+	}
+
 	//fillGradient(bbox.x, bbox.y, bbox.x + bbox.w, 20, 0x00000000, 0x80ff0000)
 	if (isVertical) {
 		fillGradient(bbox.x, bbox.y, bbox.x + bbox.w, bbox.y + 28, 0xbb000000, 0x00000000);

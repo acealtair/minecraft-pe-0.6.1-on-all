@@ -16,6 +16,7 @@ SimpleChooseLevelScreen::SimpleChooseLevelScreen(const std::string& levelName)
     showOptions(false),
     showRules(false),
     bCrouchRule(nullptr),
+    bKeepRule(nullptr),
     bRulesDone(nullptr),
     bHeader(nullptr),
     bGamemode(nullptr),
@@ -37,6 +38,7 @@ SimpleChooseLevelScreen::~SimpleChooseLevelScreen()
     delete bGamemode;
     delete bRules;
     delete bCrouchRule;
+    delete bKeepRule;
     delete bRulesDone;
     delete bBack;
     delete bCreate;
@@ -99,7 +101,8 @@ void SimpleChooseLevelScreen::init()
     }
     bCrouchRule = touch ? (Button*) new Touch::TButton(30, "") : new Button(30, "");
     bRulesDone = touch ? (Button*) new Touch::TButton(31, "Done") : new Button(31, "Done");
-    for (Button* b : { bCrouchRule, bRulesDone }) {
+    bKeepRule = touch ? (Button*) new Touch::TButton(31, "") : new Button(31, "");
+    for (Button* b : { bCrouchRule, bKeepRule, bRulesDone }) {
         buttons.push_back(b);
         tabButtons.push_back(b);
     }
@@ -124,7 +127,8 @@ void SimpleChooseLevelScreen::updateOptionLabels()
     bWorld[9]->msg = world.noPassive ? "Passive mobs: Off" : "Passive mobs: On";
     bWorld[10]->msg = world.noHostile ? "Hostile mobs: Off" : "Hostile mobs: On";
     bWorld[11]->msg = cheatsEnabled ? "Cheats: On" : "Cheats: Off";
-    bCrouchRule->msg = world.crouchSprint ? "Crouch and sprint: On" : "Crouch and sprint: Off";
+    bCrouchRule->msg = world.crouchSprint ? "Modern movement: On" : "Modern movement: Off";
+    bKeepRule->msg = world.keepInventory ? "Keep inventory: On" : "Keep inventory: Off";
 }
 
 void SimpleChooseLevelScreen::setupPositions()
@@ -314,6 +318,12 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         tLevelName.loseFocus(minecraft);
         tSeed.loseFocus(minecraft);
         setupPositions();
+        return;
+    }
+
+    if (button == bKeepRule) {
+        world.keepInventory = !world.keepInventory;
+        updateOptionLabels();
         return;
     }
 
