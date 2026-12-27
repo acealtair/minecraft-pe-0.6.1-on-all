@@ -32,7 +32,10 @@ void BorderRenderer::generate( Level* level ) {
 	_chunkIndex.assign(_chunksWide * _chunksWide, -1);
 	_blocks.assign((size_t)(4 * inner + 4) * 32768, 0);
 	for (size_t i = 0; i < _meshes.size(); ++i)
+	{
 		glDeleteBuffers(1, &_meshes[i].vbo);
+		glDeleteBuffers(1, &_meshes[i].waterVbo);
+	}
 	_meshes.clear();
 
 	RandomLevelSource source(level, level->getSeed(), level->getLevelData()->getGeneratorVersion(), false);
@@ -56,8 +59,9 @@ void BorderRenderer::generate( Level* level ) {
 		decorate(level, blocks, cx, cz, biomes);
 		_chunkIndex[(cx + 1) * _chunksWide + cz + 1] = n++;
 
-		Mesh mesh = { cx, cz, 0, 0 };
+		Mesh mesh = { cx, cz, 0, 0, 0, 0 };
 		glGenBuffers2(1, &mesh.vbo);
+		glGenBuffers2(1, &mesh.waterVbo);
 		_meshes.push_back(mesh);
 	}
 }
@@ -149,7 +153,15 @@ static void quad(Tesselator& t, int tex, const float (&p)[4][3], int rgb, float 
 
 static const int DX[] = { -1, 1, 0, 0 }, DZ[] = { 0, 0, -1, 1 };
 
-void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
+// real water takes 3 light levels off per block, so match that out here
+float BorderRenderer::lightUnder( Level* level, int x, int y, int z, float light ) const {
+	int depth = 0;
+	while (y + depth < 127 && blockAt(level, x, y + depth, z) == Tile::calmWater->id) ++depth;
+	if (depth == 0) return light;
+	return level->dimension->brightnessRamp[Mth::clamp(15 - level->skyDarken - 3 * depth, 0, 15)];
+}
+
+void BorderRenderer::buildColumn( Level* level, int x, int z, float light, bool waterPass ) {
 	Tesselator& t = Tesselator::instance;
 	const float fx = (float)x, fz = (float)z, width = (float)_width;
 	const int leaves = ((Tile*)Tile::leaves)->id;
@@ -176,6 +188,7 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 		if (id <= 0 || !Tile::tiles[id]) continue;
 		const float y0 = (float)y;
 		float y1 = y + 1.0f;
+		if (waterPass != (id == water)) continue;
 		if (id == snow) y1 = y + 0.125f;
 
 		if (id == tallgrass || id == flower) {
@@ -198,8 +211,7 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 			const int upTint = id == Tile::grass->id ? GrassColor::get(temperature, downfall) : tint;
 			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(1, 0);
 			const float up[4][3] = { {fx, y1, fz}, {fx, y1, fz + 1}, {fx + 1, y1, fz + 1}, {fx + 1, y1, fz} };
-			// water is solid out here, so dim it to match the see-through kind
-			quad(t, tex, up, upTint, id == water ? light * 0.75f : light, width);
+			quad(t, tex, up, upTint, lightUnder(level, x, y + 1, z, light), width);
 		}
 		if (id == water) continue;
 
@@ -217,12 +229,13 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 			const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
 			const float side[4][3] = { {ex, y1, ez}, {ex, y0, ez}, {ex + ax, y0, ez + az}, {ex + ax, y1, ez + az} };
 			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : (id == Tile::grass->id && above == snow) ? SNOWY_GRASS_TEX : Tile::tiles[id]->getTexture(2 + face, 0);
-			quad(t, tex, side, tint, light * (face < 2 ? 0.6f : 0.8f), width);
+			quad(t, tex, side, tint, lightUnder(level, x + DX[face], y, z + DZ[face], light) * (face < 2 ? 0.6f : 0.8f), width);
 		}
 	}
 
 	// Columns on the edge get a full face towards the world, so digging or
 	// looking through water or caves there never shows an empty gap.
+	if (waterPass) return;
 	for (int face = 0; face < 4; ++face) {
 		const int nx = x + DX[face], nz = z + DZ[face];
 		if (nx < 0 || nx >= _width || nz < 0 || nz >= _width) continue;
@@ -249,12 +262,15 @@ void BorderRenderer::build( Level* level ) {
 	Tesselator& t = Tesselator::instance;
 	for (size_t i = 0; i < _meshes.size(); ++i) {
 		Mesh& mesh = _meshes[i];
-		t.begin();
-		for (int x = mesh.cx * 16; x < mesh.cx * 16 + 16; ++x)
-		for (int z = mesh.cz * 16; z < mesh.cz * 16 + 16; ++z)
-			buildColumn(level, x, z, light);
-		RenderChunk chunk = t.end(true, mesh.vbo);
-		mesh.count = chunk.vertexCount;
+		for (int pass = 0; pass < 2; ++pass) {
+			const bool water = pass == 1;
+			t.begin();
+			for (int x = mesh.cx * 16; x < mesh.cx * 16 + 16; ++x)
+			for (int z = mesh.cz * 16; z < mesh.cz * 16 + 16; ++z)
+				buildColumn(level, x, z, light, water);
+			RenderChunk chunk = t.end(true, water ? mesh.waterVbo : mesh.vbo);
+			(water ? mesh.waterCount : mesh.count) = chunk.vertexCount;
+		}
 	}
 }
 
@@ -282,15 +298,18 @@ void BorderRenderer::render( Level* level, LevelRenderer* renderer, float camX, 
 	glDepthFunc(GL_LEQUAL);
 	glPushMatrix2();
 	glTranslatef2(-camX, -camY, -camZ);
-	// depth first, so each pixel of the fading part is blended only once
-	for (int pass = 0; pass < 2; ++pass) {
-		const GLboolean colour = pass == 1 ? GL_TRUE : GL_FALSE;
+	// depth first, so each pixel of the fading part is blended only once;
+	// then the same again for the water, over what is under it
+	for (int pass = 0; pass < 4; ++pass) {
+		const bool water = pass >= 2;
+		const GLboolean colour = (pass & 1) ? GL_TRUE : GL_FALSE;
 		glColorMask(colour, colour, colour, colour);
 		for (size_t i = 0; i < _meshes.size(); ++i) {
 			const Mesh& mesh = _meshes[i];
 			const int ix = Mth::clamp(mesh.cx, 0, inner - 1), iz = Mth::clamp(mesh.cz, 0, inner - 1);
-			if (mesh.count > 0 && shown[ix * inner + iz])
-				drawArrayVTC(mesh.vbo, mesh.count, VertexSizeBytes);
+			const int count = water ? mesh.waterCount : mesh.count;
+			if (count > 0 && shown[ix * inner + iz])
+				drawArrayVTC(water ? mesh.waterVbo : mesh.vbo, count, VertexSizeBytes);
 		}
 	}
 	glPopMatrix2();

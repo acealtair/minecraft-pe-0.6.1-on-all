@@ -23,12 +23,15 @@ private:
 		int cx, cz;		// ring chunk position
 		GLuint vbo;
 		int count;
+		GLuint waterVbo;	// see-through, drawn after everything solid
+		int waterCount;
 	};
 
 	void generate(Level* level);
 	void decorate(Level* level, unsigned char* blocks, int cx, int cz, Biome** biomes);
 	void build(Level* level);
-	void buildColumn(Level* level, int x, int z, float light);
+	void buildColumn(Level* level, int x, int z, float light, bool waterPass);
+	float lightUnder(Level* level, int x, int y, int z, float light) const;
 	void renderGlass(Level* level, float camX, float camY, float camZ);
 	int blockAt(Level* level, int x, int y, int z) const;
 

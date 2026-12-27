@@ -41,13 +41,19 @@ public:
 	const RectangleArea& getRectangleArea();
     const RectangleArea& getPauseRectangleArea();
 	// the right-hand jump button; off screen unless the world rule is on
-	IArea* getSideJumpArea() { return &_sideJump; }
+	IArea* getSideJumpArea() { return &_sideColumn; }
 
 private:
 	void clear();
 
 	RectangleArea _boundingRectangle;
 	RectangleArea _sideJump;
+	// only while flying with the rule on: up and down around the jump button
+	RectangleArea _flyUp, _flyDown;
+	// everything on the right that must not turn or build
+	RectangleArea _sideColumn;
+	float _flySize;
+	bool _flyButtons;
 	float _sideJumpX, _sideJumpY, _sideJumpSize;
 	bool _crouchRule;
 	void placeSideJump();
@@ -78,7 +84,7 @@ private:
 	bool _allowHeightChange;
 	float _sneakTapTime;
 
-	bool _buttons[8];
+	bool _buttons[10];
 	bool isButtonDown(int areaId);
 	void rebuild();
 };

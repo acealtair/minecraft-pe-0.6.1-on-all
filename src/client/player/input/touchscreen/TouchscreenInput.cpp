@@ -25,6 +25,8 @@ static const int AREA_DPAD_C = 104;
 static const int AREA_PAUSE = 105;
 static const int AREA_CHAT = 106;
 static const int AREA_JUMP = 107;
+static const int AREA_FLY_UP = 108;
+static const int AREA_FLY_DOWN = 109;
 
 static int cPressed = 0;
 static int cReleased = 0;
@@ -76,6 +78,10 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	_boundingRectangle(0, 0, 1, 1),
 	_sideJump(-9999, -9999, -9999, -9999),
 	_sideJumpX(0), _sideJumpY(0), _sideJumpSize(0),
+	_flyUp(-9999, -9999, -9999, -9999),
+	_flyDown(-9999, -9999, -9999, -9999),
+	_sideColumn(-9999, -9999, -9999, -9999),
+	_flySize(0), _flyButtons(false),
 	_crouchRule(false),
 	_pressedJump(false),
 	_pauseIsDown(false),
@@ -90,6 +96,9 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	_allowHeightChange(false)
 {
 	_sideJump.deleteMe = false;
+	_flyUp.deleteMe = false;
+	_flyDown.deleteMe = false;
+	_sideColumn.deleteMe = false;
 	releaseAllKeys();
 	onConfigChanged( createConfig(mc) );
 
@@ -175,8 +184,11 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	_sideJumpX = _options->getBooleanValue(OPTIONS_IS_LEFT_HANDED)? 8 + Bw * 0.8f
 											:	w - 8 - Bw * 2.0f;
 	_sideJumpY = BaseY + Bh * 0.9f;
+	_flySize = Bw;
 	placeSideJump();
 	_model.addArea(AREA_JUMP, &_sideJump);
+	_model.addArea(AREA_FLY_UP, &_flyUp);
+	_model.addArea(AREA_FLY_DOWN, &_flyDown);
 
     float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
     // float btnSize = Mth::Min(18 * Gui::GuiScale, maxPixels);
@@ -187,12 +199,28 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	//rebuild();
 }
 
+static void setArea(RectangleArea& a, bool shown, float x, float y, float size) {
+	a._x0 = shown? x : -9999;
+	a._y0 = shown? y : -9999;
+	a._x1 = shown? x + size : -9999;
+	a._y1 = shown? y + size : -9999;
+}
+
 void TouchscreenInput_TestFps::placeSideJump()
 {
-	_sideJump._x0 = _crouchRule? _sideJumpX : -9999;
-	_sideJump._y0 = _crouchRule? _sideJumpY : -9999;
-	_sideJump._x1 = _crouchRule? _sideJumpX + _sideJumpSize : -9999;
-	_sideJump._y1 = _crouchRule? _sideJumpY + _sideJumpSize : -9999;
+	// flying turns the jump button into the middle of an up / stop / down
+	// column, lined up with the rows of the d-pad
+	const bool fly = _crouchRule && _flyButtons;
+	const float size = fly? _flySize : _sideJumpSize;
+	const float x = _sideJumpX + (_sideJumpSize - size) * 0.5f;
+	const float y = _sideJumpY + (_sideJumpSize - size) * 0.5f;
+	setArea(_sideJump, _crouchRule, x, y, size);
+	setArea(_flyUp, fly, x, y - size, size);
+	setArea(_flyDown, fly, x, y + size, size);
+	_sideColumn._x0 = _sideJump._x0;
+	_sideColumn._x1 = _sideJump._x1;
+	_sideColumn._y0 = fly? _flyUp._y0 : _sideJump._y0;
+	_sideColumn._y1 = fly? _flyDown._y1 : _sideJump._y1;
 }
 
 void TouchscreenInput_TestFps::setKey(int key, bool state)
@@ -228,7 +256,7 @@ void TouchscreenInput_TestFps::releaseAllKeys()
 	xa = 0;
 	ya = 0;
 
-	for (int i = 0; i<8; ++i)
+	for (int i = 0; i<10; ++i)
 		_buttons[i] = false;
 #ifdef WIN32
 	for (int i = 0; i<NumKeys; ++i)
@@ -249,10 +277,14 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	bool tmpForward = false;
 	bool tmpNorthJump = false;
 
-	for (int i = 0; i < 8; ++i)
+	for (int i = 0; i < 10; ++i)
 		_buttons[i] = false;
 
 	const bool rule = player->level->getLevelData()->worldOptions.crouchSprint;
+	if (player->abilities.flying != _flyButtons) {
+		_flyButtons = player->abilities.flying;
+		placeSideJump();
+	}
 	if (rule != _crouchRule) {
 		_crouchRule = rule;
 		placeSideJump();
@@ -260,6 +292,7 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		player->setSneaking(false);
 	}
 	bool heldCrouch = false;
+	bool heldUp = false, heldDown = false;
 
 	const int* pointerIds;
 	int pointerCount = Multitouch::getActivePointerIdsThisUpdate(&pointerIds);
@@ -287,7 +320,16 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		if (Multitouch::isPressed(p))
 			_allowHeightChange = (areaId == AREA_DPAD_C);
 
-		if (areaId == AREA_JUMP)
+		if (areaId == AREA_FLY_UP || areaId == AREA_FLY_DOWN)
+		{
+			setButton = true;
+			(areaId == AREA_FLY_UP? heldUp : heldDown) = true;
+		}
+		else if (areaId == AREA_DPAD_C && _crouchRule && player->abilities.flying)
+		{
+			// nothing in the middle of the d-pad while flying
+		}
+		else if (areaId == AREA_JUMP)
 		{
 			setButton = true;
 			heldJump = true;
@@ -397,9 +439,9 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	wantUp   = isButtonDown(AREA_DPAD_N) && (_allowHeightChange & (_pressedJump | wantUp));
 	wantDown = isButtonDown(AREA_DPAD_S) && (_allowHeightChange & (_pressedJump | wantDown));
 	if (_crouchRule) {
-		// flying: jump goes up, crouch goes down
-		wantUp = heldJump;
-		wantDown = heldCrouch;
+		// flying has its own up and down buttons
+		wantUp = heldUp;
+		wantDown = heldDown;
 		if (player->abilities.flying && sneaking) {
 			sneaking = false;
 			player->setSneaking(false);
@@ -561,10 +603,18 @@ void TouchscreenInput_TestFps::rebuild() {
 	if (_crouchRule)
 	{
 		// crouch takes the middle of the d-pad
-		t.colorABGR((sneaking || isButtonDown(AREA_DPAD_C))? cPressed : cReleased);
-		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
+		if (!_renderFlightImage) {
+			t.colorABGR((sneaking || isButtonDown(AREA_DPAD_C))? cPressed : cReleased);
+			drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
+		}
 		t.colorABGR(isButtonDown(AREA_JUMP)? cPressed : cReleased);
-		drawRectangleArea(t, &_sideJump, imageU + imageSize * 2, imageV + imageSize, (float)imageSize);
+		drawRectangleArea(t, &_sideJump, imageU + imageSize * (_renderFlightImage? 4 : 2), imageV + imageSize, (float)imageSize);
+		if (_renderFlightImage) {
+			t.colorABGR(isButtonDown(AREA_FLY_UP)? cPressed : cReleased);
+			drawRectangleArea(t, &_flyUp, imageU + imageSize * 2, imageV + imageSize, (float)imageSize);
+			t.colorABGR(isButtonDown(AREA_FLY_DOWN)? cPressed : cReleased);
+			drawRectangleArea(t, &_flyDown, imageU + imageSize * 3, imageV + imageSize, (float)imageSize);
+		}
 	}
 	// render jump / flight button
 	else if (_renderFlightImage && northDiagonals) t.colorABGR(cDiscreet);

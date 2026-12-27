@@ -1382,10 +1382,14 @@ void Level::cycleWeather() {
 		// somewhere in view of one of the players
 		if (!players.empty()) {
 			Player* near = players[random.nextInt(players.size())];
-			int x = (int) near->x + random.nextInt(65) - 32;
-			int z = (int) near->z + random.nextInt(65) - 32;
-			x = x < 0 ? 0 : (x > 255 ? 255 : x);
-			z = z < 0 ? 0 : (z > 255 ? 255 : z);
+			// at a distance: 24 to 80 blocks off, turned back if it leaves the world
+			const float angle = random.nextFloat() * 6.2831853f;
+			const int far = 24 + random.nextInt(57);
+			int dx = (int)(Mth::cos(angle) * far), dz = (int)(Mth::sin(angle) * far);
+			if ((int) near->x + dx < 0 || (int) near->x + dx > 255) dx = -dx;
+			if ((int) near->z + dz < 0 || (int) near->z + dz > 255) dz = -dz;
+			const int x = (int) near->x + dx;
+			const int z = (int) near->z + dz;
 			const int y = getTopSolidBlock(x, z);
 			LevelEventPacket packet(EVENT_LIGHTNING, x, y, z, 0);
 			raknetInstance->send(packet);
