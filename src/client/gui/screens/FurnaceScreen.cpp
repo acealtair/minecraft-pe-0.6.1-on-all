@@ -482,7 +482,7 @@ void FurnaceScreen::drawSlotItemAt( Tesselator& t, const ItemInstance* item, int
 
 	if (item && !item->isNull()) {
 		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, xx + 7, yy + 8, true);
-		minecraft->gui.renderSlotText(item, xx + 3, yy + 3, true, true);
+		minecraft->gui.renderSlotText(item, xx + 7, yy + 8, true, true);
 	}
 }
 

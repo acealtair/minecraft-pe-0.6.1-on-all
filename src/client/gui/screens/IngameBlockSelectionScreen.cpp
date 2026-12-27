@@ -163,11 +163,7 @@ void IngameBlockSelectionScreen::renderSlot(int slot, int x, int y, float a)
 	if (minecraft->gameMode->isCreativeType()) return;
 	if (!isAllowed(slot - Inventory::MAX_SELECTION_SIZE)) return;
 
-	glPushMatrix2();
-	glScalef2(Gui::InvGuiScale + Gui::InvGuiScale, Gui::InvGuiScale + Gui::InvGuiScale, 1);
-	const float k = 0.5f * Gui::GuiScale;
-	minecraft->gui.renderSlotText(item, k*x, k*y, true, true);
-	glPopMatrix2();
+	minecraft->gui.renderSlotText(item, (float)x, (float)y, true, true);
 }
 
 void IngameBlockSelectionScreen::keyPressed(int eventKey)

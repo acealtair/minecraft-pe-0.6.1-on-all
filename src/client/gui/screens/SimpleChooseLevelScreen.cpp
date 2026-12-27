@@ -189,9 +189,9 @@ void SimpleChooseLevelScreen::setupPositions()
     bCreate->y = height - bottomPadding - bCreate->height;
 
     // two columns: the toggles, then the water slider row and "Done"
-    static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6, 9, 10, 11 };
+    static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6, 9, 10 };
     const int rowHeight = 19;
-    for (int k = 0; k < 11; k++) {
+    for (int k = 0; k < 10; k++) {
         Button* b = bWorld[order[k]];
         b->width = 164;
         b->height = rowHeight - 1;
@@ -199,7 +199,7 @@ void SimpleChooseLevelScreen::setupPositions()
         b->y = buttonHeight + 2 + (k / 2) * rowHeight;
     }
     // the slider fills the free cell next to the last toggle
-    waterSlider.x = showOptions ? centerX + 2 : -10000;
+    waterSlider.x = showOptions ? centerX - 166 : -10000;
     waterSlider.y = buttonHeight + 2 + 5 * rowHeight;
     waterSlider.width = 164;
     waterSlider.height = 18;
@@ -207,12 +207,17 @@ void SimpleChooseLevelScreen::setupPositions()
     bWorld[7]->x = centerX - 60;
     bWorld[7]->y = buttonHeight + 4 + 6 * rowHeight;
 
-    bCrouchRule->width = 180;
-    bCrouchRule->x = centerX - 90;
-    bCrouchRule->y = buttonHeight + 20;
+    // world rules use the same grid as world options
+    Button* rules[] = { bCrouchRule, bKeepRule, bWorld[11] };
+    for (int k = 0; k < 3; k++) {
+        rules[k]->width = 164;
+        rules[k]->height = rowHeight - 1;
+        rules[k]->x = (k % 2 == 0) ? centerX - 166 : centerX + 2;
+        rules[k]->y = buttonHeight + 2 + (k / 2) * rowHeight;
+    }
     bRulesDone->width = 120;
     bRulesDone->x = centerX - 60;
-    bRulesDone->y = height - 20 - bRulesDone->height;
+    bRulesDone->y = buttonHeight + 4 + 6 * rowHeight;
 
     // only one page is shown: move the others off screen
     const int away = -10000;
@@ -224,7 +229,9 @@ void SimpleChooseLevelScreen::setupPositions()
         for (auto* b : bWorld) b->x = away;
     }
     if (!showRules) {
-        bCrouchRule->x = bRulesDone->x = away;
+        bCrouchRule->x = bKeepRule->x = bRulesDone->x = away;
+    } else {
+        bWorld[11]->x = centerX - 166;
     }
 }
 
@@ -256,7 +263,7 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
     if (!showOptions && !showRules) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
 
     if (showRules) {
-        drawCenteredString(minecraft->font, "Sprint, crouch button, jump on the right", width / 2, bCrouchRule->y + bCrouchRule->height + 6, 0xffcccccc);
+        drawCenteredString(minecraft->font, "Modern movement: sprint, crouch, jump on the right", width / 2, bWorld[11]->y + bWorld[11]->height + 8, 0xffcccccc);
     }
     Screen::render(xm, ym, a);
     glDisable2(GL_BLEND);

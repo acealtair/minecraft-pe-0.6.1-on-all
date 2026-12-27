@@ -1,3 +1,4 @@
+#include "../../../Overcooked.h"
 #include "TileInclude.h"
 #include "../Level.h"
 #include "../../entity/player/Player.h"
@@ -517,6 +518,12 @@ bool Tile::shouldRenderFace( LevelSource* level, int x, int y, int z, int face )
 
 	auto xz = LevelConstants::CHUNK_CACHE_WIDTH == 16 ? 256 : 
 	LevelConstants::CHUNK_CACHE_WIDTH * LevelConstants::CHUNK_CACHE_WIDTH / (LevelConstants::CHUNK_CACHE_WIDTH * LevelConstants::CHUNK_CACHE_WIDTH / 256 / 2);
+
+	const bool outward = (face == 2 && z == -1) || (face == 3 && z == xz)
+		|| (face == 4 && x == -1) || (face == 5 && x == xz);
+	// leaves and glass show their own insides against the border
+	if (outward && overcooked && (material == Material::leaves || material == Material::glass)
+		&& !isSolidRender()) return true;
 
 	if (face == 2 && z == -1)  return false;
 	if (face == 3 && z == xz) return false;

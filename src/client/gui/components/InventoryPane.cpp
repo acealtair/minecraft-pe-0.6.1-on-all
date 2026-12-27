@@ -124,10 +124,7 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 
 
 	if (!mc->isCreativeMode()) {
-		const float ikText = Gui::InvGuiScale + Gui::InvGuiScale;
-		const float kText = 0.5f * Gui::GuiScale;
 		t.beginOverride();
-		t.scale2d(ikText, ikText);
 		for (unsigned int i = 0; i < items.size(); ++i) {
 			GridItem& item = items[i];
 			const ItemInstance* citem = inventoryItems[item.id];
@@ -136,11 +133,10 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 			char buf[64] = {0};
 			/*int c = */ Gui::itemCountItoa(buf, citem->count);
 
-			float tx = Gui::floorAlignToScreenPixel(kText * (item.xf + BorderPixels + 3));
-			float ty = Gui::floorAlignToScreenPixel(kText * (item.yf + BorderPixels + 3));
+			float tx = Gui::floorAlignToScreenPixel(item.xf + BorderPixels + 4);
+			float ty = Gui::floorAlignToScreenPixel(item.yf + BorderPixels + 4);
 			mc->gui.renderSlotText(citem, tx, ty, true, true);
 		}
-		t.resetScale();
 		glEnable2(GL_BLEND);
 		t.endOverrideAndDraw();
 	}

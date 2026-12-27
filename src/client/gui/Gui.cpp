@@ -416,10 +416,13 @@ void Gui::renderSlotText( const ItemInstance* item, float x, float y, bool hasFi
 		buffer[0] = (char)157;
 
 	//LOGI("slot: %d - %s\n", slot, buffer);
+	// x, y is the icon's corner; the number sits at its bottom right
+	const float tx = x + 17 - minecraft->font->width(buffer);
+	const float ty = y + 9;
 	if (shadow)
-		minecraft->font->drawShadow(buffer, x, y, item->count>0?0xffcccccc:0x60cccccc);
+		minecraft->font->drawShadow(buffer, tx, ty, item->count>0?0xffffffff:0x60cccccc);
 	else
-		minecraft->font->draw(buffer, x, y, item->count>0?0xffcccccc:0x60cccccc);
+		minecraft->font->draw(buffer, tx, ty, item->count>0?0xffffffff:0x60cccccc);
 }
 
 void Gui::inventoryUpdated() {
@@ -1208,7 +1211,6 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 	// Draw count
 	//Tesselator& t = Tesselator::instance;
 
-	const float k = 0.5f * GuiScale;
 	if (minecraft->options.getBooleanValue(OPTIONS_JAVA_HUD)) // if true enables the java beta item count size and color and calls the java items decorations
 	{
 		t.beginOverride();
@@ -1225,23 +1227,20 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 		t.endOverrideAndDraw();
 	}
 	else { // otherwise uses the normal pocket edition one
-		glPushMatrix2();
-		glScalef2(InvGuiScale + InvGuiScale, InvGuiScale + InvGuiScale, 1);
+	
 		t.beginOverride();
 		if (minecraft->gameMode->isSurvivalType()) {
 			x = baseItemX;
 			for (int i = 0; i < slots; i++) {
 				ItemInstance* item = minecraft->player->inventory->getItem(i);
 				if (item && item->count >= 0)
-					renderSlotText(item, k*x, k*ySlot, true, true);
+					renderSlotText(item, (float)x, (float)ySlot, true, true);
 				x += 20;
 			}
 		}
 
 		minecraft->textures->loadAndBindTexture("font/default8.png");
 		t.endOverrideAndDraw();
-
-		glPopMatrix2();
 	}
 
 }
