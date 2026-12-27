@@ -5,6 +5,7 @@
 #include "client/Minecraft.h"
 #include "commands/Command.hpp"
 #include "commands/CommandHelp.hpp"
+#include "commands/CommandWorld.hpp"
 #include "commands/CommandKick.hpp"
 #include "commands/CommandOp.hpp"
 #include "commands/CommandBan.hpp"
@@ -22,6 +23,12 @@ void CommandManager::registerAllCommands() {
     m_commands.push_back(new CommandKick());
     m_commands.push_back(new CommandOp());
     m_commands.push_back(new CommandBan());
+    m_commands.push_back(new CommandGameMode());
+    m_commands.push_back(new CommandTp());
+    m_commands.push_back(new CommandTime());
+    m_commands.push_back(new CommandWeather());
+    m_commands.push_back(new CommandGamerule());
+    m_commands.push_back(new CommandSeed());
     // m_commands.push_back(new CommandGimmieItems());
 }
 
@@ -62,7 +69,7 @@ Command* CommandManager::getCommand(const std::string& name) {
         return it->getName() == name;
     });
 
-    if (it == m_commands.end()) {
+    if (it != m_commands.end()) {
         return *it;
     }
 

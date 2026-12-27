@@ -596,6 +596,12 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 		upgradeInventoryTag(inventoryList, entityTag->getInt("SelectionSize"));
 		inventory->load(inventoryList);
 	}
+	if (entityTag->contains("SurvivalInventory", Tag::TAG_List)) {
+		ListTag* stash = entityTag->getList("SurvivalInventory");
+		if (inventory->isCreative()) inventory->loadSurvival(stash);
+		// reopened in survival before the items were handed back
+		else inventory->load(stash);
+	}
 	if (entityTag->contains("Armor", Tag::TAG_List)) {
 		loadArmor(armor, entityTag->getList("Armor"));
 	}
@@ -637,6 +643,9 @@ void Player::addAdditonalSaveData(CompoundTag* entityTag) {
 	ListTag* inventoryTag = inventory->save(new ListTag());
  //   if (inventoryTag->size() > 0)
 		entityTag->put("Inventory", inventoryTag);
+	ListTag* stashTag = inventory->saveSurvival(new ListTag());
+	if (stashTag->size() > 0) entityTag->put("SurvivalInventory", stashTag);
+	else delete stashTag;
 	//else
 	//	delete inventoryTag;
 

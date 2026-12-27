@@ -42,5 +42,5 @@ std::string CommandKick::execute(Minecraft& mc, Player& player, const std::vecto
 }
 
 std::string CommandKick::help(Minecraft& mc) {
-    return "Usage: /kick <player>";
+    return "/kick <player>";
 }

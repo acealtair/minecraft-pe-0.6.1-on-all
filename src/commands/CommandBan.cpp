@@ -48,5 +48,5 @@ std::string CommandBan::execute(Minecraft& mc, Player& player, const std::vector
 }
 
 std::string CommandBan::help(Minecraft& mc) {
-    return "Usage: /ban <player>";
+    return "/ban <player>";
 }

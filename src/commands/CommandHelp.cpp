@@ -12,10 +12,10 @@ std::string CommandHelp::execute(Minecraft& mc, Player& player, const std::vecto
 
         std::ostringstream output;
 
-        output << "List of all commands:" << std::endl;
+        output << "Commands:" << std::endl;
         
         for (auto& cmd : cmds) {
-            output << " - " + cmd << std::endl;;
+            output << mc.commandManager().getCommand(cmd)->help(mc) << std::endl;
         }
 
         return output.str();
@@ -31,5 +31,5 @@ std::string CommandHelp::execute(Minecraft& mc, Player& player, const std::vecto
 }
 
 std::string CommandHelp::help(Minecraft& mc) {
-    return "Usage: /help <command>";
+    return "/help [command]";
 }

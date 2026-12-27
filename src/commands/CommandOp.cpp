@@ -27,5 +27,5 @@ std::string CommandOp::execute(Minecraft& mc, Player& player, const std::vector<
 }
 
 std::string CommandOp::help(Minecraft& mc) {
-    return "Usage: /op <player>";
+    return "/op <player>";
 }

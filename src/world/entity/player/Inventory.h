@@ -5,6 +5,8 @@
 
 #include "../../inventory/FillingContainer.h"
 #include <vector>
+#include <utility>
+#include "../../item/ItemInstance.h"
 
 class Tile;
 class Entity;
@@ -24,6 +26,12 @@ public:
 	~Inventory();
 
 	void clearInventoryWithDefault();
+
+	// switching game mode keeps the survival items aside until switching back
+	void			setCreative(bool creative);
+	bool			isCreative() const { return _isCreative; }
+	ListTag*		saveSurvival(ListTag* list);
+	void			loadSurvival(ListTag* list);
 	//
 	// Selection slots
 	//
@@ -49,6 +57,8 @@ public:
 	void print();
 private:
 	void			setupDefault();
+	// saved slot number and item, only filled while in creative
+	std::vector<std::pair<int, ItemInstance> > _stash;
 public:
 	//ItemList armor;
 

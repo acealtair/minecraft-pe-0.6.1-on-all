@@ -1,5 +1,6 @@
 #include "../../item/SpawnEggItem.h"
 #include "Inventory.h"
+#include "../../../nbt/CompoundTag.h"
 #include "../../level/material/Material.h"
 #include "../../level/tile/QuartzBlockTile.h"
 #include "../../level/tile/TreeTile.h"
@@ -302,6 +303,54 @@ void Inventory::clearInventoryWithDefault()
 {
 	clearInventory();
 	setupDefault();
+}
+
+void Inventory::setCreative(bool creative)
+{
+	if (creative == _isCreative) return;
+
+	ListTag* list = new ListTag();
+	if (creative) save(list);
+	else saveSurvival(list);
+
+	_isCreative = creative;
+	numTotalSlots = 36 + MAX_SELECTION_SIZE;
+	selected = 0;
+	clearInventoryWithDefault();
+	compressLinkedSlotList(0);
+
+	if (creative) loadSurvival(list);
+	else {
+		if (list->size() > 0) load(list);
+		_stash.clear();
+	}
+	list->deleteChildren();
+	delete list;
+}
+
+ListTag* Inventory::saveSurvival(ListTag* list)
+{
+	for (size_t i = 0; i < _stash.size(); ++i) {
+		CompoundTag* tag = new CompoundTag();
+		tag->putByte("Slot", (char) _stash[i].first);
+		_stash[i].second.save(tag);
+		list->add(tag);
+	}
+	return list;
+}
+
+void Inventory::loadSurvival(ListTag* list)
+{
+	_stash.clear();
+	for (int i = 0; i < list->size(); ++i) {
+		Tag* t = list->get(i);
+		if (t->getId() != Tag::TAG_Compound) continue;
+		CompoundTag* tag = (CompoundTag*) t;
+		ItemInstance* item = ItemInstance::fromTag(tag);
+		if (!item) continue;
+		_stash.push_back(std::make_pair(tag->getByte("Slot") & 0xff, *item));
+		delete item;
+	}
 }
 
 int Inventory::getAttackDamage( Entity* entity )

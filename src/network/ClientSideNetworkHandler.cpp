@@ -424,7 +424,14 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlay
 
 	//printf("MovePlayerPacket\n");
 	Entity* entity = level->getEntity(packet->entityId);
-	if (entity)
+	if (entity && entity == (Entity*) minecraft->player)
+	{
+		// only the host's /tp sends us our own position
+		entity->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
+		entity->xd = entity->yd = entity->zd = 0;
+		entity->fallDistance = 0;
+	}
+	else if (entity)
 	{
 		entity->lerpTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot, 3);
 	}
