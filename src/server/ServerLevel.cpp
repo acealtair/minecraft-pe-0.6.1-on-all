@@ -72,6 +72,9 @@ void ServerLevel::tick() {
 		SetTimePacket packet(levelData.getTime());
 		raknetInstance->send(packet);
 		
+		// sleeping through the night also clears the sky
+		if (levelData.worldOptions.weatherCycle && levelData.worldOptions.raining) setWeather(false, false);
+
 		awakenAllPlayers();
 	}
 }

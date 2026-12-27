@@ -174,6 +174,13 @@ extern SoundDesc SA_eat2;
 extern SoundDesc SA_eat3;
 extern SoundDesc SA_burp1;
 extern SoundDesc SA_fuse;
+extern SoundDesc SA_rain1;
+extern SoundDesc SA_rain2;
+extern SoundDesc SA_rain3;
+extern SoundDesc SA_rain4;
+extern SoundDesc SA_thunder1;
+extern SoundDesc SA_thunder2;
+extern SoundDesc SA_thunder3;
 
 #endif /*!PRE_ANDROID23 && !__APPLE__*/
 

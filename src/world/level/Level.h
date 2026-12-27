@@ -171,6 +171,23 @@ public:
 	int getSkyDarken(float a);
 
 	Vec3 getFogColor(float a);
+
+	// weather: 0..1 strengths that ease towards the flags in the world options
+	static const short EVENT_WEATHER = 9000;
+	static const short EVENT_LIGHTNING = 9001;
+	float rainLevel = 0, oRainLevel = 0;
+	float thunderLevel = 0, oThunderLevel = 0;
+	int lightningFlash = 0;
+	int thunderCount = 0;
+	bool weatherStarted = false;
+	float getRainLevel(float a) { return oRainLevel + (rainLevel - oRainLevel) * a; }
+	float getThunderLevel(float a) { return (oThunderLevel + (thunderLevel - oThunderLevel) * a) * getRainLevel(a); }
+	void setWeather(bool raining, bool thundering);
+	void sendWeather();
+	void tickWeather();
+	void cycleWeather();
+	void strikeLightning();
+	void greyForWeather(float a, float daylight, float& r, float& g, float& b);
     Vec3 getCloudColor(float a);
     Vec3 getSkyColor(Entity* source, float a);
 

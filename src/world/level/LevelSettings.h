@@ -31,6 +31,12 @@ struct WorldOptions
 	bool crouchSprint = true;	// gamerule modernMovement
 	bool keepInventory = false;
 	bool daylightCycle = true;
+	bool weatherCycle = true;
+	// current weather, carried here so it is saved with the world
+	bool raining = false;
+	bool thundering = false;
+	int rainTime = 0;		// ticks until the cycle flips it
+	int thunderTime = 0;
 };
 
 class LevelSettings

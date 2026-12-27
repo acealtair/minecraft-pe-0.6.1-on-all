@@ -24,6 +24,7 @@
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/EntityEventPacket.h"
 #include "../../network/packet/SetTimePacket.h"
+#include "../../network/packet/LevelEventPacket.h"
 #include "../entity/monster/Zombie.h"
 #include "../inventory/BaseContainerMenu.h"
 #include "../Difficulty.h"
@@ -216,6 +217,8 @@ void Level::tick() {
 	TIMER_PUSH("chunkSource");
 	_chunkSource->tick();
 
+	cycleWeather();
+	tickWeather();
 	updateSkyDarken();
 	if(_nightMode) {
 		long curTime = levelData.getTime();
@@ -1207,7 +1210,8 @@ int Level::getSkyDarken(float a) {
 	{
 	if (br > 0.8f) br = 0.8f; //@note; was 1.0f
 	}
-	return ((int) (br * 11));
+	const int dark = (int) (br * 11) + (int) (getRainLevel(a) * 2.5f + getThunderLevel(a) * 3.0f);
+	return dark > 11 ? 11 : dark;
 }
 
 Vec3 Level::getSkyColor(Entity* source, float a) {
@@ -1246,6 +1250,7 @@ Vec3 Level::getSkyColor(Entity* source, float a) {
 	g *= br;
 	b *= br;
 
+	greyForWeather(a, br, r, g, b);
 	return Vec3(r, g, b);
 }
 
@@ -1260,7 +1265,7 @@ Vec3 Level::getCloudColor( float a ) {
 	float g = ((cloudColor >> 8) & 0xff) / 255.0f;
 	float b = ((cloudColor) & 0xff) / 255.0f;
 
-	float rainLevel = 0;//getRainLevel(a);
+	const float rainLevel = getRainLevel(a);
 	if (rainLevel > 0) {
 		float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.6f;
 
@@ -1320,7 +1325,88 @@ float Level::getSunAngle(float a) {
 
 Vec3 Level::getFogColor(float a) {
 	float td = getTimeOfDay(a);
-	return dimension->getFogColor(td, a);
+	Vec3 c = dimension->getFogColor(td, a);
+	float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
+	br = br < 0 ? 0 : (br > 1 ? 1 : br);
+	float r = c.x, g = c.y, b = c.z;
+	greyForWeather(a, br, r, g, b);
+	return Vec3(r, g, b);
+}
+
+// overcast sky, and the white of a lightning flash
+void Level::greyForWeather(float a, float daylight, float& r, float& g, float& b) {
+	const float rain = getRainLevel(a) * 0.85f;
+	const float grey = (0.45f - getThunderLevel(a) * 0.25f) * (0.1f + daylight * 0.9f);
+	r += (grey - r) * rain;
+	g += (grey - g) * rain;
+	b += (grey * 1.08f - b) * rain;
+	if (lightningFlash > 0) {
+		r += (0.85f - r) * 0.6f;
+		g += (0.85f - g) * 0.6f;
+		b += (0.95f - b) * 0.6f;
+	}
+}
+
+void Level::setWeather(bool raining, bool thundering) {
+	WorldOptions& o = levelData.worldOptions;
+	o.raining = raining;
+	o.thundering = thundering;
+	o.rainTime = raining ? 12000 + random.nextInt(12000) : 12000 + random.nextInt(100000);
+	o.thunderTime = thundering ? 3600 + random.nextInt(12000) : 12000 + random.nextInt(100000);
+	sendWeather();
+}
+
+void Level::sendWeather() {
+	if (isClientSide || !raknetInstance) return;
+	const WorldOptions& o = levelData.worldOptions;
+	LevelEventPacket packet(EVENT_WEATHER, 0, 0, 0, (o.raining ? 1 : 0) | (o.thundering ? 2 : 0));
+	raknetInstance->send(packet);
+}
+
+// host only: flip the weather every so often and throw lightning in storms
+void Level::cycleWeather() {
+	if (isClientSide) return;
+	WorldOptions& o = levelData.worldOptions;
+	if (o.weatherCycle) {
+		if (o.rainTime <= 0) o.rainTime = o.raining ? 12000 + random.nextInt(12000) : 12000 + random.nextInt(100000);
+		else if (--o.rainTime == 0) o.raining = !o.raining;
+		if (o.thunderTime <= 0) o.thunderTime = o.thundering ? 3600 + random.nextInt(12000) : 12000 + random.nextInt(100000);
+		else if (--o.thunderTime == 0) o.thundering = !o.thundering;
+	}
+	// repeated so that guests who join later catch up
+	static int ticks = 0;
+	if ((++ticks & 63) == 0) sendWeather();
+
+	if (o.raining && o.thundering && thunderLevel > 0.9f && random.nextInt(300) == 0) {
+		LevelEventPacket packet(EVENT_LIGHTNING, 0, 0, 0, 0);
+		raknetInstance->send(packet);
+		strikeLightning();
+	}
+}
+
+void Level::strikeLightning() {
+	lightningFlash = 3;
+	++thunderCount;
+}
+
+static float ease(float value, bool on) {
+	value += on ? 0.01f : -0.01f;
+	return value < 0 ? 0 : (value > 1 ? 1 : value);
+}
+
+void Level::tickWeather() {
+	const WorldOptions& o = levelData.worldOptions;
+	if (!weatherStarted && !isClientSide) {
+		// a saved storm is already in full swing
+		weatherStarted = true;
+		rainLevel = o.raining ? 1.0f : 0.0f;
+		thunderLevel = o.thundering ? 1.0f : 0.0f;
+	}
+	oRainLevel = rainLevel;
+	oThunderLevel = thunderLevel;
+	rainLevel = ease(rainLevel, o.raining);
+	thunderLevel = ease(thunderLevel, o.thundering);
+	if (lightningFlash > 0) --lightningFlash;
 }
 
 int Level::getTopSolidBlock(int x, int z) {

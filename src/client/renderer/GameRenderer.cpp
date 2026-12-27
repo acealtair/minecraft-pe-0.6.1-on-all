@@ -400,6 +400,8 @@ void GameRenderer::renderLevel(float a) {
 			}
 		}
 
+		TIMER_POP_PUSH("weather");
+		weatherRenderer.render(mc, xOff, yOff, zOff, a);
 		glDisable2(GL_FOG);
 		// Normally this is commented out, but this is how java does it and should fix both 2d/3d clouds, a
 		if(mc->options.getBooleanValue(OPTIONS_BETA_SKY)){
@@ -784,6 +786,8 @@ void GameRenderer::tick(int nTick, int maxTick) {
 	{
 		return;
 	}
+
+	weatherRenderer.tick(mc);
 
 	if (--_shTicks == 0)
 		mc->hitResult.type = NO_HIT;

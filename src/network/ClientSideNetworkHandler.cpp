@@ -536,7 +536,15 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ExplodeP
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LevelEventPacket* packet) {
 	if (!level) return;
-	if(packet->eventId == LevelEvent::ALL_PLAYERS_SLEEPING) {
+	if(packet->eventId == Level::EVENT_WEATHER) {
+		WorldOptions& options = level->getLevelData()->worldOptions;
+		options.raining = (packet->data & 1) != 0;
+		options.thundering = (packet->data & 2) != 0;
+	}
+	else if(packet->eventId == Level::EVENT_LIGHTNING) {
+		level->strikeLightning();
+	}
+	else if(packet->eventId == LevelEvent::ALL_PLAYERS_SLEEPING) {
 		minecraft->player->setAllPlayersSleeping();
 	}
 	else {

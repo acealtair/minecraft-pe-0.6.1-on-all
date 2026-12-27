@@ -4,6 +4,7 @@
 //package net.minecraft.client.renderer;
 
 #include "BorderRenderer.h"
+#include "WeatherRenderer.h"
 #include "gles.h"
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
@@ -95,6 +96,7 @@ private:
 	float cameraRollO;
 
 	BorderRenderer borderRenderer;
+	WeatherRenderer weatherRenderer;
 	float fr;
 	float fg;
 	float fb;

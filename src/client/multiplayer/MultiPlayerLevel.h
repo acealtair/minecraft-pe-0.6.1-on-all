@@ -52,6 +52,7 @@ public:
         if (adventureSettings.doTickTime) {
             setTime(getTime() + 1);
         }
+		tickWeather();
 		updateSkyDarken();
 
         for (int i = 0; i < 10 && !reEntries.empty(); i++) {

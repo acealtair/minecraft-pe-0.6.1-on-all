@@ -60,6 +60,13 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	sounds.add("step.wood", SA_wood4);
 
 	sounds.add("random.splash", SA_splash);
+	sounds.add("weather.rain", SA_rain1);
+	sounds.add("weather.rain", SA_rain2);
+	sounds.add("weather.rain", SA_rain3);
+	sounds.add("weather.rain", SA_rain4);
+	sounds.add("weather.thunder", SA_thunder1);
+	sounds.add("weather.thunder", SA_thunder2);
+	sounds.add("weather.thunder", SA_thunder3);
 	sounds.add("random.explode", SA_explode);
 	sounds.add("random.click", SA_click);
 

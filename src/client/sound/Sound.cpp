@@ -113,6 +113,13 @@
 #include "data/eat3.pcm"
 #include "data/burp1.pcm"
 #include "data/fuse.pcm"
+#include "data/rain1.pcm"
+#include "data/rain2.pcm"
+#include "data/rain3.pcm"
+#include "data/rain4.pcm"
+#include "data/thunder1.pcm"
+#include "data/thunder2.pcm"
+#include "data/thunder3.pcm"
 
 SoundDesc SA_cloth1((char*)PCM_cloth1);
 SoundDesc SA_cloth2((char*)PCM_cloth2);
@@ -224,5 +231,12 @@ SoundDesc SA_eat2((char*)PCM_eat2);
 SoundDesc SA_eat3((char*)PCM_eat3);
 SoundDesc SA_burp1((char*)PCM_burp1);
 SoundDesc SA_fuse((char*)PCM_fuse);
+SoundDesc SA_rain1((char*)PCM_rain1);
+SoundDesc SA_rain2((char*)PCM_rain2);
+SoundDesc SA_rain3((char*)PCM_rain3);
+SoundDesc SA_rain4((char*)PCM_rain4);
+SoundDesc SA_thunder1((char*)PCM_thunder1);
+SoundDesc SA_thunder2((char*)PCM_thunder2);
+SoundDesc SA_thunder3((char*)PCM_thunder3);
 
 #endif /*!PRE_ANDROID23 && !__APPLE__*/

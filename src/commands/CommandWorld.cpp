@@ -156,11 +156,18 @@ std::string CommandTime::help(Minecraft& mc) {
 CommandWeather::CommandWeather() : Command("weather") {}
 
 std::string CommandWeather::execute(Minecraft& mc, Player& player, const std::vector<std::string>& args) {
-    return "Weather is not in the game yet";
+    if (const char* no = refuseCheat(mc, player)) return no;
+    if (args.size() != 1) return help(mc);
+
+    const std::string kind = lower(args[0]);
+    if (kind != "clear" && kind != "rain" && kind != "thunder") return help(mc);
+    mc.level->setWeather(kind != "clear", kind == "thunder");
+    mc.level->saveLevelData();
+    return "Weather set to " + kind;
 }
 
 std::string CommandWeather::help(Minecraft& mc) {
-    return "/weather (not working yet)";
+    return "/weather <clear|rain|thunder>";
 }
 
 CommandGamerule::CommandGamerule() : Command("gamerule") {}
@@ -175,6 +182,7 @@ const Rule RULES[] = {
     { "modernMovement", &WorldOptions::crouchSprint, false },
     { "keepInventory", &WorldOptions::keepInventory, false },
     { "doDaylightCycle", &WorldOptions::daylightCycle, false },
+    { "doWeatherCycle", &WorldOptions::weatherCycle, false },
     { "spawnPassiveMobs", &WorldOptions::noPassive, true },
     { "spawnHostileMobs", &WorldOptions::noHostile, true },
 };

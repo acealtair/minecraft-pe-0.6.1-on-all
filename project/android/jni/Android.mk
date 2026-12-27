@@ -103,6 +103,7 @@ LOCAL_SRC_FILES := ../../../src/main.cpp \
 ../../../src/client/renderer/EntityTileRenderer.cpp \
 ../../../src/client/renderer/GameRenderer.cpp \
 ../../../src/client/renderer/BorderRenderer.cpp \
+../../../src/client/renderer/WeatherRenderer.cpp \
 ../../../src/client/renderer/ItemInHandRenderer.cpp \
 ../../../src/client/renderer/LevelRenderer.cpp \
 ../../../src/client/renderer/RenderChunk.cpp \

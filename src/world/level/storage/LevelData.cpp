@@ -188,6 +188,11 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putBoolean("NoHostileMobs", worldOptions.noHostile);
 	tag->putBoolean("CrouchSprint", worldOptions.crouchSprint);
 	tag->putBoolean("KeepInventory", worldOptions.keepInventory);
+	tag->putBoolean("NoWeatherCycle", !worldOptions.weatherCycle);
+	tag->putBoolean("Raining", worldOptions.raining);
+	tag->putBoolean("Thundering", worldOptions.thundering);
+	tag->putInt("RainTime", worldOptions.rainTime);
+	tag->putInt("ThunderTime", worldOptions.thunderTime);
 	tag->putBoolean("NoDaylightCycle", !worldOptions.daylightCycle);
 
 	if (playerTag != NULL) {
@@ -222,6 +227,11 @@ void LevelData::getTagData( const CompoundTag* tag )
 	worldOptions.noHostile = tag->getBoolean("NoHostileMobs");
 	worldOptions.crouchSprint = tag->getBoolean("CrouchSprint");
 	worldOptions.keepInventory = tag->getBoolean("KeepInventory");
+	worldOptions.weatherCycle = !tag->getBoolean("NoWeatherCycle");
+	worldOptions.raining = tag->getBoolean("Raining");
+	worldOptions.thundering = tag->getBoolean("Thundering");
+	worldOptions.rainTime = tag->getInt("RainTime");
+	worldOptions.thunderTime = tag->getInt("ThunderTime");
 	worldOptions.daylightCycle = !tag->getBoolean("NoDaylightCycle");
 	worldOptions.noTrees = tag->getBoolean("NoTrees");
 	worldOptions.water = tag->getInt("WaterLevel");
