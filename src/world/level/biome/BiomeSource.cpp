@@ -57,6 +57,10 @@ BiomeSource::BiomeSource( Level* level )
 
 	biomes = new Biome*[16*16];
 	temperatures = new float[16*16];
+	// getRegion only allocates once, so these must start at the largest size:
+	// a 1x1 lookup first (as in a loaded world) would leave them too small
+	downfalls = new float[16*16];
+	noises = new float[16*16];
 
 	forcedBiome = level->getLevelData()->worldOptions.biome;
 	if (forcedBiome < 0 || forcedBiome >= SINGLE_BIOME_COUNT) forcedBiome = 0;

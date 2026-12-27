@@ -15,9 +15,11 @@
 #include "../../world/level/material/Material.h"
 
 static const int GLASS_REACH = 8;	// how close before the wall shows
-static const int DEPTH_BELOW = 24;	// deepest cliff face drawn
+static const int DEPTH_BELOW = 48;	// deepest cliff face drawn
 static const int LEAF_TEX = 53;		// the solid leaf tiles
 static const int SPRUCE_TEX = 53 + 5 * 16;
+static const int SNOWY_GRASS_TEX = 4 * 16 + 4;
+static const float WATER_DROP = 1.0f / 9.0f;	// real water sits this far down
 
 BorderRenderer::BorderRenderer()
 :	_level(NULL), _seed(0), _width(0), _darken(-1), _chunksWide(0)
@@ -48,6 +50,8 @@ void BorderRenderer::generate( Level* level ) {
 		} else {
 			source.prepareHeights(cx, cz, blocks, 0, temperatures);
 			source.buildSurfaces(cx, cz, blocks, biomes);
+			if (!source.options.noCaves) source.caveFeature.apply(&source, level, cx, cz, blocks, 32768);
+			if (!source.options.noRavines) source.canyonFeature.apply(&source, level, cx, cz, blocks, 32768);
 		}
 		decorate(level, blocks, cx, cz, biomes);
 		_chunkIndex[(cx + 1) * _chunksWide + cz + 1] = n++;
@@ -89,6 +93,19 @@ void BorderRenderer::decorate( Level* level, unsigned char* blocks, int cx, int 
 		}
 		for (int ly = y + 1; ly <= y + height; ++ly)
 			column[ly] = (unsigned char) Tile::treeTrunk->id;
+	}
+
+	// snow where the real generator would lay it, on treetops too
+	float* temperatures = level->getBiomeSource()->getTemperatureBlock(NULL, cx * 16, cz * 16, 16, 16);
+	for (int i = 0; i < 16 * 16; ++i) {
+		unsigned char* column = blocks + (i << 7);
+		int y = 126;
+		while (y > 0 && column[y] == 0) --y;
+		const int id = column[y];
+		if (id == 0 || id == Tile::ice->id || id == Tile::calmWater->id || id == Tile::water->id
+			|| id == Tile::calmLava->id || id == Tile::lava->id) continue;
+		if (temperatures[i] - (y - 64) / 64.0f * 0.3f < 0.5f)
+			column[y + 1] = (unsigned char) Tile::topSnow->id;
 	}
 
 	if (options.noVegetation) return;
@@ -137,20 +154,23 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 	const float temperature = level->getBiomeSource()->temperatures[0];
 	const float downfall = level->getBiomeSource()->downfalls[0];
 	const bool spruce = temperature < 0.5f;
+	const int snow = Tile::topSnow->id;
 
 	int top = 126;
 	while (top > 0 && blockAt(level, x, top, z) <= 0) --top;
 	int ground = top;
 	while (ground > 0) {
 		const int id = blockAt(level, x, ground, z);
-		if (id != 0 && id != water && id != leaves && id != tallgrass && id != flower) break;
+		if (id != 0 && id != water && id != leaves && id != tallgrass && id != flower && id != snow) break;
 		--ground;
 	}
 
 	for (int y = top; y > 0 && y > ground - DEPTH_BELOW; --y) {
 		const int id = blockAt(level, x, y, z);
 		if (id <= 0 || !Tile::tiles[id]) continue;
-		const float y0 = (float)y, y1 = y + 1.0f;
+		const float y0 = (float)y;
+		float y1 = y + 1.0f;
+		if (id == snow) y1 = y + 0.125f;
 
 		if (id == tallgrass || id == flower) {
 			const int tint = id == tallgrass ? GrassColor::get(temperature, downfall) : 0xffffff;
@@ -165,6 +185,7 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 		int tint = 0xffffff;
 		if (id == leaves) tint = spruce ? FoliageColor::getEvergreenColor() : FoliageColor::get(temperature, downfall);
 		const int above = blockAt(level, x, y + 1, z);
+		if (id == water && above != water) y1 -= WATER_DROP;
 		const bool open = above == 0 || above == tallgrass || above == flower || (above == water && id != water);
 
 		if (open) {
@@ -176,13 +197,20 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 		}
 		if (id == water) continue;
 
+		const int below = blockAt(level, x, y - 1, z);
+		if (below == 0 || below == water || below == tallgrass || below == flower) {
+			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(0, 0);
+			const float down[4][3] = { {fx, y0, fz}, {fx + 1, y0, fz}, {fx + 1, y0, fz + 1}, {fx, y0, fz + 1} };
+			quad(t, tex, down, tint, light * 0.5f, width);
+		}
+
 		for (int face = 0; face < 4; ++face) {
 			const int other = blockAt(level, x + DX[face], y, z + DZ[face]);
-			if (other != 0 && other != water && other != tallgrass && other != flower) continue;
+			if (other != 0 && other != water && other != tallgrass && other != flower && other != snow) continue;
 			const float ex = fx + (face == 1 ? 1 : 0), ez = fz + (face == 3 ? 1 : 0);
 			const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
 			const float side[4][3] = { {ex, y1, ez}, {ex, y0, ez}, {ex + ax, y0, ez + az}, {ex + ax, y1, ez + az} };
-			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(2 + face, 0);
+			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : (id == Tile::grass->id && above == snow) ? SNOWY_GRASS_TEX : Tile::tiles[id]->getTexture(2 + face, 0);
 			quad(t, tex, side, tint, light * (face < 2 ? 0.6f : 0.8f), width);
 		}
 	}
@@ -194,13 +222,18 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light ) {
 		if (nx < 0 || nx >= _width || nz < 0 || nz >= _width) continue;
 		const float ex = fx + (face == 1 ? 1 : 0), ez = fz + (face == 3 ? 1 : 0);
 		const float ax = face < 2 ? 0 : 1, az = face < 2 ? 1 : 0;
-		for (int y = 0; y <= ground; ++y) {
+		// one past the ground, for the thin edge of a snow layer
+		for (int y = 0; y <= ground + 1; ++y) {
 			const int id = blockAt(level, x, y, z);
+			if (y > ground && id != Tile::topSnow->id) break;
+			const float height = id == Tile::topSnow->id ? 0.125f : 1.0f;
 			if (id <= 0 || id == water || !Tile::tiles[id]) continue;
-			const float side[4][3] = { {ex, y + 1.0f, ez}, {ex, (float)y, ez},
-				{ex + ax, (float)y, ez + az}, {ex + ax, y + 1.0f, ez + az} };
+			const float side[4][3] = { {ex, y + height, ez}, {ex, (float)y, ez},
+				{ex + ax, (float)y, ez + az}, {ex + ax, y + height, ez + az} };
+			const int tex = (id == Tile::grass->id && blockAt(level, x, y + 1, z) == Tile::topSnow->id)
+				? SNOWY_GRASS_TEX : Tile::tiles[id]->getTexture(2 + face, 0);
 			const float depth = Mth::clamp(1.0f - (ground - y) * 0.08f, 0.25f, 1.0f);
-			quad(t, Tile::tiles[id]->getTexture(2 + face, 0), side, 0xffffff, light * depth * 0.7f, width);
+			quad(t, tex, side, 0xffffff, light * depth * 0.7f, width);
 		}
 	}
 }
