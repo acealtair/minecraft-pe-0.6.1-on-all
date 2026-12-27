@@ -104,7 +104,13 @@ void BorderRenderer::decorate( Level* level, unsigned char* blocks, int cx, int 
 		const int id = column[y];
 		if (id == 0 || id == Tile::ice->id || id == Tile::calmWater->id || id == Tile::water->id
 			|| id == Tile::calmLava->id || id == Tile::lava->id) continue;
-		if (temperatures[i] - (y - 64) / 64.0f * 0.3f < 0.5f)
+		if (temperatures[i] - (y - 64) / 64.0f * 0.3f >= 0.5f) continue;
+		column[y + 1] = (unsigned char) Tile::topSnow->id;
+
+		// and on the ground under a canopy
+		if (id != ((Tile*)Tile::leaves)->id) continue;
+		while (y > 0 && (column[y] == 0 || column[y] == ((Tile*)Tile::leaves)->id)) --y;
+		if (column[y] == Tile::grass->id || column[y] == Tile::dirt->id || column[y] == Tile::rock->id)
 			column[y + 1] = (unsigned char) Tile::topSnow->id;
 	}
 

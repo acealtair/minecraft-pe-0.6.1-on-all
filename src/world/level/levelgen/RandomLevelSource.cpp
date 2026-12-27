@@ -567,6 +567,18 @@ for (int i = 0; i < grassCount; i++) {
 				}
 			}
 		}
+		// the pass above is shifted 8 blocks, and there is no chunk before the
+		// first one to cover the strips along x = 0 and z = 0
+		if (xt == 0 || zt == 0) {
+			for (int x = xt == 0 ? 0 : xo + 8; x < xo + 24; x++)
+				for (int z = zt == 0 ? 0 : zo + 8; z < zo + 24; z++) {
+					if (x >= 8 && z >= 8) continue;
+					int y = level->getTopSolidBlock(x, z);
+					float temp = level->getBiomeSource()->getTemperatureBlock(NULL, x, z, 1, 1)[0] - (y - 64) / 64.0f * SNOW_SCALE;
+					if (temp < SNOW_CUTOFF && y > 0 && y < 128 && level->isEmptyTile(x, y, z) && level->getMaterial(x, y - 1, z)->blocksMotion()
+						&& level->getMaterial(x, y - 1, z) != Material::ice) level->setTile(x, y, z, Tile::topSnow->id);
+				}
+		}
 		//LOGI("Reading temp: 0 END\n");
 
 		const float et = getTimeS();
