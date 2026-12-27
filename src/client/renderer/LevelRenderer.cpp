@@ -1,4 +1,5 @@
 #include "LevelRenderer.h"
+#include "../../Overcooked.h"
 
 #include "DirtyChunkSorter.h"
 #include "DistanceChunkSorter.h"
@@ -1262,7 +1263,7 @@ void LevelRenderer::renderSky(float alpha) {
 
 //	glColor3f(sc.x * 0.2f + 0.04f, sc.y * 0.2f + 0.04f, sc.z * 0.6f + 0.1f);
 	// above ground, below the horizon fades into the fog rather than a dark sea
-	if (mc->cameraTargetPlayer->y > 50) {
+	if (mc->cameraTargetPlayer->y > 50 && overcooked) {
 		const Vec3 fog = level->getFogColor(alpha);
 		glColor4f(fog.x, fog.y, fog.z, 1.0f);
 	} else {

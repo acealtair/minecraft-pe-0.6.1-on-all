@@ -1,4 +1,5 @@
 #include "GameRenderer.h"
+#include "../../Overcooked.h"
 #include "client/Options.h"
 #include "gles.h"
 #include "Lighting.h"
@@ -336,7 +337,7 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("terrain-1");
 		glEnable2(GL_ALPHA_TEST);
 		levelRenderer->render(cameraEntity, 1, a);
-		borderRenderer.render(mc->level, levelRenderer, xOff, yOff, zOff);
+		if (overcooked) borderRenderer.render(mc->level, levelRenderer, xOff, yOff, zOff);
 		mc->textures->loadAndBindTexture("terrain.png");
 
 		glShadeModel2(GL_FLAT);

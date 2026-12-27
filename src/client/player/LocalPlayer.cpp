@@ -3,6 +3,7 @@
 #include "../../world/food/SimpleFoodData.h"
 #include "../../world/level/storage/LevelData.h"
 #include "LocalPlayer.h"
+#include "../../Overcooked.h"
 #include "../Minecraft.h"
 #include "../../ErrorCodes.h"
 #include "../../world/entity/EntityEvent.h"
@@ -575,7 +576,7 @@ void LocalPlayer::aiStep() {
 	const float edge = 0.3f;
 	const float cx = Mth::clamp(x, edge, LevelConstants::LEVEL_WIDTH - edge);
 	const float cz = Mth::clamp(z, edge, LevelConstants::LEVEL_DEPTH - edge);
-	if (cx != x || cz != z) setPos(cx, y, cz);
+	if (overcooked && (cx != x || cz != z)) setPos(cx, y, cz);
 
 	//if (onGround && abilities.flying)
 	//	abilities.flying = false;
