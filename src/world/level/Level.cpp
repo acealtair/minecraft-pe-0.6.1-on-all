@@ -1,4 +1,6 @@
 #include "Level.h"
+#include "tile/FireTile.h"
+#include "../entity/Entity.h"
 #include "material/Material.h"
 #include "LevelListener.h"
 #include "tile/entity/TileEntity.h"
@@ -1394,6 +1396,15 @@ void Level::cycleWeather() {
 			LevelEventPacket packet(EVENT_LIGHTNING, x, y, z, 0);
 			raknetInstance->send(packet);
 			strikeLightning(x, y, z);
+
+			// hurt and ignite what stands there, and try to light the spot
+			EntityList& struck = getEntities(NULL, AABB((float)x - 2, (float)y - 2, (float)z - 2, (float)x + 3, (float)y + 6, (float)z + 3));
+			for (unsigned int i = 0; i < struck.size(); ++i) {
+				struck[i]->setOnFire(8);
+				struck[i]->hurt(NULL, 5);
+			}
+			if (getTile(x, y, z) == 0 && isSolidBlockingTile(x, y - 1, z))
+				setTile(x, y, z, ((Tile*)Tile::fire)->id);
 		}
 	}
 	if (o.raining && rainLevel > 0.9f) settleSnow();
