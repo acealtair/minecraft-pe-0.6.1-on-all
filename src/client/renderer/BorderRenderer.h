@@ -17,7 +17,7 @@ public:
 	BorderRenderer();
 
 	// call with the camera position, terrain state set up
-	void render(Level* level, LevelRenderer* renderer, float camX, float camY, float camZ);
+	void render(Level* level, LevelRenderer* renderer, float camX, float camY, float camZ, int style);
 private:
 	struct Mesh {
 		int cx, cz;		// ring chunk position
@@ -31,6 +31,8 @@ private:
 	void decorate(Level* level, unsigned char* blocks, int cx, int cz, Biome** biomes);
 	void build(Level* level);
 	void buildColumn(Level* level, int x, int z, float light, bool waterPass);
+	int _style;
+	void buildSea(Level* level, float light, Mesh& mesh);
 	float lightUnder(Level* level, int x, int y, int z, float light) const;
 	void renderGlass(Level* level, float camX, float camY, float camZ);
 	int blockAt(Level* level, int x, int y, int z) const;

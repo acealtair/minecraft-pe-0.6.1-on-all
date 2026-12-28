@@ -337,7 +337,8 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("terrain-1");
 		glEnable2(GL_ALPHA_TEST);
 		levelRenderer->render(cameraEntity, 1, a);
-		if (overcooked) borderRenderer.render(mc->level, levelRenderer, xOff, yOff, zOff);
+		if (overcooked) borderRenderer.render(mc->level, levelRenderer, xOff, yOff, zOff,
+			mc->options.getIntValue(OPTIONS_WORLD_BORDER));
 		mc->textures->loadAndBindTexture("terrain.png");
 
 		glShadeModel2(GL_FLAT);

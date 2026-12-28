@@ -172,6 +172,10 @@ options.useVignette=Vignette Overlay
 options.tintedSide=Tint Grass Sides
 
 options.betaSky=Java Beta Sky
+options.worldBorder=World Border
+options.worldBorder.virtual=Virtual
+options.worldBorder.beta=Beta
+options.worldBorder.void=Void
 
 options.restoredAnims=Restored Animations
 

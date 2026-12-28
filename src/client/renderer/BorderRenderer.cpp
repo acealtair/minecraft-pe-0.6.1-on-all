@@ -19,6 +19,7 @@ static const int DEPTH_BELOW = 48;	// deepest cliff face drawn
 static const int LEAF_TEX = 53;		// the solid leaf tiles
 static const int SPRUCE_TEX = 53 + 5 * 16;
 static const int SNOWY_GRASS_TEX = 4 * 16 + 4;
+static const int SEA = -999;	// the mesh that is not tied to a chunk
 static const float WATER_DROP = 1.0f / 9.0f;	// real water sits this far down
 
 BorderRenderer::BorderRenderer()
@@ -59,10 +60,17 @@ void BorderRenderer::generate( Level* level ) {
 		decorate(level, blocks, cx, cz, biomes);
 		_chunkIndex[(cx + 1) * _chunksWide + cz + 1] = n++;
 
+		if (_style != 0) continue;	// only the plain sea, or nothing
 		Mesh mesh = { cx, cz, 0, 0, 0, 0 };
 		glGenBuffers2(1, &mesh.vbo);
 		glGenBuffers2(1, &mesh.waterVbo);
 		_meshes.push_back(mesh);
+	}
+	if (_style == 1) {
+		Mesh sea = { SEA, SEA, 0, 0, 0, 0 };
+		glGenBuffers2(1, &sea.vbo);
+		glGenBuffers2(1, &sea.waterVbo);
+		_meshes.push_back(sea);
 	}
 }
 
@@ -262,6 +270,10 @@ void BorderRenderer::build( Level* level ) {
 	Tesselator& t = Tesselator::instance;
 	for (size_t i = 0; i < _meshes.size(); ++i) {
 		Mesh& mesh = _meshes[i];
+		if (mesh.cx == SEA) {
+			buildSea(level, light, mesh);
+			continue;
+		}
 		for (int pass = 0; pass < 2; ++pass) {
 			const bool water = pass == 1;
 			t.begin();
@@ -274,9 +286,41 @@ void BorderRenderer::build( Level* level ) {
 	}
 }
 
-void BorderRenderer::render( Level* level, LevelRenderer* renderer, float camX, float camY, float camZ ) {
+// "Beta": one flat sea to the horizon over a gravel bed, in 2x2 tiles
+void BorderRenderer::buildSea( Level* level, float light, Mesh& mesh ) {
+	static const int REACH = 64, STEP = 2;
+	const float bedLight = level->dimension->brightnessRamp[Mth::clamp(15 - level->skyDarken - 8, 0, 15)];
+	Tesselator& t = Tesselator::instance;
+	for (int pass = 0; pass < 2; ++pass) {
+		const bool water = pass == 1;
+		const int tex = water ? Tile::calmWater->getTexture(1, 0) : Tile::gravel->getTexture(1, 0);
+		const float y = water ? 64.0f - WATER_DROP : 56.0f;
+		const float u0 = (tex & 15) / 16.0f, v0 = (tex >> 4) / 16.0f;
+		const float u1 = u0 + 0.0624f, v1 = v0 + 0.0624f;
+		const int grey = (int)(255 * (water ? light : bedLight));
+		t.begin();
+		for (int x = -REACH; x < _width + REACH; x += STEP)
+		for (int z = -REACH; z < _width + REACH; z += STEP) {
+			if (x >= 0 && x < _width && z >= 0 && z < _width) continue;
+			const float p[4][2] = { {(float)x, (float)z}, {(float)x, (float)(z + STEP)},
+				{(float)(x + STEP), (float)(z + STEP)}, {(float)(x + STEP), (float)z} };
+			const float uv[4][2] = { {u0, v0}, {u0, v1}, {u1, v1}, {u1, v0} };
+			for (int i = 0; i < 4; ++i) {
+				const float out = Mth::Max(Mth::Max(-p[i][0], p[i][0] - _width), Mth::Max(-p[i][1], p[i][1] - _width));
+				const float alpha = Mth::clamp((REACH - out) / 24.0f, 0.0f, 1.0f);
+				t.color(grey, grey, grey, (int)(255 * alpha));
+				t.vertexUV(p[i][0], y, p[i][1], uv[i][0], uv[i][1]);
+			}
+		}
+		RenderChunk chunk = t.end(true, water ? mesh.waterVbo : mesh.vbo);
+		(water ? mesh.waterCount : mesh.count) = chunk.vertexCount;
+	}
+}
+
+void BorderRenderer::render( Level* level, LevelRenderer* renderer, float camX, float camY, float camZ, int style ) {
 	if (!level || level->dimension == NULL) return;
-	if (level != _level || level->getSeed() != _seed || LevelConstants::LEVEL_WIDTH != _width) {
+	if (level != _level || level->getSeed() != _seed || LevelConstants::LEVEL_WIDTH != _width || style != _style) {
+		_style = style;
 		_level = level;
 		_seed = level->getSeed();
 		_width = LevelConstants::LEVEL_WIDTH;
@@ -308,7 +352,7 @@ void BorderRenderer::render( Level* level, LevelRenderer* renderer, float camX, 
 			const Mesh& mesh = _meshes[i];
 			const int ix = Mth::clamp(mesh.cx, 0, inner - 1), iz = Mth::clamp(mesh.cz, 0, inner - 1);
 			const int count = water ? mesh.waterCount : mesh.count;
-			if (count > 0 && shown[ix * inner + iz])
+			if (count > 0 && (mesh.cx == SEA || shown[ix * inner + iz]))
 				drawArrayVTC(water ? mesh.waterVbo : mesh.vbo, count, VertexSizeBytes);
 		}
 	}

@@ -46,6 +46,11 @@ void OptionsItem::render( Minecraft* minecraft, int xm, int ym ) {
 		}
 		text += ": " + scaleText;
 	}
+	if (m_optionId == OPTIONS_WORLD_BORDER) {
+		int value = minecraft->options.getIntValue(OPTIONS_WORLD_BORDER);
+		const char* key = value == 2 ? "options.worldBorder.void" : value == 1 ? "options.worldBorder.beta" : "options.worldBorder.virtual";
+		text += ": " + I18n::get(key);
+	}
 	if (m_optionId == OPTIONS_DEBUG_STYLE) {
 		int value = minecraft->options.getIntValue(OPTIONS_DEBUG_STYLE);
 		std::string scaleText;

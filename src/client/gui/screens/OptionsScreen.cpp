@@ -245,6 +245,7 @@ void OptionsScreen::generateOptionScreens() {
 		.addOptionItem(OPTIONS_JAVA_HUD, minecraft)
 		.addOptionItem(OPTIONS_FOG_TYPE, minecraft)
 		.addOptionItem(OPTIONS_BETA_SKY, minecraft)
+		.addOptionItem(OPTIONS_WORLD_BORDER, minecraft)
 		.addOptionItem(OPTIONS_RESTORED_ANIMS, minecraft)
 		.addOptionItem(OPTIONS_DEBUG_STYLE, minecraft);
 		
