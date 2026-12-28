@@ -51,6 +51,8 @@ LOCAL_SRC_FILES := ../../../src/main.cpp \
 ../../../src/client/gui/GuiComponent.cpp \
 ../../../src/client/gui/Screen.cpp \
 ../../../src/client/gui/screens/ScreenChooser.cpp \
+../../../src/client/gui/screens/ItemTabs.cpp \
+../../../src/client/gui/screens/EditWorldScreen.cpp \
 ../../../src/client/gui/screens/ArmorScreen.cpp \
 ../../../src/client/gui/screens/ChatScreen.cpp \
 ../../../src/client/gui/screens/ChooseLevelScreen.cpp \

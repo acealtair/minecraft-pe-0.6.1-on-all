@@ -589,12 +589,15 @@ static void upgradeInventoryTag(ListTag* list, int savedSize) {
 void Player::readAdditionalSaveData(CompoundTag* entityTag) {
     super::readAdditionalSaveData(entityTag);
 	foodData.load(entityTag);
-	abilities.flying = entityTag->getBoolean("Flying");
+	abilities.flying = entityTag->getBoolean("Flying") && inventory->isCreative();
 
 	if (entityTag->contains("Inventory", Tag::TAG_List)) {
 		ListTag* inventoryList = entityTag->getList("Inventory");
 		upgradeInventoryTag(inventoryList, entityTag->getInt("SelectionSize"));
 		inventory->load(inventoryList);
+		// the world was switched to creative while closed: keep the items aside
+		if (inventory->isCreative() && inventoryList->size() > 0 && !entityTag->contains("SurvivalInventory"))
+			inventory->loadSurvival(inventoryList);
 	}
 	if (entityTag->contains("SurvivalInventory", Tag::TAG_List)) {
 		ListTag* stash = entityTag->getList("SurvivalInventory");

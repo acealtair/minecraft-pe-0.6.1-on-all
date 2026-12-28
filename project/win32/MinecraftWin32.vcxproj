@@ -15,6 +15,32 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\src\platform\HttpClient.cpp" />
+    <ClCompile Include="..\..\src\client\Option.cpp" />
+    <ClCompile Include="..\..\src\client\gui\components\KeyOption.cpp" />
+    <ClCompile Include="..\..\src\client\gui\components\TextOption.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\ItemTabs.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\EditWorldScreen.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\ConsoleScreen.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\UsernameScreen.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\CreditsScreen.cpp" />
+    <ClCompile Include="..\..\src\client\gui\screens\JoinByIPScreen.cpp" />
+    <ClCompile Include="..\..\src\client\renderer\Lighting.cpp" />
+    <ClCompile Include="..\..\src\client\renderer\BorderRenderer.cpp" />
+    <ClCompile Include="..\..\src\client\renderer\WeatherRenderer.cpp" />
+    <ClCompile Include="..\..\src\world\level\LevelConstants.cpp" />
+    <ClCompile Include="..\..\src\commands\Command.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandHelp.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandKick.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandBan.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandManager.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandOp.cpp" />
+    <ClCompile Include="..\..\src\commands\CommandWorld.cpp" />
+    <ClCompile Include="..\..\src\util\Color.cpp" />
+    <ClCompile Include="..\..\src\world\item\BucketItem.cpp" />
+    <ClCompile Include="..\..\src\world\item\SpawnEggItem.cpp" />
+    <ClCompile Include="..\..\src\world\level\FoliageColor.cpp" />
+    <ClCompile Include="..\..\src\world\level\GrassColor.cpp" />
     <ClCompile Include="..\..\src\AppPlatform_win32.cpp" />
     <ClCompile Include="..\..\src\client\gamemode\CreatorMode.cpp" />
     <ClCompile Include="..\..\src\client\gamemode\GameMode.cpp" />

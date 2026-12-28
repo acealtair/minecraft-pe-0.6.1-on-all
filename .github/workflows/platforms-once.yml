@@ -1,0 +1,39 @@
+# One-off check of the other platforms. Run by hand to repeat it.
+name: Other platforms (one-off)
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/platforms-once.yml']
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: >
+          xcodebuild -project project/iosproj/minecraftpe.xcodeproj -alltargets -configuration Release
+          -sdk iphoneos ARCHS=arm64 VALID_ARCHS=arm64 ONLY_ACTIVE_ARCH=NO IPHONEOS_DEPLOYMENT_TARGET=12.0
+          CODE_SIGNING_ALLOWED=NO -IDEBuildingContinueBuildingAfterErrors=YES build
+
+  win32:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild project/win32/MinecraftWin32.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /m
+
+  raspberry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y g++-arm-linux-gnueabihf
+      # no Pi SDK here, so this only compiles what needs no Pi headers
+      - run: cd project/raspberry && make -k -j4 CC=arm-linux-gnueabihf-g++
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y g++-multilib
+      - run: cmake -S project/dedicated_server -B out && cmake --build out -j4 -- -k

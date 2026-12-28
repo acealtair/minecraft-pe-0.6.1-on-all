@@ -260,6 +260,19 @@ void Inventory::setupDefault() {
 #endif
 		addItem(new ItemInstance(Item::bow));
 		addItem(new ItemInstance(Item::sign));
+
+		// every other item too, so no tab is missing anything
+		for (int id = 256; id < 512; ++id) {
+			if (!Item::items[id]) continue;
+			const int variants = Item::items[id] == Item::dye_powder? 16 : 1;
+			for (int aux = 0; aux < variants; ++aux) {
+				bool have = false;
+				for (unsigned int i = 0; i < items.size(); ++i)
+					if (items[i] && items[i]->id == id && items[i]->getAuxValue() == aux) have = true;
+				if (!have && !(Item::items[id] == Item::spawnEgg))
+					addItem(new ItemInstance(id, 1, aux));
+			}
+		}
 	} else {
 #if defined(WIN32)
 		// Survival
@@ -405,6 +418,8 @@ bool Inventory::add( ItemInstance* item ){
 }
 
 bool Inventory::removeItem( const ItemInstance* samePtr ) {
+	if (_isCreative) return true;
+
 	for (int i = MAX_SELECTION_SIZE; i < (int)items.size(); ++i) {
 		if (items[i] == samePtr) {
 			clearSlot(i);

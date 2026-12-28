@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AC000000000000000000000E /* SpawnEggItem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC000000000000000000000D /* SpawnEggItem.cpp */; };
+		AC000000000000000000000C /* BucketItem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC000000000000000000000B /* BucketItem.cpp */; };
+		AC000000000000000000000A /* CommandWorld.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000009 /* CommandWorld.cpp */; };
+		AC0000000000000000000008 /* WeatherRenderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000007 /* WeatherRenderer.cpp */; };
+		AC0000000000000000000006 /* BorderRenderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000005 /* BorderRenderer.cpp */; };
+		AC0000000000000000000004 /* EditWorldScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000003 /* EditWorldScreen.cpp */; };
+		AC0000000000000000000002 /* ItemTabs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000001 /* ItemTabs.cpp */; };
 		04004533169EE72E003EB6FA /* clouds.png in Resources */ = {isa = PBXBuildFile; fileRef = 04004532169EE72E003EB6FA /* clouds.png */; };
 		0400453716A41236003EB6FA /* HeavyTile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0400453516A41236003EB6FA /* HeavyTile.cpp */; };
 		0400453A16A4125C003EB6FA /* FallingTileRenderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0400453816A4125B003EB6FA /* FallingTileRenderer.cpp */; };
@@ -1197,6 +1204,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AC000000000000000000000D /* SpawnEggItem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = SpawnEggItem.cpp; path = "../../src/world/item/SpawnEggItem.cpp"; sourceTree = SOURCE_ROOT; };
+		AC000000000000000000000B /* BucketItem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = BucketItem.cpp; path = "../../src/world/item/BucketItem.cpp"; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000009 /* CommandWorld.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = CommandWorld.cpp; path = "../../src/commands/CommandWorld.cpp"; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000007 /* WeatherRenderer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = WeatherRenderer.cpp; path = "../../src/client/renderer/WeatherRenderer.cpp"; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000005 /* BorderRenderer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = BorderRenderer.cpp; path = "../../src/client/renderer/BorderRenderer.cpp"; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000003 /* EditWorldScreen.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = EditWorldScreen.cpp; path = "../../src/client/gui/screens/EditWorldScreen.cpp"; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000001 /* ItemTabs.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = ItemTabs.cpp; path = "../../src/client/gui/screens/ItemTabs.cpp"; sourceTree = SOURCE_ROOT; };
 		04004532169EE72E003EB6FA /* clouds.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = clouds.png; path = environment/clouds.png; sourceTree = "<group>"; };
 		0400453516A41236003EB6FA /* HeavyTile.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = HeavyTile.cpp; sourceTree = "<group>"; };
 		0400453616A41236003EB6FA /* HeavyTile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HeavyTile.h; sourceTree = "<group>"; };
@@ -3343,6 +3357,13 @@
 			isa = PBXGroup;
 			children = (
 				0413970F16A82E7B008A9F1A /* ArmorScreen.cpp */,
+				AC000000000000000000000D /* SpawnEggItem.cpp */,
+				AC000000000000000000000B /* BucketItem.cpp */,
+				AC0000000000000000000009 /* CommandWorld.cpp */,
+				AC0000000000000000000007 /* WeatherRenderer.cpp */,
+				AC0000000000000000000005 /* BorderRenderer.cpp */,
+				AC0000000000000000000003 /* EditWorldScreen.cpp */,
+				AC0000000000000000000001 /* ItemTabs.cpp */,
 				0413971016A82E7B008A9F1A /* ArmorScreen.h */,
 				0419D9B4167F21C60080CB96 /* crafting */,
 				0419D9A3167F211B0080CB96 /* BaseContainerScreen.h */,
@@ -5871,6 +5892,13 @@
 				F99D34272F736AFB00DC153E /* OptionsFile.cpp in Sources */,
 				0413970E16A82E6B008A9F1A /* StonecutterScreen.cpp in Sources */,
 				0413971116A82E7B008A9F1A /* ArmorScreen.cpp in Sources */,
+				AC000000000000000000000E /* SpawnEggItem.cpp in Sources */,
+				AC000000000000000000000C /* BucketItem.cpp in Sources */,
+				AC000000000000000000000A /* CommandWorld.cpp in Sources */,
+				AC0000000000000000000008 /* WeatherRenderer.cpp in Sources */,
+				AC0000000000000000000006 /* BorderRenderer.cpp in Sources */,
+				AC0000000000000000000004 /* EditWorldScreen.cpp in Sources */,
+				AC0000000000000000000002 /* ItemTabs.cpp in Sources */,
 				0413971516A82EB9008A9F1A /* ArmorRecipes.cpp in Sources */,
 				0413971716A82EF5008A9F1A /* StairTile.cpp in Sources */,
 				042A91AD16B17517007ABBC6 /* GButton.cpp in Sources */,

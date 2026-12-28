@@ -74,6 +74,7 @@ private:
 
 	void craftSelectedItem();
 	std::vector<ImageButton*> _categoryButtons;
+	void selectCategory(int category);
 
 	ItemList _items;
 	std::vector<ItemList> _categories;
@@ -94,9 +95,7 @@ private:
 
 	int numCategories;
 	std::vector<int> categoryBitmasks;
-	std::vector<int> categoryIcons;
-	ImageButton* selectedCategoryButton;
-
+		
 	// GUI elements such as 9-Patches
 	NinePatchLayer* guiBackground;
 	NinePatchLayer* guiSlotCategory;

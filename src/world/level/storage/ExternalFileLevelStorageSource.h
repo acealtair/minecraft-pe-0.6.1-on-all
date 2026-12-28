@@ -27,6 +27,10 @@ public:
     void deleteLevel(const std::string& levelId);
     void renameLevel(const std::string& levelId, const std::string& newLevelName);
 
+	bool readLevel(const std::string& levelId, LevelData& dest);
+	void writeLevel(const std::string& levelId, LevelData& data);
+	void cloneLevel(const std::string& levelId, const std::string& newName);
+
     bool isConvertible(const std::string& levelId) { return false; }
     bool requiresConversion(const std::string& levelId) { return false; }
     bool convertLevel(const std::string& levelId, ProgressListener* progress) { return false; }

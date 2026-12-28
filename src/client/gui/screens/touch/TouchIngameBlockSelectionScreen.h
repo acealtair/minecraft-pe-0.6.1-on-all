@@ -10,6 +10,9 @@
 #include "../../../player/input/touchscreen/TouchAreaModel.h"
 #include "../../../../AppPlatform.h"
 
+class ItemTabButton;
+class NinePatchLayer;
+
 namespace Touch {
 
 class IngameBlockSelectionScreen :	public Screen,
@@ -66,6 +69,20 @@ private:
 	int InventoryRows;
 	int InventorySize;
 	int InventoryColumns;
+
+	// creative: side buttons and item tabs around the grid
+	void initCreative();
+	void setupCreative();
+	void selectTab(int tab);
+	std::vector<int> _shown;	// inventory slots listed in the open tab
+	std::vector<ItemTabButton*> _tabs;
+	ItemTabButton* _bSideArmor;
+	ItemTabButton* _bSideCraft;
+	ItemTabButton* _bSideItems;
+	NinePatchLayer* _panel;
+	NinePatchLayer* _slot;
+	NinePatchLayer* _slotPressed;
+	bool _creative;
 };
 
 }

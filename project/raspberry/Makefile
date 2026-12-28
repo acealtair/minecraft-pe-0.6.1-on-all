@@ -1,5 +1,32 @@
 MODULE := minecraftpi
 SOURCES := ../../src/main.cpp \
+../../src/platform/HttpClient.cpp \
+../../src/client/Option.cpp \
+../../src/client/gui/components/KeyOption.cpp \
+../../src/client/gui/components/TextOption.cpp \
+../../src/client/gui/components/TextBox.cpp \
+../../src/client/gui/screens/ItemTabs.cpp \
+../../src/client/gui/screens/EditWorldScreen.cpp \
+../../src/client/gui/screens/ConsoleScreen.cpp \
+../../src/client/gui/screens/UsernameScreen.cpp \
+../../src/client/gui/screens/CreditsScreen.cpp \
+../../src/client/gui/screens/JoinByIPScreen.cpp \
+../../src/client/renderer/Lighting.cpp \
+../../src/client/renderer/BorderRenderer.cpp \
+../../src/client/renderer/WeatherRenderer.cpp \
+../../src/world/level/LevelConstants.cpp \
+../../src/commands/Command.cpp \
+../../src/commands/CommandHelp.cpp \
+../../src/commands/CommandKick.cpp \
+../../src/commands/CommandBan.cpp \
+../../src/commands/CommandManager.cpp \
+../../src/commands/CommandOp.cpp \
+../../src/commands/CommandWorld.cpp \
+../../src/util/Color.cpp \
+../../src/world/item/BucketItem.cpp \
+../../src/world/item/SpawnEggItem.cpp \
+../../src/world/level/FoliageColor.cpp \
+../../src/world/level/GrassColor.cpp \
 ../../src/main_rpi.cpp \
 ../../src/platform/input/Controller.cpp \
 ../../src/platform/input/Keyboard.cpp \

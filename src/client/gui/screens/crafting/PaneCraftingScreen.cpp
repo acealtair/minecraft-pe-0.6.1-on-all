@@ -1,4 +1,5 @@
 #include "PaneCraftingScreen.h"
+#include "../ItemTabs.h"
 #include "../touch/TouchStartMenuScreen.h"
 #include "../../Screen.h"
 #include "../../components/NinePatch.h"
@@ -32,35 +33,6 @@ const int rgbActive = 0xfff0f0f0;
 const int rgbInactive = 0xc0635558;
 const int rgbInactiveShadow = 0xc0aaaaaa;
 
-class CategoryButton: public ImageButton {
-	typedef ImageButton super;
-public:
-	CategoryButton(int id, const ImageButton* const* selectedPtr, NinePatchLayer* stateNormal, NinePatchLayer* statePressed)
-	:	super(id, ""),
-		selectedPtr(selectedPtr),
-		stateNormal(stateNormal),
-		statePressed(statePressed)
-	{}
-
-	void renderBg(Minecraft* minecraft, int xm, int ym) {
-		//fill(x+1, y+1, x+w-1, y+h-1, 0xff999999);
-		
-		bool hovered = active && (minecraft->useTouchscreen()?
-			(_currentlyDown && xm >= x && ym >= y && xm < x + width && ym < y + height) : isInside(xm, ym));
-
-		if (hovered || *selectedPtr == this)
-			statePressed->draw(Tesselator::instance, (float)x, (float)y);
-		else
-			stateNormal->draw(Tesselator::instance, (float)x, (float)y);
-	}
-	bool isSecondImage(bool hovered) { return false; }
-
-private:
-	const ImageButton* const* selectedPtr;
-	NinePatchLayer* stateNormal;
-	NinePatchLayer* statePressed;
-};
-
 PaneCraftingScreen::PaneCraftingScreen(int craftingSize)
 :	craftingSize(craftingSize),
 	currentCategory(-1),
@@ -68,16 +40,11 @@ PaneCraftingScreen::PaneCraftingScreen(int craftingSize)
 	pane(NULL),
 	btnCraft(1),
 	btnClose(2, ""),
-	selectedCategoryButton(NULL),
 	guiBackground(NULL),
 	guiSlotCategory(NULL),
 	guiSlotCategorySelected(NULL),
-	numCategories(4)
+	numCategories(ItemTabs::COUNT)
 {
-	for (int i = 0; i < numCategories; ++i) {
-		categoryBitmasks.push_back(1 << i);
-		categoryIcons.push_back(i);
-	}
 }
 
 PaneCraftingScreen::~PaneCraftingScreen() {
@@ -125,11 +92,11 @@ void PaneCraftingScreen::init() {
 }
 
 void PaneCraftingScreen::initCategories() {
-	_categories.resize(numCategories);
+	// one extra list holds everything, shown when no tab is picked
+	_categories.resize(numCategories + 1);
 
-	// Category buttons
-	for (int i = 0; i < numCategories; ++i) {
-		ImageButton* button = new CategoryButton(100 + i, &selectedCategoryButton, guiSlotCategory, guiSlotCategorySelected);
+	for (int i = 0; i < numCategories && numCategories > 1; ++i) {
+		ImageButton* button = new ItemTabButton(100 + i, ItemTabs::icon(i), guiSlotCategory, guiSlotCategorySelected);
 		_categoryButtons.push_back( button );
 		buttons.push_back( button );
 	}
@@ -163,13 +130,6 @@ void PaneCraftingScreen::setupPositions() {
 		button->width = (int)buttonHeight;
 		button->height = (int)buttonHeight;
 
-		int icon = categoryIcons[c];
-		ImageDef def;
-		def.x = 0;
-		def.width = def.height = (float)buttonHeight;
-		def.name = "gui/spritesheet.png";
-		def.setSrc(IntRectangle(32 * (icon/2), 64 + (icon&1) * 32, 32, 32));
-		button->setImageDef(def, false);
 	}
 	// Right  - Description
 	const int craftW = (int)(100 - 2 * BorderPixels - 0);
@@ -192,9 +152,8 @@ void PaneCraftingScreen::setupPositions() {
 	guiSlotCategory->setSize((float)buttonHeight, (float)buttonHeight);
 	guiSlotCategorySelected->setSize((float)buttonHeight, (float)buttonHeight);
 
-	int oldCategory = currentCategory;
-	currentCategory = -1;
-	buttonClicked(_categoryButtons[pane?oldCategory:0]);
+	// nothing picked at first: show everything
+	selectCategory(pane? currentCategory : (numCategories > 1? numCategories : 0));
 }
 
 void PaneCraftingScreen::tick() {
@@ -298,16 +257,28 @@ void PaneCraftingScreen::buttonClicked(Button* button) {
 	if (button == &btnClose)
 		minecraft->setScreen(NULL);
 
-	// Did we click a category?
+	// tapping the open tab again closes it
 	if (button->id >= 100 && button->id < 200) {
-		int categoryId = button->id - 100;
-		ItemList& cat = _categories[categoryId];
-		if (!cat.empty()) {
-			onItemSelected(categoryId, cat[0]);
-			pane->setSelected(0, true);
-		}
-		currentCategory = categoryId;
-		selectedCategoryButton = (CategoryButton*)button;
+		const int category = button->id - 100;
+		selectCategory(category == currentCategory? numCategories : category);
+	}
+}
+
+void PaneCraftingScreen::selectCategory( int category ) {
+	currentCategory = category;
+	for (unsigned int i = 0; i < _categoryButtons.size(); ++i)
+		((ItemTabButton*)_categoryButtons[i])->isOpen = ((int)i == category);
+
+	delete pane;
+	const ItemList& list = _categories[category];
+	pane = new ItemPane(this, minecraft->textures, paneRect, (int)list.size(), height, minecraft->height);
+	pane->f = minecraft->font;
+
+	currentItem = NULL;
+	currentItemDesc = "";
+	if (!list.empty()) {
+		onItemSelected(category, list[0]);
+		pane->setSelected(0, true);
 	}
 }
 
@@ -410,13 +381,11 @@ void PaneCraftingScreen::addItem( Recipe* recipe )
 		ci->sortText = "ZDye " + ci->text;
 	_items.push_back(ci);
 
-	if (item->category < 0)
-		return;
-
-	for (int i = 0; i < (int)categoryBitmasks.size(); ++i) {
-		int bitmask = categoryBitmasks[i];
-		if ((bitmask & item->category) != 0)
-			_categories[i].push_back( ci );
+	if (numCategories > 1) {
+		_categories[ItemTabs::tabOf(instance)].push_back(ci);
+		_categories[numCategories].push_back(ci);
+	} else if (item->category >= 0 && (categoryBitmasks[0] & item->category) != 0) {
+		_categories[0].push_back(ci);
 	}
 }
 
@@ -430,19 +399,6 @@ void PaneCraftingScreen::onItemSelected(int buttonIndex, CItem* item) {
 	currentItem = item;
 	currentItemDesc = I18n::getDescriptionString(currentItem->item);
 
-	if (buttonIndex != currentCategory) {
-		// Clear item buttons for this category
-		clearCategoryItems();
-
-		// Setup new buttons for the items in this category
-		const int NumCategoryItems = _categories[buttonIndex].size();
-
-		if (pane) delete pane;
-		pane = new ItemPane(this, minecraft->textures, paneRect, NumCategoryItems, height, minecraft->height);
-		pane->f = minecraft->font;
-
-		currentCategory = buttonIndex;
-	}
 }
 
 void PaneCraftingScreen::clearCategoryItems()
@@ -532,9 +488,6 @@ void PaneCraftingScreen::setSingleCategoryAndIcon(int categoryBitmask, int categ
 	assert(!minecraft && "setSingleCategoryAndIcon needs to be called from subclass constructor!\n");
 
 	numCategories = 1;
-
-	categoryIcons.clear();
-	categoryIcons.push_back(categoryIcon);
 
 	categoryBitmasks.clear();
 	categoryBitmasks.push_back(categoryBitmask);

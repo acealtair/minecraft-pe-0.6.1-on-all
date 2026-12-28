@@ -151,6 +151,20 @@ set(CompileFiles ../../src/main.cpp
 ../../src/world/level/tile/entity/SignTileEntity.cpp
 ../../src/world/level/tile/entity/TileEntity.cpp
 ../../src/world/level/tile/entity/FurnaceTileEntity.cpp
+../../src/world/level/LevelConstants.cpp
+../../src/commands/Command.cpp
+../../src/commands/CommandHelp.cpp
+../../src/commands/CommandKick.cpp
+../../src/commands/CommandBan.cpp
+../../src/commands/CommandManager.cpp
+../../src/commands/CommandOp.cpp
+../../src/commands/CommandWorld.cpp
+../../src/util/PerfRenderer.cpp
+../../src/util/Color.cpp
+../../src/world/item/BucketItem.cpp
+../../src/world/item/SpawnEggItem.cpp
+../../src/world/level/FoliageColor.cpp
+../../src/world/level/GrassColor.cpp
 ../../src/world/phys/HitResult.cpp)
 
 add_executable(mcpe_server ${CompileFiles})

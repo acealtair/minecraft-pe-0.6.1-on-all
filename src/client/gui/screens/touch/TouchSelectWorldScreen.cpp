@@ -1,4 +1,5 @@
 #include "TouchSelectWorldScreen.h"
+#include "../EditWorldScreen.h"
 #include "../StartMenuScreen.h"
 #include "../ProgressScreen.h"
 #include "../DialogDefinitions.h"
@@ -277,7 +278,7 @@ void TouchWorldSelectionList::tweenInited() {
 // Select World Screen
 //
 SelectWorldScreen::SelectWorldScreen()
-:	bDelete (1, ""),
+:	bDelete (1, "Edit world"),
 	bCreate (2, "Create new"),
 	bBack   (3, "Back"),
 	bHeader (0, "Select world"),
@@ -287,22 +288,6 @@ SelectWorldScreen::SelectWorldScreen()
 {
 	bDelete.active = false;
 
-	// Delete button
-	ImageDef def;
-	def.name = "gui/touchgui.png";
-	def.width = 34;
-	def.height = 26;
-
-	def.setSrc(IntRectangle(150, 0, (int)def.width, (int)def.height));
-	bDelete.setImageDef(def, true);
-
-	// Create new, and Back button
-/*
-	def.src.y = 26; // @  0, 26
-	def.src.w = def.w = 66; // 66, 26 size
-	bBack.setImageDef(def, true);
-	bCreate.setImageDef(def, true);
-*/
 }
 
 SelectWorldScreen::~SelectWorldScreen()
@@ -335,6 +320,8 @@ void SelectWorldScreen::setupPositions() {
 	bBack.y   = 0;
 	bHeader.y = 0;
 	bDelete.y = height - 30;
+	bDelete.width = 90;
+	bDelete.height = 24;
 
 	// Center buttons
 	bDelete.x   = (width - bDelete.width) / 2;
@@ -357,7 +344,7 @@ void SelectWorldScreen::buttonClicked(Button* button)
 		if (isIndexValid(worldsList->selectedItem)) {
 			LevelSummary level = worldsList->levels[worldsList->selectedItem];
 			LOGI("level: %s, %s\n", level.id.c_str(), level.name.c_str());
-			minecraft->setScreen( new TouchDeleteWorldScreen(level) );
+			minecraft->setScreen( new EditWorldScreen(level) );
 		}
 	}
 	if (button->id == bBack.id) {

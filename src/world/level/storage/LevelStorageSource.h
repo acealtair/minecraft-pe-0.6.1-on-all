@@ -52,6 +52,11 @@ public:
     virtual void deleteLevel(const std::string& levelId) = 0;
     virtual void renameLevel(const std::string& levelId, const std::string& newLevelName) = 0;
 
+	// editing a world that is not being played
+	virtual bool readLevel(const std::string& levelId, LevelData& dest) { return false; }
+	virtual void writeLevel(const std::string& levelId, LevelData& data) {}
+	virtual void cloneLevel(const std::string& levelId, const std::string& newName) {}
+
     virtual bool isConvertible(const std::string& levelId) = 0;
     virtual bool requiresConversion(const std::string& levelId) = 0;
     virtual bool convertLevel(const std::string& levelId, ProgressListener* progress) = 0;

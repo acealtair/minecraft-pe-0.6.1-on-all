@@ -170,6 +170,80 @@ void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_
 	ExternalFileLevelStorage::saveLevelData(_renFULLPATH(levelId), levelData, NULL);
 }
 
+bool ExternalFileLevelStorageSource::readLevel( const std::string& levelId, LevelData& dest )
+{
+	return ExternalFileLevelStorage::readLevelData(getFullPath(levelId), dest);
+}
+
+void ExternalFileLevelStorageSource::writeLevel( const std::string& levelId, LevelData& data )
+{
+	ExternalFileLevelStorage::saveLevelData(getFullPath(levelId), data, NULL);
+}
+
+#ifndef WIN32
+#include <sys/stat.h>
+#endif
+
+// files and the folders in it (players/)
+static void copyFolder(const std::string& from, const std::string& to)
+{
+#ifdef WIN32
+	CreateDirectoryA(to.c_str(), NULL);
+	WIN32_FIND_DATAA found;
+	HANDLE handle = FindFirstFileA((from + "/*").c_str(), &found);
+	if (handle == INVALID_HANDLE_VALUE) return;
+	do {
+		const std::string name = found.cFileName;
+		if (name == "." || name == "..") continue;
+		if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+			copyFolder(from + "/" + name, to + "/" + name);
+		else
+			CopyFileA((from + "/" + name).c_str(), (to + "/" + name).c_str(), FALSE);
+	} while (FindNextFileA(handle, &found));
+	FindClose(handle);
+#else
+	mkdir(to.c_str(), 0755);
+	DIR* dir = opendir(from.c_str());
+	if (!dir) return;
+	while (struct dirent* entry = readdir(dir)) {
+		const std::string name = entry->d_name;
+		if (name == "." || name == "..") continue;
+		if (entry->d_type == DT_DIR) {
+			copyFolder(from + "/" + name, to + "/" + name);
+			continue;
+		}
+		FILE* in = fopen((from + "/" + name).c_str(), "rb");
+		FILE* out = in? fopen((to + "/" + name).c_str(), "wb") : NULL;
+		if (out) {
+			char buffer[16384];
+			size_t n;
+			while ((n = fread(buffer, 1, sizeof(buffer), in)) > 0)
+				fwrite(buffer, 1, n, out);
+			fclose(out);
+		}
+		if (in) fclose(in);
+	}
+	closedir(dir);
+#endif
+}
+
+void ExternalFileLevelStorageSource::cloneLevel( const std::string& levelId, const std::string& newName )
+{
+	std::string newId = Util::stringTrim(newName);
+	for (int i = 0; i < sizeof(ILLEGAL_FILE_CHARACTERS) / sizeof(char); ++i)
+		newId = Util::stringReplace(newId, std::string(1, ILLEGAL_FILE_CHARACTERS[i]), "");
+
+	LevelSummaryList levels;
+	getLevelList(levels);
+	newId = getUniqueLevelName(levels, newId);
+	copyFolder(getFullPath(levelId), getFullPath(newId));
+
+	LevelData data;
+	if (!readLevel(newId, data)) return;
+	data.setLevelName(newName);
+	writeLevel(newId, data);
+}
+
 std::string ExternalFileLevelStorageSource::getName()
 {
 	return "External File Level Storage";
