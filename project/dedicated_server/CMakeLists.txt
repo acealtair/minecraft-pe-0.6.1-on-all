@@ -159,7 +159,6 @@ set(CompileFiles ../../src/main.cpp
 ../../src/commands/CommandManager.cpp
 ../../src/commands/CommandOp.cpp
 ../../src/commands/CommandWorld.cpp
-../../src/util/PerfRenderer.cpp
 ../../src/util/Color.cpp
 ../../src/world/item/BucketItem.cpp
 ../../src/world/item/SpawnEggItem.cpp

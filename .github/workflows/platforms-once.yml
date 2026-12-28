@@ -1,4 +1,4 @@
-# One-off check of the other platforms. Run by hand to repeat it.
+# One-off check of the other platforms. Run by hand to repeat it (second pass).
 name: Other platforms (one-off)
 
 on:
