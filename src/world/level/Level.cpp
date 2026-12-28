@@ -1384,8 +1384,8 @@ void Level::cycleWeather() {
 			Player* target = players[random.nextInt(players.size())];
 			// at a distance: 24 to 80 blocks off, turned back if it leaves the world
 			const float angle = random.nextFloat() * 6.2831853f;
-			const int far = 24 + random.nextInt(57);
-			int dx = (int)(Mth::cos(angle) * far), dz = (int)(Mth::sin(angle) * far);
+			const int reach = 24 + random.nextInt(57);
+			int dx = (int)(Mth::cos(angle) * reach), dz = (int)(Mth::sin(angle) * reach);
 			if ((int) target->x + dx < 0 || (int) target->x + dx > 255) dx = -dx;
 			if ((int) target->z + dz < 0 || (int) target->z + dz > 255) dz = -dz;
 			const int x = (int) target->x + dx;

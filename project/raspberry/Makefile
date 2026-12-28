@@ -281,7 +281,7 @@ SHELL:=/bin/bash
 #
 # Setup default vars and paths
 #
-CFLAGS:=-I../../src -mfloat-abi=hard -march=armv6j -mfpu=vfp -DRPI -DPOSIX -DGFX_SMALLER_CHUNKS -I/opt/vc/include/ -I/opt/vc/include/interface/vcos/pthreads
+CFLAGS:=-I../../src -I../../glad/include -mfloat-abi=hard -march=armv6j -mfpu=vfp -DRPI -DPOSIX -DGFX_SMALLER_CHUNKS -I/opt/vc/include/ -I/opt/vc/include/interface/vcos/pthreads
 
 OBJECTS:=$(SOURCES:%.cpp=%.o)
 DEPS:=$(SOURCES:%.cpp=%.d)
