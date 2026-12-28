@@ -1184,12 +1184,17 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 	_inventoryNeedsUpdate = false;
 
 
-	if (_openInventorySlot) {
-		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 242, 252, 14, 4, 14, 4);
-	}
+
 
 	minecraft->textures->loadAndBindTexture("gui/gui_blocks.png");
 	t.endOverrideAndDraw();
+
+	// "..." on its own: inside the item batch it took whatever texture came last
+	if (_openInventorySlot) {
+		glColor4f2(1, 1, 1, 1);
+		minecraft->textures->loadAndBindTexture("gui/gui.png");
+		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 242, 252, 14, 4, 14, 4);
+	}
 
 	// Render damaged items (@todo: investigate if it's faster by drawing in same batch)
 	glDisable2(GL_DEPTH_TEST);
