@@ -59,13 +59,9 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 	btnFuel(FurnaceTileEntity::SLOT_FUEL),
 	btnIngredient(FurnaceTileEntity::SLOT_INGREDIENT),
 	btnResult(FurnaceTileEntity::SLOT_RESULT),
-	btnClose(4, ""),
-	bHeader (5, "Furnace"),
-	guiBackground(NULL),
 	guiSlot(NULL),
 	guiSlotMarked(NULL),
 	guiSlotMarker(NULL),
-	guiPaneFrame(NULL),
 	player(player),
 	furnace(furnace),
 	selectedSlot(FurnaceTileEntity::SLOT_INGREDIENT),
@@ -83,11 +79,9 @@ FurnaceScreen::~FurnaceScreen() {
 
 	delete inventoryPane;
 
-	delete guiBackground;
 	delete guiSlot;
 	delete guiSlotMarked;
 	delete guiSlotMarker;
-	delete guiPaneFrame;
 
 	delete menu;
 
@@ -99,78 +93,52 @@ void FurnaceScreen::init() {
 	super::init();
 	//printf("-> %d\n", width/2);
 
-	ImageDef def;
-	def.name = "gui/spritesheet.png";
-	def.x = 0;
-	def.y = 1;
-	def.width = def.height = 18;
-	def.setSrc(IntRectangle(60, 0, 18, 18));
-	btnClose.setImageDef(def, true);
-	btnClose.scaleWhenPressed = false;
+	_frame.init(minecraft, buttons, InventoryFrame::NONE, false);
 
-	buttons.push_back(&bHeader);
 	buttons.push_back(&btnIngredient);
 	buttons.push_back(&btnFuel);
 	buttons.push_back(&btnResult);
-	buttons.push_back(&btnClose);
 
 	// GUI - nine patches
 	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
 
-	guiBackground   = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
 	guiSlot         = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3);
 	guiSlotMarked   = builder.createSymmetrical(IntRectangle(0, 44, 8, 8), 3, 3);
 	guiSlotMarker   = builder.createSymmetrical(IntRectangle(10, 42, 16, 16), 5, 5);
-	guiPaneFrame    = builder.createSymmetrical(IntRectangle(28, 42, 4, 4), 1, 1)->setExcluded(1 << 4);
 
 	recheckRecipes();
 }
 
 void FurnaceScreen::setupPositions() {
-	// Left  - Categories
-	bHeader.x = bHeader.y = 0;
-	bHeader.width = width;// -  bDone.w;
-
-	btnClose.width = btnClose.height = 19;
-	btnClose.x = width - btnClose.width;
-	btnClose.y = 0;
+	_frame.layout(width, height);
+	const IntRectangle& room = _frame.content;
 
 	// Inventory pane
-	const int maxWidth = width/2 - Bx - Bx;
-	const int InventoryColumns = maxWidth / ItemSize;
-	const int realWidth = InventoryColumns * ItemSize;
-	const int paneWidth = realWidth + Bx + Bx;
-	const int realBx = (paneWidth - realWidth) / 2;
-
-	inventoryPaneRect = IntRectangle(realBx,
-#ifdef __APPLE__
-		26 + By - ((width==240)?1:0), realWidth, ((width==240)?1:0) + height-By-By-28);
-#else
-		26 + By, realWidth, height-By-By-28);
-#endif
+	const int columns = Mth::Max(1, room.w / 2 / ItemSize);
+	inventoryPaneRect = IntRectangle(room.x + 2, room.y + 3, columns * ItemSize, room.h - 5);
 
 	// Right - Slots, description etc
 	{
 	int cx = (inventoryPaneRect.x + inventoryPaneRect.w);
-	int rightWidth = width - cx;
+	const int right = room.x + room.w;
+	int rightWidth = right - cx;
 
 	btnIngredient.width = btnFuel.width = btnResult.width = (int)guiSlot->getWidth();
 	btnIngredient.height = btnFuel.height = btnResult.height = (int)guiSlot->getHeight();
 	int space = rightWidth - (2 * btnFuel.width + 40);
 	int margin = space/2;
 	int bx0 = cx + margin;
-	int bx1 = width - margin - btnFuel.width;
+	int bx1 = right - margin - btnFuel.width;
 	btnIngredient.x = btnFuel.x = bx0;
-	descWidth = (float)Mth::Min(90, width - bx1 + 24 - 4);
+	descWidth = (float)Mth::Min(90, right - bx1 + 24 - 2);
 
-	int by = 36;// + (height-20) / 6;
+	int by = room.y + 8;
 	btnIngredient.y = by;
 	btnFuel.y = by + 20 + btnFuel.height;
 
 	btnResult.x = bx1;
 	btnResult.y = (btnIngredient.y + btnFuel.y) / 2;
 
-	guiBackground->setSize((float)width, (float)height);
 	guiSlotMarker->setSize((float)btnFuel.width + 4, (float)btnFuel.height + 4);
 
 	recheckRecipes();
@@ -214,7 +182,7 @@ void FurnaceScreen::handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, 
 		}
 
 		pane->render(xm, ym, a);
-		guiPaneFrame->draw(t, (float)(pane->rect.x - 1), (float)(pane->rect.y - 1));
+		_frame.drawBezel(pane->rect.x - 1, pane->rect.y - 2, pane->rect.w + 2, pane->rect.h + 4);
 		//LOGI("query-iv: %d, %d\n", gridId, heldMs);
 
 	}
@@ -228,7 +196,10 @@ void FurnaceScreen::render(int xm, int ym, float a) {
 	updateResult(furnace->getItem(FurnaceTileEntity::SLOT_INGREDIENT));
 
 	Tesselator& t = Tesselator::instance;
-	guiBackground->draw(t, 0, 0);
+	glDisable2(GL_DEPTH_TEST);
+	glEnable2(GL_BLEND);
+	_frame.draw(minecraft, "Furnace");
+	glEnable2(GL_DEPTH_TEST);
 	glEnable2(GL_ALPHA_TEST);
 
 	// Buttons (Left side + crafting)
@@ -273,7 +244,7 @@ void FurnaceScreen::render(int xm, int ym, float a) {
 void FurnaceScreen::buttonClicked(Button* button) {
 	int slot = button->id;
 
-	if (button == &btnClose) {
+	if (_frame.isClose(button)) {
 		minecraft->player->closeContainer();
 	}
 
@@ -379,7 +350,7 @@ bool FurnaceScreen::isAllowed( int slot )
 
 bool FurnaceScreen::renderGameBehind()
 {
-	return false;
+	return true;
 }
 
 std::vector<const ItemInstance*> FurnaceScreen::getItems( const Touch::InventoryPane* forPane )
@@ -466,7 +437,6 @@ void FurnaceScreen::setupInventoryPane()
 	inventoryPane = new Touch::InventoryPane(this, minecraft, inventoryPaneRect, inventoryPaneRect.w, BorderPixels, inventoryItems.size(), ItemSize, (int)BorderPixels);
 	inventoryPane->fillMarginX = 0;
 	inventoryPane->fillMarginY = 0;
-	guiPaneFrame->setSize((float)inventoryPaneRect.w + 2, (float)inventoryPaneRect.h + 2);
 	//LOGI("Creating new pane: %d %p\n", inventoryItems.size(), inventoryPane);
 }
 

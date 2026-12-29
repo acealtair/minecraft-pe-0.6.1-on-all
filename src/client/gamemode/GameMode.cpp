@@ -93,14 +93,16 @@ bool GameMode::useItemOn(Player* player, Level* level, ItemInstance* item, int x
 		LOGI("%f %f %f \n", player->x, player->y, player->z);
 
 		item = player->inventory->getSelected();
-		UseItemPacket packet(x, y, z, face, item, player->entityId, clickX, clickY, clickZ, player->x, player->y, player->z,
+		// the host cannot see a guest crouching, so it rides on the face
+		UseItemPacket packet(x, y, z, player->isSneaking()? face | UseItemPacket::SNEAKING : face, item, player->entityId, clickX, clickY, clickZ, player->x, player->y, player->z,
 		player->bb.x0, player->bb.y0, player->bb.z0, player->bb.x1, player->bb.y1, player->bb.z1);
 
 		minecraft->raknetInstance->send(packet);
 	}
     int t = level->getTile(x, y, z);
 	if (t == Tile::invisible_bedrock->id) return false;
-    if (t > 0 && Tile::tiles[t]->use(level, x, y, z, player))
+    // crouching skips doors, chests and the like, to build against them
+    if (t > 0 && !player->isSneaking() && Tile::tiles[t]->use(level, x, y, z, player))
 		return true;
 
 	if (item == NULL) return false;

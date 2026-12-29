@@ -56,6 +56,7 @@ public:
 	void draw(Minecraft* minecraft, const std::string& title);
 	void drawBezel(int x, int y, int w, int h);	// the one border every tab uses
 	bool clicked(Minecraft* minecraft, Button* button);	// close and tabs
+	bool isClose(const Button* button) const { return button == &_close; }
 	int filterOf(const Button* button) const;	// -1 if not a filter
 	void showFilter(int filter);
 

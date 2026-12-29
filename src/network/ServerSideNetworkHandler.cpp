@@ -741,7 +741,9 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
 		Tile* t = Tile::tiles[level->getTile(x, y, z)];
 
 		if (t == Tile::invisible_bedrock) return;
-		if (t && t->use(level, x, y, z, player)) return;
+		const bool sneaking = packet->face != 255 && (packet->face & UseItemPacket::SNEAKING);
+		if (sneaking) packet->face &= ~UseItemPacket::SNEAKING;
+		if (t && !sneaking && t->use(level, x, y, z, player)) return;
 		if (packet->item.isNull()) return;
 
 		ItemInstance* packetItem = &packet->item;
@@ -786,8 +788,11 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
 			minecraft->gameMode->useItem(player, level, item);
 		}
 		else {
+			const bool was = player->isSneaking();
+			player->setSneaking(sneaking);
 			minecraft->gameMode->useItemOn(player, level, item, packet->x, packet->y, packet->z, packet->face,
 				Vec3(packet->clickX + packet->x, packet->clickY + packet->y, packet->clickZ + packet->z));
+			player->setSneaking(was);
 		}
 
 		if (item && item->count <= 0) {

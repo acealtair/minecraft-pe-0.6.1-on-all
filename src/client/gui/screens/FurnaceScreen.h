@@ -5,6 +5,7 @@
 
 #include "../components/InventoryPane.h"
 #include "../components/Button.h"
+#include "ItemTabs.h"
 
 class Font;
 class CItem;
@@ -53,11 +54,10 @@ private:
 	std::string currentItemDesc;
 	ItemInstance burnResult;
 	float descWidth;
-	ImageButton btnClose;
+	InventoryFrame _frame;
 	BlankButton btnIngredient;
 	BlankButton btnFuel;
 	BlankButton btnResult;
-	Touch::THeader bHeader;
 
 	Touch::InventoryPane* inventoryPane;
 	IntRectangle inventoryPaneRect;
@@ -72,11 +72,9 @@ private:
 	int lastBurnTypeId;
 
 	// GUI elements such as 9-Patches
-	NinePatchLayer* guiBackground;
 	NinePatchLayer* guiSlot;
 	NinePatchLayer* guiSlotMarked;
 	NinePatchLayer* guiSlotMarker;
-	NinePatchLayer* guiPaneFrame;
 	Player* player;
 	FurnaceTileEntity* furnace;
 };

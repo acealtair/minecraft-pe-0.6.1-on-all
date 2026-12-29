@@ -15,6 +15,7 @@ SpawnEggItem::SpawnEggItem( int id )
 :	super(id)
 {
 	setStackedByData(true);
+	setMaxDamage(0);	// the aux value is the mob, not wear
 }
 
 int SpawnEggItem::indexOf( int mobType ) {
@@ -46,6 +47,7 @@ bool SpawnEggItem::useOn( ItemInstance* itemInstance, Player* player, Level* lev
 	Mob* mob = MobFactory::CreateMob(itemInstance->getAuxValue(), level);
 	if (!mob) return false;
 	MobSpawner::addMob(level, mob, x + 0.5f, (float) y, z + 0.5f, level->random.nextFloat() * 360, 0, true);
+	mob->playAmbientSound();
 
 	if (!player->abilities.instabuild) itemInstance->count--;
 	return true;

@@ -135,7 +135,8 @@ void InventoryFrame::layout( int width, int height ) {
 	_close.x = width - 4 - (size + 19) / 2;
 	_close.y = 4;
 
-	const int top = Mth::Max(25, (_height - 3 * size) / 2 + size / 2);
+	// both columns sit in the middle of the screen, not of the panel
+	const int top = Mth::Max(25, (height - 3 * size) / 2);
 	for (int i = 0; i < 3 && _side[i]; ++i) {
 		_side[i]->x = width - size - 4;
 		_side[i]->y = top + i * size;
@@ -143,7 +144,7 @@ void InventoryFrame::layout( int width, int height ) {
 	}
 	for (unsigned int i = 0; i < _filters.size(); ++i) {
 		_filters[i]->x = 4;
-		_filters[i]->y = (_height - (int)_filters.size() * size) / 2 + i * size;
+		_filters[i]->y = (height - (int)_filters.size() * size) / 2 + i * size;
 		_filters[i]->width = _filters[i]->height = size;
 	}
 	content = IntRectangle(size + 8, TITLE + 2, width - 2 * size - 16, _height - TITLE - 6);

@@ -10,6 +10,7 @@
 class UseItemPacket: public Packet
 {
 public:
+    static const int SNEAKING = 0x1000;	// added to the face of a block use
     int x, y, z, face;
 	float clickX, clickY, clickZ;
 	int entityId;
