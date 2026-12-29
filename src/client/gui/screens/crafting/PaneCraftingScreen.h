@@ -27,6 +27,8 @@ public:
 	void setNumItems(int i) { numItems = i; }
 	IntRectangle getItemPos(int i);
 	void renderBg(Minecraft* minecraft, int xm, int ym);
+	// a plain centred label, not the one under an image
+	void render(Minecraft* mc, int xm, int ym) { if (visible) { renderBg(mc, xm, ym); Button::renderFace(mc, xm, ym); } }
 private:
 	NinePatchLayer* bg;
 	NinePatchLayer* bgSelected;

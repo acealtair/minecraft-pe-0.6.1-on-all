@@ -224,7 +224,8 @@ void BorderRenderer::buildColumn( Level* level, int x, int z, float light, bool 
 		if (id == water) continue;
 
 		const int below = blockAt(level, x, y - 1, z);
-		if (below == 0 || below == water || below == tallgrass || below == flower) {
+		// a snow layer below is only an eighth high, so it hides nothing
+		if (below == 0 || below == water || below == tallgrass || below == flower || below == snow) {
 			const int tex = id == leaves ? (spruce ? SPRUCE_TEX : LEAF_TEX) : Tile::tiles[id]->getTexture(0, 0);
 			const float down[4][3] = { {fx, y0, fz}, {fx + 1, y0, fz}, {fx + 1, y0, fz + 1}, {fx, y0, fz + 1} };
 			quad(t, tex, down, tint, light * 0.5f, width);

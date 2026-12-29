@@ -25,6 +25,13 @@
 #include <string>
 
 static NinePatchLayer* guiPaneFrame = NULL;
+static NinePatchLayer* guiIngredients = NULL;
+
+// ingredients sit in a row above the Craft! button
+static const int IngredientsPerRow = 4;
+static const int IngredientWidth = 21;
+static const int IngredientHeight = 22;
+static const int IngredientsTop = 20;
 
 const float BorderPixels = 6.0f;
 const int   descFrameWidth = 100;
@@ -63,6 +70,7 @@ PaneCraftingScreen::~PaneCraftingScreen() {
 	delete guiSlotCategory;
 	delete guiSlotCategorySelected;
 	delete guiPaneFrame;
+	delete guiIngredients;
 }
 
 void PaneCraftingScreen::init() {
@@ -76,6 +84,7 @@ void PaneCraftingScreen::init() {
 	btnClose.scaleWhenPressed = false;
 
 	btnCraft.init(minecraft->textures);
+	btnCraft.msg = "Craft!";
 
 	buttons.push_back(&btnCraft);
 	buttons.push_back(&btnClose);
@@ -85,6 +94,7 @@ void PaneCraftingScreen::init() {
 
 	guiBackground   = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
 	guiPaneFrame    = builder.createSymmetrical(IntRectangle(0, 20, 8, 8), 1, 2)->setExcluded(1 << 4);
+	guiIngredients  = builder.createSymmetrical(IntRectangle(112, 0, 8, 67), 2, 2);
 	guiSlotCategory = builder.createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2);
 	guiSlotCategorySelected = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 2, 2);
 
@@ -134,8 +144,7 @@ void PaneCraftingScreen::setupPositions() {
 	// Right  - Description
 	const int craftW = (int)(100 - 2 * BorderPixels - 0);
 	btnCraft.x = width - descFrameWidth + (descFrameWidth-craftW)/2 - 1;//    width - descFrameWidth + (int)BorderPixels + 4;
-	btnCraft.y = 20;
-	btnCraft.setSize((float)craftW, 62);
+	btnCraft.setSize((float)craftW, 24);
 
 	btnClose.width = btnClose.height = 19;
 	btnClose.x = width - btnClose.width;
@@ -188,6 +197,14 @@ void PaneCraftingScreen::render(int xm, int ym, float a) {
 	guiBackground->draw(t, 0, 0);
 	glEnable2(GL_ALPHA_TEST);
 
+	const int count = currentItem? (int)currentItem->neededItems.size() : 0;
+	const int rows = Mth::Max(1, (count + IngredientsPerRow - 1) / IngredientsPerRow);
+	const int frameHeight = 8 + rows * IngredientHeight;
+	btnCraft.y = IngredientsTop + frameHeight + 2;
+	btnCraft.active = currentItem && currentItem->canCraft();
+	guiIngredients->setSize((float)btnCraft.width, (float)frameHeight);
+	guiIngredients->draw(t, (float)btnCraft.x, (float)IngredientsTop);
+
 	// Buttons (Left side + crafting)
 	super::render(xm, ym, a);
 
@@ -199,18 +216,16 @@ void PaneCraftingScreen::render(int xm, int ym, float a) {
 	r.stop();
 	//r.printEvery(N, "test");
 
-	const float slotWidth = (float)btnCraft.width / 2.0f;
-	const float slotHeight = (float)btnCraft.height / 2.0f;
-	const float slotBx = (float)btnCraft.x + slotWidth/2 - 8;
-	const float slotBy = (float)btnCraft.y + slotHeight/2 - 9;
+	const float slotBx = (float)btnCraft.x + 4;
+	const float slotBy = (float)IngredientsTop + 4;
 
 	ItemInstance reqItem;
 	// Right side
 	if (currentItem) {
 		t.beginOverride();
 		for (unsigned int i = 0; i < currentItem->neededItems.size(); ++i) {
-			const float xx = slotBx + slotWidth  * (float)(i % 2);
-			const float yy = slotBy + slotHeight * (float)(i / 2);
+			const float xx = slotBx + IngredientWidth * (float)(i % IngredientsPerRow);
+			const float yy = slotBy + IngredientHeight * (float)(i / IngredientsPerRow);
 			CItem::ReqItem& req = currentItem->neededItems[i];
 			reqItem = req.item;
 			if (reqItem.getAuxValue() == -1) reqItem.setAuxValue(0);
@@ -224,8 +239,8 @@ void PaneCraftingScreen::render(int xm, int ym, float a) {
 		t.beginOverride();
 		t.scale2d(scale, scale);
 		for (unsigned int i = 0; i < currentItem->neededItems.size(); ++i) {
-			const float xx =  4 + invScale * (slotBx + slotWidth  * (float)(i % 2));
-			const float yy = 23 + invScale * (slotBy + slotHeight * (float)(i / 2));
+			const float xx =  4 + invScale * (slotBx + IngredientWidth * (float)(i % IngredientsPerRow));
+			const float yy = 23 + invScale * (slotBy + IngredientHeight * (float)(i / IngredientsPerRow));
 			CItem::ReqItem& req = currentItem->neededItems[i];
 
 			int bufIndex = 0;

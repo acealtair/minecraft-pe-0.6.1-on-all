@@ -76,7 +76,7 @@ void ItemPane::renderBatch( std::vector<GridItem>& items, float alpha )
 		CItem* citem = cat[item.id];
 
 		ItemRenderer::renderGuiItem(NULL, textures, &citem->item,
-			Gui::floorAlignToScreenPixel(item.xf + itemBbox.w - 16),
+			Gui::floorAlignToScreenPixel(item.xf + itemBbox.w - 21),
 			Gui::floorAlignToScreenPixel(2 + item.yf), 16, 16, false);
 	}
 	t.endOverrideAndDraw();
@@ -96,7 +96,7 @@ void ItemPane::renderBatch( std::vector<GridItem>& items, float alpha )
 				Gui::floorAlignToScreenPixel(item.yf + 6), rgbActive);
 			t.scale2d(0.6667f, 0.6667f);
 			f->drawShadow(buf,
-				Gui::floorAlignToScreenPixel(1.5f * (xf + itemBbox.w - c*4)),
+				Gui::floorAlignToScreenPixel(1.5f * (xf + itemBbox.w - 5 - c*4)),
 				Gui::floorAlignToScreenPixel(1.5f * (item.yf + itemBbox.h - 8)), rgbActive);
 			t.resetScale();
 		} else {
@@ -108,7 +108,7 @@ void ItemPane::renderBatch( std::vector<GridItem>& items, float alpha )
 				Gui::floorAlignToScreenPixel(item.yf + 6), rgbInactive);
 			t.scale2d(0.6667f, 0.6667f);
 			f->draw(buf,
-				Gui::floorAlignToScreenPixel(1.5f * (xf + itemBbox.w - c*4)),
+				Gui::floorAlignToScreenPixel(1.5f * (xf + itemBbox.w - 5 - c*4)),
 				Gui::floorAlignToScreenPixel(1.5f * (item.yf + itemBbox.h - 8)), rgbInactive);
 			t.resetScale();
 		}

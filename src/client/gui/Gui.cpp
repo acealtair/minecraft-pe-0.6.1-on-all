@@ -1192,7 +1192,7 @@ void Gui::renderToolBar( float a, int ySlot, const int screenWidth ) {
 	// "..." on its own: inside the item batch it took whatever texture came last
 	if (_openInventorySlot) {
 		glColor4f2(1, 1, 1, 1);
-		minecraft->textures->loadAndBindTexture("gui/gui.png");
+		minecraft->textures->loadAndBindTexture("gui/gui_blocks.png");
 		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 242, 252, 14, 4, 14, 4);
 	}
 

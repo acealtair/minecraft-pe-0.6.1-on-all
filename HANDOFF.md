@@ -13,7 +13,7 @@
 
 ## Not verified on a phone
 World Border option (Beta seen on desktop only, Void not seen), lightning damage/fire,
-hotbar "..." fix (cause was a guess), Edit World game mode switch keeping items,
+new crafting panel, snowy tree undersides outside the wall, Edit World game mode switch keeping items,
 anything in multiplayer.
 
 ## Platforms (last one-off run)
