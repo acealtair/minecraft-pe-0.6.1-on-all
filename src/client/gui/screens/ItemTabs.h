@@ -3,6 +3,9 @@
 
 #include "../components/ImageButton.h"
 #include "../../../world/item/ItemInstance.h"
+#include "../components/ScrollingPane.h"
+#include <string>
+#include <vector>
 
 class NinePatchLayer;
 
@@ -32,6 +35,38 @@ private:
 	ItemInstance _icon;
 	NinePatchLayer* _normal;
 	NinePatchLayer* _pressed;
+};
+
+// The frame shared by the inventory, armor and crafting screens: a titled
+// panel, the close button and item filters, and the Armor/Craft/Chest tabs.
+// The strip under the panel is left free for the hotbar.
+class InventoryFrame
+{
+public:
+	static const int ARMOR = 0;
+	static const int CRAFT = 1;
+	static const int CHEST = 2;
+	static const int NONE = -1;	// opened from a block: no tabs on the right
+
+	InventoryFrame();
+	~InventoryFrame();
+
+	void init(Minecraft* minecraft, std::vector<Button*>& buttons, int tab, bool filters);
+	void layout(int width, int height);
+	void draw(Minecraft* minecraft, const std::string& title);
+	bool clicked(Minecraft* minecraft, Button* button);	// close and tabs
+	int filterOf(const Button* button) const;	// -1 if not a filter
+	void showFilter(int filter);
+
+	IntRectangle content;	// inside the panel, under the title
+private:
+	int _width, _height, _tab;
+	ImageButton _close;
+	ItemTabButton* _side[3];
+	std::vector<ItemTabButton*> _filters;
+	NinePatchLayer* _panel;
+	NinePatchLayer* _slot;
+	NinePatchLayer* _slotPressed;
 };
 
 #endif

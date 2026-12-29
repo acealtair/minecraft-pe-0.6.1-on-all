@@ -8,6 +8,7 @@
 #include "../../components/ScrollingPane.h"
 #include "../../components/ImageButton.h"
 #include "../../components/ItemPane.h"
+#include "../ItemTabs.h"
 
 class Font;
 class CItem;
@@ -75,7 +76,8 @@ private:
 	void clearCategoryItems();
 
 	void craftSelectedItem();
-	std::vector<ImageButton*> _categoryButtons;
+	InventoryFrame _frame;
+	std::string title;
 	void selectCategory(int category);
 
 	ItemList _items;
@@ -85,7 +87,6 @@ private:
 	CItem* currentItem;
 	std::string currentItemDesc;
 	std::vector<Button*> currentCategoryButtons;
-	ImageButton btnClose;
 	CraftButton btnCraft;
 
 	int craftingSize;
@@ -97,11 +98,6 @@ private:
 
 	int numCategories;
 	std::vector<int> categoryBitmasks;
-		
-	// GUI elements such as 9-Patches
-	NinePatchLayer* guiBackground;
-	NinePatchLayer* guiSlotCategory;
-	NinePatchLayer* guiSlotCategorySelected;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS_CRAFT_PaneCraftingScreen_H__*/

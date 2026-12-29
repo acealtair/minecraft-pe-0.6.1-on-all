@@ -13,7 +13,7 @@
 
 ## Not verified on a phone
 World Border option (Beta seen on desktop only, Void not seen), lightning damage/fire,
-new crafting panel, snowy tree undersides outside the wall, Edit World game mode switch keeping items,
+reworked Inventory/Armor/Craft tabs (survival, workbench, stonecutter not checked anywhere), snowy tree undersides outside the wall, Edit World game mode switch keeping items,
 anything in multiplayer.
 
 ## Platforms (last one-off run)

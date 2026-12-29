@@ -47,9 +47,6 @@ ArmorScreen::ArmorScreen():
 	btnArmor1(1),
 	btnArmor2(2),
 	btnArmor3(3),
-	btnClose(4, ""),
-	bHeader (5, "Armor"),
-	guiBackground(NULL),
 	guiSlot(NULL),
 	guiPaneFrame(NULL),
 	guiPlayerBg(NULL),
@@ -64,7 +61,6 @@ ArmorScreen::ArmorScreen():
 ArmorScreen::~ArmorScreen() {
 	delete inventoryPane;
 
-	delete guiBackground;
 	delete guiSlot;
 	delete guiPaneFrame;
 	delete guiPlayerBg;
@@ -75,17 +71,7 @@ void ArmorScreen::init() {
 
 	player = minecraft->player;
 
-	ImageDef def;
-	def.name = "gui/spritesheet.png";
-	def.x = 0;
-	def.y = 1;
-	def.width = def.height = 18;
-	def.setSrc(IntRectangle(60, 0, 18, 18));
-	btnClose.setImageDef(def, true);
-	btnClose.scaleWhenPressed = false;
-
-	buttons.push_back(&bHeader);
-	buttons.push_back(&btnClose);
+	_frame.init(minecraft, buttons, InventoryFrame::ARMOR, false);
 
 	armorButtons[0] = &btnArmor0;
 	armorButtons[1] = &btnArmor1;
@@ -97,7 +83,6 @@ void ArmorScreen::init() {
 	// GUI - nine patches
 	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
 
-	guiBackground   = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
 	guiSlot         = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3, 20, 20);
 	guiPaneFrame    = builder.createSymmetrical(IntRectangle(28, 42, 4, 4), 1, 1)->setExcluded(1 << 4);
 	guiPlayerBg     = builder.createSymmetrical(IntRectangle(0, 20, 8, 8), 3, 3);
@@ -106,46 +91,29 @@ void ArmorScreen::init() {
 }
 
 void ArmorScreen::setupPositions() {
-	// Left  - Categories
-	bHeader.x = bHeader.y = 0;
-	bHeader.width = width;// -  bDone.w;
+	_frame.layout(width, height);
+	const IntRectangle& room = _frame.content;
 
-	btnClose.width = btnClose.height = 19;
-	btnClose.x = width - btnClose.width;
-	btnClose.y = 0;
+	// carried armor, then the four worn slots, then the player
+	const int columns = Mth::Max(1, room.w / 2 / ItemSize);
+	inventoryPaneRect = IntRectangle(room.x + 2, room.y + 2, columns * ItemSize, room.h - 4);
 
-	// Inventory pane
-	const int maxWidth = (int)(width/1.8f) - Bx - Bx;
-	const int InventoryColumns = maxWidth / ItemSize;
-	const int realWidth = InventoryColumns * ItemSize;
-	const int paneWidth = realWidth + Bx + Bx;
-	const int realBx = (paneWidth - realWidth) / 2;
-
-	inventoryPaneRect = IntRectangle(realBx,
-#ifdef __APPLE__
-		26 + By - ((width==240)?1:0), realWidth, ((width==240)?1:0) + height-By-By-28);
-#else
-		26 + By, realWidth, height-By-By-28);
-#endif
-
+	const int step = Mth::Min(24, inventoryPaneRect.h / NUM_ARMORBUTTONS);
 	for (int i = 0; i < NUM_ARMORBUTTONS; ++i) {
 		Button& b = *armorButtons[i];
-		b.x = paneWidth;
-        b.y = inventoryPaneRect.y + 24 * i;
+		b.x = inventoryPaneRect.x + inventoryPaneRect.w + 6;
+		b.y = inventoryPaneRect.y + step * i;
 		b.width = 20;
 		b.height = 20;
 	}
 
 	guiPlayerBgRect.y = inventoryPaneRect.y;
-	int xx = armorButtons[0]->x + armorButtons[0]->width;
-	int xw = width - xx;
-	guiPlayerBgRect.x = xx + xw / 10;
-	guiPlayerBgRect.w = xw - (xw / 10) * 2;
+	guiPlayerBgRect.x = armorButtons[0]->x + 26;
+	guiPlayerBgRect.w = room.x + room.w - guiPlayerBgRect.x - 2;
 	guiPlayerBgRect.h = inventoryPaneRect.h;
 
 	guiPaneFrame->setSize((float)inventoryPaneRect.w + 2, (float)inventoryPaneRect.h + 2);
 	guiPlayerBg->setSize((float)guiPlayerBgRect.w, (float)guiPlayerBgRect.h);
-	guiBackground->setSize((float)width, (float)height);
 
 	updateItems();
 	setupInventoryPane();
@@ -170,16 +138,13 @@ void ArmorScreen::handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, in
 }
 
 void ArmorScreen::render(int xm, int ym, float a) {
-	//renderBackground();
-
 	Tesselator& t = Tesselator::instance;
 
-    t.addOffset(0, 0, -500);
-	guiBackground->draw(t, 0, 0);
-    t.addOffset(0, 0, 500);
+	glDisable2(GL_DEPTH_TEST);
+	glEnable2(GL_BLEND);
+	_frame.draw(minecraft, "Armor");
 	glEnable2(GL_ALPHA_TEST);
 
-	// Buttons (Left side + crafting)
 	super::render(xm, ym, a);
 
 	handleRenderPane(inventoryPane, t, xm, ym, a);
@@ -187,10 +152,9 @@ void ArmorScreen::render(int xm, int ym, float a) {
 	t.colorABGR(0xffffffff);
 	glColor4f2(1, 1, 1, 1);
 
-	t.addOffset(0, 0, -490);
 	guiPlayerBg->draw(t, (float)guiPlayerBgRect.x, (float)guiPlayerBgRect.y);
-	t.addOffset(0, 0, 490);
-	renderPlayer((float)(guiPlayerBgRect.x + guiPlayerBgRect.w / 2), 0.85f * height);
+	glEnable2(GL_DEPTH_TEST);
+	renderPlayer((float)(guiPlayerBgRect.x + guiPlayerBgRect.w / 2), guiPlayerBgRect.y + 0.9f * guiPlayerBgRect.h);
 
 	for (int i = 0; i < NUM_ARMORBUTTONS; ++i) {
 		drawSlotItemAt(t, i, player->getArmor(i), armorButtons[i]->x, armorButtons[i]->y);
@@ -199,9 +163,7 @@ void ArmorScreen::render(int xm, int ym, float a) {
 }
 
 void ArmorScreen::buttonClicked(Button* button) {
-	if (button == &btnClose) {
-		minecraft->setScreen(NULL);
-	}
+	if (_frame.clicked(minecraft, button)) return;
 
 	if (button->id >= 0 && button->id <= 3) {
 		takeAndClearSlot(button->id);
@@ -242,7 +204,7 @@ bool ArmorScreen::isAllowed( int slot ) {
 }
 
 bool ArmorScreen::renderGameBehind() {
-	return false;
+	return true;
 }
 
 std::vector<const ItemInstance*> ArmorScreen::getItems( const Touch::InventoryPane* forPane ) {
@@ -313,7 +275,7 @@ void ArmorScreen::renderPlayer(float xo, float yo) {
 	glPushMatrix();
 
 	glTranslatef(xo, yo, -200);
-	float ss = 45;
+	const float ss = Mth::Min(45.0f, guiPlayerBgRect.h / 2.4f);
 	glScalef(-ss, ss, ss);
 
 	glRotatef(180, 0, 0, 1);

@@ -1,4 +1,9 @@
 #include "ItemTabs.h"
+#include "ArmorScreen.h"
+#include "ScreenChooser.h"
+#include "crafting/WorkbenchScreen.h"
+#include "../Font.h"
+#include "../../../world/item/crafting/Recipe.h"
 #include "../components/NinePatch.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Tesselator.h"
@@ -66,4 +71,113 @@ void ItemTabButton::renderBg( Minecraft* minecraft, int xm, int ym ) {
 
 	ItemRenderer::renderGuiItem(NULL, minecraft->textures, &_icon,
 		(float)(x + (width - 16) / 2), (float)(y + (height - 16) / 2), 16, 16, false);
+}
+
+static const int TITLE = 18;
+
+InventoryFrame::InventoryFrame()
+:	_width(0), _height(0), _tab(NONE), _close(23, ""),
+	_panel(NULL), _slot(NULL), _slotPressed(NULL)
+{
+	_side[0] = _side[1] = _side[2] = NULL;
+}
+
+InventoryFrame::~InventoryFrame() {
+	for (int i = 0; i < 3; ++i)
+		delete _side[i];
+	for (unsigned int i = 0; i < _filters.size(); ++i)
+		delete _filters[i];
+	delete _panel;
+	delete _slot;
+	delete _slotPressed;
+}
+
+void InventoryFrame::init( Minecraft* minecraft, std::vector<Button*>& buttons, int tab, bool filters ) {
+	_tab = tab;
+	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
+	_panel = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
+	_slot = builder.createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2);
+	_slotPressed = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 2, 2);
+
+	ImageDef def;
+	def.name = "gui/spritesheet.png";
+	def.x = 0;
+	def.y = 1;
+	def.width = def.height = 18;
+	def.setSrc(IntRectangle(60, 0, 18, 18));
+	_close.setImageDef(def, true);
+	_close.scaleWhenPressed = false;
+	buttons.push_back(&_close);
+
+	if (tab != NONE) {
+		const ItemInstance icons[] = { ItemInstance(307, 1, 0),
+			ItemInstance(Tile::workBench), ItemInstance(Tile::chest) };
+		for (int i = 0; i < 3; ++i) {
+			_side[i] = new ItemTabButton(20 + i, icons[i], _slot, _slotPressed);
+			_side[i]->isOpen = i == tab;
+			buttons.push_back(_side[i]);
+		}
+	}
+	for (int i = 0; filters && i < ItemTabs::COUNT; ++i) {
+		_filters.push_back(new ItemTabButton(100 + i, ItemTabs::icon(i), _slot, _slotPressed));
+		buttons.push_back(_filters.back());
+	}
+}
+
+void InventoryFrame::layout( int width, int height ) {
+	_width = width;
+	_height = height - 24;
+	const int size = Mth::Min(32, (_height - 8) / 4);
+
+	_close.width = _close.height = 19;
+	_close.x = width - 4 - (size + 19) / 2;
+	_close.y = 4;
+
+	const int top = Mth::Max(25, (_height - 3 * size) / 2 + size / 2);
+	for (int i = 0; i < 3 && _side[i]; ++i) {
+		_side[i]->x = width - size - 4;
+		_side[i]->y = top + i * size;
+		_side[i]->width = _side[i]->height = size;
+	}
+	for (unsigned int i = 0; i < _filters.size(); ++i) {
+		_filters[i]->x = 4;
+		_filters[i]->y = 4 + i * size;
+		_filters[i]->width = _filters[i]->height = size;
+	}
+	content = IntRectangle(size + 8, TITLE + 2, width - 2 * size - 16, _height - TITLE - 6);
+}
+
+void InventoryFrame::draw( Minecraft* minecraft, const std::string& title ) {
+	const int size = content.x - 8;
+	_panel->setSize((float)(_width - 2 * size - 8), (float)_height);
+	_panel->draw(Tesselator::instance, (float)(size + 4), 0);
+	const int x = _width / 2 - minecraft->font->width(title) / 2;
+	minecraft->font->drawShadow(title, (float)x, 6, 0xffffffff);
+}
+
+bool InventoryFrame::clicked( Minecraft* minecraft, Button* button ) {
+	if (button == &_close) {
+		minecraft->setScreen(NULL);
+		return true;
+	}
+	for (int i = 0; i < 3; ++i) {
+		if (button != _side[i]) continue;
+		if (i == _tab) return true;	// a tab cannot be unselected
+		if (i == ARMOR) minecraft->setScreen(new ArmorScreen());
+		else if (i == CRAFT) minecraft->setScreen(new WorkbenchScreen(Recipe::SIZE_2X2));
+		else minecraft->screenChooser.setScreen(SCREEN_BLOCKSELECTION);
+		return true;
+	}
+	return false;
+}
+
+int InventoryFrame::filterOf( const Button* button ) const {
+	for (unsigned int i = 0; i < _filters.size(); ++i)
+		if (button == _filters[i]) return (int)i;
+	return -1;
+}
+
+void InventoryFrame::showFilter( int filter ) {
+	for (unsigned int i = 0; i < _filters.size(); ++i)
+		_filters[i]->isOpen = (int)i == filter;
 }

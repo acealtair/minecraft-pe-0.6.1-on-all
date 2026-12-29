@@ -7,11 +7,10 @@
 #include "../../components/ScrollingPane.h"
 #include "../../components/ItemPane.h"
 #include "../../TweenData.h"
+#include "../ItemTabs.h"
 #include "../../../player/input/touchscreen/TouchAreaModel.h"
 #include "../../../../AppPlatform.h"
 
-class ItemTabButton;
-class NinePatchLayer;
 
 namespace Touch {
 
@@ -57,32 +56,14 @@ private:
 	int selectedItem;
 	bool  _pendingClose;
 	InventoryPane* _blockList;
-
-	THeader bHeader;
-	ImageButton bDone;
-	TButton bCraft;
-	TButton bArmor;
-	TButton bMenu;
-
-	IntRectangle clippingArea;
+	InventoryFrame _frame;
 
 	int InventoryRows;
 	int InventorySize;
 	int InventoryColumns;
 
-	// creative: side buttons and item tabs around the grid
-	void initCreative();
-	void setupCreative();
-	void selectTab(int tab);
-	std::vector<int> _shown;	// inventory slots listed in the open tab
-	std::vector<ItemTabButton*> _tabs;
-	ItemTabButton* _bSideArmor;
-	ItemTabButton* _bSideCraft;
-	ItemTabButton* _bSideItems;
-	NinePatchLayer* _panel;
-	NinePatchLayer* _slot;
-	NinePatchLayer* _slotPressed;
-	bool _creative;
+	void selectFilter(int filter);
+	std::vector<int> _shown;	// inventory slots listed under the open filter
 };
 
 }

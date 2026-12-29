@@ -5,6 +5,7 @@
 
 #include "../components/InventoryPane.h"
 #include "../components/Button.h"
+#include "ItemTabs.h"
 
 class Font;
 class CItem;
@@ -51,15 +52,13 @@ private:
 	std::string currentItemDesc;
 	ItemInstance burnResult;
 	float descWidth;
-	ImageButton btnClose;
+	InventoryFrame _frame;
 
 	BlankButton btnArmor0;
 	BlankButton btnArmor1;
 	BlankButton btnArmor2;
 	BlankButton btnArmor3;
 	BlankButton* armorButtons[4];
-
-	Touch::THeader bHeader;
 
 	Touch::InventoryPane* inventoryPane;
 	IntRectangle inventoryPaneRect;
@@ -69,7 +68,6 @@ private:
 	bool doRecreatePane;
 
 	// GUI elements such as 9-Patches
-	NinePatchLayer* guiBackground;
 	NinePatchLayer* guiSlot;
 	NinePatchLayer* guiPaneFrame;
 	NinePatchLayer* guiPlayerBg;
