@@ -77,7 +77,7 @@ static const int TITLE = 18;
 
 InventoryFrame::InventoryFrame()
 :	_width(0), _height(0), _tab(NONE), _close(23, ""),
-	_panel(NULL), _slot(NULL), _slotPressed(NULL)
+	_panel(NULL), _bezel(NULL), _slot(NULL), _slotPressed(NULL)
 {
 	_side[0] = _side[1] = _side[2] = NULL;
 }
@@ -88,6 +88,7 @@ InventoryFrame::~InventoryFrame() {
 	for (unsigned int i = 0; i < _filters.size(); ++i)
 		delete _filters[i];
 	delete _panel;
+	delete _bezel;
 	delete _slot;
 	delete _slotPressed;
 }
@@ -96,6 +97,7 @@ void InventoryFrame::init( Minecraft* minecraft, std::vector<Button*>& buttons, 
 	_tab = tab;
 	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
 	_panel = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
+	_bezel = builder.createSymmetrical(IntRectangle(0, 20, 8, 8), 1, 2)->setExcluded(1 << 4);
 	_slot = builder.createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2);
 	_slotPressed = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 2, 2);
 
@@ -141,7 +143,7 @@ void InventoryFrame::layout( int width, int height ) {
 	}
 	for (unsigned int i = 0; i < _filters.size(); ++i) {
 		_filters[i]->x = 4;
-		_filters[i]->y = 4 + i * size;
+		_filters[i]->y = (_height - (int)_filters.size() * size) / 2 + i * size;
 		_filters[i]->width = _filters[i]->height = size;
 	}
 	content = IntRectangle(size + 8, TITLE + 2, width - 2 * size - 16, _height - TITLE - 6);
@@ -153,6 +155,11 @@ void InventoryFrame::draw( Minecraft* minecraft, const std::string& title ) {
 	_panel->draw(Tesselator::instance, (float)(size + 4), 0);
 	const int x = _width / 2 - minecraft->font->width(title) / 2;
 	minecraft->font->drawShadow(title, (float)x, 6, 0xffffffff);
+}
+
+void InventoryFrame::drawBezel( int x, int y, int w, int h ) {
+	_bezel->setSize((float)w, (float)h);
+	_bezel->draw(Tesselator::instance, (float)x, (float)y);
 }
 
 bool InventoryFrame::clicked( Minecraft* minecraft, Button* button ) {

@@ -48,7 +48,6 @@ ArmorScreen::ArmorScreen():
 	btnArmor2(2),
 	btnArmor3(3),
 	guiSlot(NULL),
-	guiPaneFrame(NULL),
 	guiPlayerBg(NULL),
 	doRecreatePane(false),
 	descWidth(90)
@@ -62,7 +61,6 @@ ArmorScreen::~ArmorScreen() {
 	delete inventoryPane;
 
 	delete guiSlot;
-	delete guiPaneFrame;
 	delete guiPlayerBg;
 }
 
@@ -84,7 +82,6 @@ void ArmorScreen::init() {
 	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
 
 	guiSlot         = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3, 20, 20);
-	guiPaneFrame    = builder.createSymmetrical(IntRectangle(28, 42, 4, 4), 1, 1)->setExcluded(1 << 4);
 	guiPlayerBg     = builder.createSymmetrical(IntRectangle(0, 20, 8, 8), 3, 3);
 
 	updateItems();
@@ -96,7 +93,7 @@ void ArmorScreen::setupPositions() {
 
 	// carried armor, then the four worn slots, then the player
 	const int columns = Mth::Max(1, room.w / 2 / ItemSize);
-	inventoryPaneRect = IntRectangle(room.x + 2, room.y + 2, columns * ItemSize, room.h - 4);
+	inventoryPaneRect = IntRectangle(room.x + 2, room.y + 3, columns * ItemSize, room.h - 5);
 
 	const int step = Mth::Min(24, inventoryPaneRect.h / NUM_ARMORBUTTONS);
 	for (int i = 0; i < NUM_ARMORBUTTONS; ++i) {
@@ -107,12 +104,11 @@ void ArmorScreen::setupPositions() {
 		b.height = 20;
 	}
 
-	guiPlayerBgRect.y = inventoryPaneRect.y;
+	guiPlayerBgRect.y = room.y + 1;
 	guiPlayerBgRect.x = armorButtons[0]->x + 26;
 	guiPlayerBgRect.w = room.x + room.w - guiPlayerBgRect.x - 2;
-	guiPlayerBgRect.h = inventoryPaneRect.h;
+	guiPlayerBgRect.h = room.h - 1;
 
-	guiPaneFrame->setSize((float)inventoryPaneRect.w + 2, (float)inventoryPaneRect.h + 2);
 	guiPlayerBg->setSize((float)guiPlayerBgRect.w, (float)guiPlayerBgRect.h);
 
 	updateItems();
@@ -133,7 +129,7 @@ void ArmorScreen::tick() {
 void ArmorScreen::handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, int xm, int ym, float a) {
 	if (pane) {
 		pane->render(xm, ym, a);
-		guiPaneFrame->draw(t, (float)(pane->rect.x - 1), (float)(pane->rect.y - 1));
+		_frame.drawBezel(pane->rect.x - 1, pane->rect.y - 2, pane->rect.w + 2, pane->rect.h + 4);
 	}
 }
 

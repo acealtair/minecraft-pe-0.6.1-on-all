@@ -69,7 +69,6 @@ private:
 
 	// GUI elements such as 9-Patches
 	NinePatchLayer* guiSlot;
-	NinePatchLayer* guiPaneFrame;
 	NinePatchLayer* guiPlayerBg;
 	Player* player;
 };

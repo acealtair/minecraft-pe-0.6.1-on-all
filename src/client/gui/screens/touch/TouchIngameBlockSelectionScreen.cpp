@@ -79,7 +79,11 @@ void IngameBlockSelectionScreen::selectFilter(int filter)
 	std::vector<std::pair<std::string, int> > found;
 	for (int i = Inventory::MAX_SELECTION_SIZE; i < inventory->getContainerSize(); ++i) {
 		ItemInstance* item = inventory->getItem(i);
-		if (!item) continue;
+		// survival keeps its empty slots on show
+		if (!item) {
+			if (!minecraft->isCreativeMode()) found.push_back(std::make_pair(std::string(), i));
+			continue;
+		}
 		if (filter == ItemTabs::COUNT || ItemTabs::tabOf(*item) == filter)
 			found.push_back(std::make_pair(item->getName(), i));
 	}
@@ -95,11 +99,11 @@ void IngameBlockSelectionScreen::selectFilter(int filter)
 	const IntRectangle& room = _frame.content;
 	InventoryColumns = Mth::Max(1, room.w / ItemSize);
 	const int realWidth = InventoryColumns * ItemSize;
-	IntRectangle rect((width - realWidth) / 2, room.y + 4, realWidth, room.h - 8);
+	IntRectangle rect((width - realWidth) / 2, room.y + 3, realWidth, room.h - 5);
 
 	delete _blockList;
 	_blockList = new InventoryPane(this, minecraft, rect, width, BorderPixels, (int)_shown.size(), ItemSize, (int)BorderPixels);
-	_blockList->fillMarginX = 2;
+	_blockList->fillMarginX = _blockList->fillMarginY = 0;
 	InventorySize = (int)_shown.size();
 	InventoryRows = 1 + (InventorySize-1) / InventoryColumns;
 	selectedItem = 0;
@@ -107,12 +111,13 @@ void IngameBlockSelectionScreen::selectFilter(int filter)
 
 void IngameBlockSelectionScreen::init()
 {
-	_frame.init(minecraft, buttons, InventoryFrame::CHEST, true);
+	// only the long creative list needs filters
+	_frame.init(minecraft, buttons, InventoryFrame::CHEST, minecraft->isCreativeMode());
 }
 
 void IngameBlockSelectionScreen::setupPositions() {
 	_frame.layout(width, height);
-	selectFilter(lastFilter);
+	selectFilter(minecraft->isCreativeMode()? lastFilter : ItemTabs::COUNT);
 }
 
 void IngameBlockSelectionScreen::removed()
@@ -202,6 +207,8 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 	_frame.draw(minecraft, "Inventory");
 	Screen::render(xm, ym, a);
 	_blockList->render(xm, ym, a);
+	const IntRectangle& room = _frame.content;
+	_frame.drawBezel(room.x + 1, room.y + 1, room.w - 2, room.h - 1);
 	glEnable2(GL_DEPTH_TEST);
 }
 

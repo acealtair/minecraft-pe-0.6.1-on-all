@@ -54,6 +54,7 @@ public:
 	void init(Minecraft* minecraft, std::vector<Button*>& buttons, int tab, bool filters);
 	void layout(int width, int height);
 	void draw(Minecraft* minecraft, const std::string& title);
+	void drawBezel(int x, int y, int w, int h);	// the one border every tab uses
 	bool clicked(Minecraft* minecraft, Button* button);	// close and tabs
 	int filterOf(const Button* button) const;	// -1 if not a filter
 	void showFilter(int filter);
@@ -65,6 +66,7 @@ private:
 	ItemTabButton* _side[3];
 	std::vector<ItemTabButton*> _filters;
 	NinePatchLayer* _panel;
+	NinePatchLayer* _bezel;
 	NinePatchLayer* _slot;
 	NinePatchLayer* _slotPressed;
 };
