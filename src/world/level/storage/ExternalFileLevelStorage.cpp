@@ -60,7 +60,9 @@ public:
 
 		for (int i = 0; i < 16*16*128; ++i) {
 			unsigned char oldTile = blocks[i];
-			unsigned char newTile = Tile::transformToValidBlockId(oldTile);
+			unsigned char newTile = (oldTile == 21)? Tile::rock->id	// cut lapis ore
+				: (oldTile == 22 || oldTile == 103 || oldTile == 105)? 0	// lapis block, melon
+				: Tile::transformToValidBlockId(oldTile);
 			if (oldTile != newTile) {
 				blocks[i] = newTile;
 				changed = true;

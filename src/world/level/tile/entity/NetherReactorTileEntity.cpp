@@ -154,7 +154,7 @@ ItemInstance NetherReactorTileEntity::getSpawnItem() {
 	int itemType = level->random.nextInt(8);
 	switch(itemType) {
 	    case 0: return ItemInstance(Item::yellowDust, 3);
-		case 1: return ItemInstance(Item::seeds_melon);
+		case 1: return ItemInstance(Item::seeds_wheat);
 		case 2: return ItemInstance(Tile::mushroom1);
 		case 3: return ItemInstance(Tile::mushroom2);
 		case 4: return ItemInstance(Item::reeds);

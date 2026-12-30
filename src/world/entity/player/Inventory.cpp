@@ -107,7 +107,6 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::goldBlock));
 		addItem(new ItemInstance(Tile::ironBlock));
 		addItem(new ItemInstance(Tile::emeraldBlock));
-		addItem(new ItemInstance(Tile::lapisBlock));
 		addItem(new ItemInstance(Tile::redstoneBlock));
 		addItem(new ItemInstance(Item::redStone));
 		addItem(new ItemInstance(Tile::obsidian));
@@ -185,13 +184,11 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::ironOre));
 		addItem(new ItemInstance(Tile::goldOre));
 		addItem(new ItemInstance(Tile::emeraldOre));
-		addItem(new ItemInstance(Tile::lapisOre));
 		addItem(new ItemInstance(Tile::redStoneOre));
 
 		addItem(new ItemInstance(Tile::goldBlock));
 		addItem(new ItemInstance(Tile::ironBlock));
 		addItem(new ItemInstance(Tile::emeraldBlock));
-		addItem(new ItemInstance(Tile::lapisBlock));
 		addItem(new ItemInstance(Tile::redstoneBlock));
 		addItem(new ItemInstance(Item::redStone));
 		addItem(new ItemInstance(Tile::obsidian));
@@ -245,7 +242,6 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(((Tile*)Tile::mushroom1)));
 		addItem(new ItemInstance(((Tile*)Tile::mushroom2)));
 		addItem(new ItemInstance(Tile::cactus));
-		addItem(new ItemInstance(Tile::melon));
 		addItem(new ItemInstance(Item::reeds));
 		Sel[8] = addItem(new ItemInstance(Tile::sapling, 1, 0));
 		addItem(new ItemInstance(Tile::sapling, 1, 1));
@@ -255,7 +251,6 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 2));
 
 		addItem(new ItemInstance(Item::seeds_wheat));
-		addItem(new ItemInstance(Item::seeds_melon));
 		addItem(new ItemInstance(Item::dye_powder, 1, DyePowderItem::WHITE));
 		addItem(new ItemInstance(Item::hoe_iron));
 		addItem(new ItemInstance(Item::flintAndSteel));

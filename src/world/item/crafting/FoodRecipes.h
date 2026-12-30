@@ -20,17 +20,7 @@ public:
 
         //        definition('X', /*new*/ ItemInstance(Item::dye_powder, 1, DyePowderItem::BROWN), '#', Item::wheat));
 
-        r->addShapedRecipe(/*new*/ ItemInstance(Tile::melon), //
-                "MMM", //
-                "MMM", //
-                "MMM", //
 
-                definition('M', Item::melon));
-
-        r->addShapedRecipe(/*new*/ ItemInstance(Item::seeds_melon), //
-                "M", //
-
-                definition('M', Item::melon));
 
         //r->addShapedRecipe(/*new*/ ItemInstance(Item::seeds_pumpkin, 4), //
         //        "M", //

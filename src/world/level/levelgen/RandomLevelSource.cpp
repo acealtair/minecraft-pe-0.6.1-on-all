@@ -351,15 +351,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	placeOre(Tile::redStoneOre->id, 8, 7, 16);
 	placeOre(Tile::emeraldOre->id, 1, 7, 16);	// emeraldOre is diamond ore
 
-	// Lapis: most common around y = 16
-	for (int i = veins(1); i > 0; i--) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(16) + random.nextInt(16);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::lapisOre->id, 6);
-		feature.place(level, &random, x, y, z);
-	}
-
 	const float ss = 0.5f;
 	int oFor = (int) ((forestNoise.getValue(xo * ss, zo * ss) / 8 + random.nextFloat() * 4 + 4) / 3);
 	int forests = 0;//1; (java: 0)

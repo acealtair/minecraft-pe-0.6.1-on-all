@@ -60,7 +60,7 @@ bool DyePowderItem::useOn( ItemInstance* itemInstance, Player* player, Level* le
 		  }
 		  }
 		  return true;
-		  }*/ else if (tile == Tile::melonStem->id/* || tile == Tile::pumpkinStem->id*/) {
+		  }*/ else if (false/* || tile == Tile::pumpkinStem->id*/) {
 			  if (!level->isClientSide) {
 				((StemTile*) Tile::tiles[tile])->growCropsToMax(level, x, y, z);
 			  }

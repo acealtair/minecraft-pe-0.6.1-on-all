@@ -196,6 +196,11 @@ void ItemEntity::readAdditionalSaveData(CompoundTag* tag) {
     age = tag->getShort("Age");
     CompoundTag* itemTag = tag->getCompound("Item");
 	item.load(itemTag);
+	// an item cut from the game: drop the entity
+	if (item.getItem() == NULL) {
+		item = ItemInstance(Item::stick);
+		remove();
+	}
 }
 
 bool ItemEntity::isItemEntity() {

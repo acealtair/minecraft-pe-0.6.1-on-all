@@ -20,8 +20,6 @@ PickaxeItem::PickaxeItem( int id, const Tier& tier ) :   super(id, 2, tier)
 	d.push_back(Tile::emeraldBlock);
 	d.push_back(Tile::ice);
 	//d.push_back(Tile::hellRock);
-	d.push_back(Tile::lapisOre);
-	d.push_back(Tile::lapisBlock);
 	d.push_back(Tile::redStoneOre);
 	d.push_back(Tile::redStoneOre_lit);
 	//d.push_back(Tile::rail);
