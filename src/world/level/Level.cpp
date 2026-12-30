@@ -2088,7 +2088,8 @@ void Level::animateTick(int xt, int yt, int zt) {
 	int r = 16;
 	Random animateRandom;
 
-	for (int i = 0; i < 100; i++) {
+	// as many samples as Java, so torches flame and liquids are heard
+	for (int i = 0; i < 1000; i++) {
 		int x = xt + random.nextInt(r) - random.nextInt(r);
 		int y = yt + random.nextInt(r) - random.nextInt(r);
 		int z = zt + random.nextInt(r) - random.nextInt(r);
