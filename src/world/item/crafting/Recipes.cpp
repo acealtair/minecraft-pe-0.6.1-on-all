@@ -373,6 +373,33 @@ Recipes::Recipes()
 
 		definition('#', Tile::netherBrick));
 
+	addShapedRecipe(ItemInstance(Tile::stoneSlabHalf, 6, StoneSlabTile::QUARTZ_SLAB), //
+		"###", //
+
+		definition('#', ItemInstance(Tile::quartzBlock, 1, 0)));
+
+	addShapedRecipe(ItemInstance(Tile::stoneSlabHalf, 6, StoneSlabTile::NETHERBRICK_SLAB), //
+		"###", //
+
+		definition('#', Tile::netherBrick));
+
+	addShapedRecipe(ItemInstance(Tile::stairs_quartz, 4), //
+		"#  ", //
+		"## ", //
+		"###", //
+
+		definition('#', ItemInstance(Tile::quartzBlock, 1, 0)));
+
+	addShapedRecipe(ItemInstance(Tile::quartzBlock, 1, 1), //
+		"#", //
+
+		definition('#', ItemInstance(Tile::quartzBlock, 1, 0)));
+
+	addShapedRecipe(ItemInstance(Tile::quartzBlock, 1, 2), //
+		"#", //
+
+		definition('#', ItemInstance(Tile::quartzBlock, 1, 0)));
+
 	addShapedRecipe(ItemInstance(Item::painting, 1), //
 		"###", //
 		"#X#", //

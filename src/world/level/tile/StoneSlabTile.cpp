@@ -5,7 +5,8 @@
 #include "../../Facing.h"
 
 const std::string StoneSlabTile::SLAB_NAMES[] = {
-	"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick"
+	"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick",
+	"quartz", "netherBrick"
 };
 const int StoneSlabTile::SLAB_NAMES_COUNT = sizeof(SLAB_NAMES) / sizeof(std::string);
 
@@ -60,6 +61,10 @@ int StoneSlabTile::getTexture(int face, int data) {
 		return Tile::redBrick->tex;
 	} else if (data == SMOOTHBRICK_SLAB) {
 		return Tile::stoneBrickSmooth->tex;
+	} else if (data == QUARTZ_SLAB) {
+		return Tile::quartzBlock->getTexture(face, 0);
+	} else if (data == NETHERBRICK_SLAB) {
+		return Tile::netherBrick->tex;
 	}
     return 6;
 }
