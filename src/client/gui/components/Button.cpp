@@ -1,4 +1,6 @@
 #include "Button.h"
+#include "NinePatch.h"
+#include "../../renderer/Tesselator.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Textures.h"
 
@@ -144,18 +146,23 @@ TButton::TButton( int id, int x, int y, int w, int h, const std::string& msg )
 void TButton::renderBg( Minecraft* minecraft, int xm, int ym )
 {
 	bool hovered = active && (minecraft->useTouchscreen()? (_currentlyDown && xm >= x && ym >= y && xm < x + width && ym < y + height) : isInside(xm, ym));
-	// bool hovered = active && (_currentlyDown && isInside(xm, ym));
 
-	minecraft->textures->loadAndBindTexture("gui/touchgui.png");
+	// Same bevels as the inventory windows, tinted darker for menus
+	static NinePatchLayer* normal = NULL;
+	static NinePatchLayer* pressed = NULL;
+	if (!normal) {
+		NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
+		normal  = builder.createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2);
+		pressed = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 2, 2);
+	}
 
-	//printf("ButtonId: %d - Hovered? %d (cause: %d, %d, %d, %d, <> %d, %d)\n", id, hovered, x, y, x+w, y+h, xm, ym);
-	if (active)
-		glColor4f2(1, 1, 1, 1);
-	else
-		glColor4f2(0.5f, 0.5f, 0.5f, 1);
+	const float shade = active? 0.72f : 0.4f;
+	glColor4f2(shade, shade, shade, 1);
 
-	blit(x, y, hovered?66:0, 0, width, height, 66, 26);
-	//blit(x + w / 2, y, 200 - w / 2, 46 + yImage * 20, w / 2, h, 0, 20);
+	NinePatchLayer* patch = (hovered || selected)? pressed : normal;
+	patch->setSize((float)width, (float)height);
+	patch->draw(Tesselator::instance, (float)x, (float)y);
+	glColor4f2(1, 1, 1, 1);
 }
 
 
