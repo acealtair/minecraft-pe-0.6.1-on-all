@@ -235,6 +235,9 @@ void SimpleChooseLevelScreen::setupPositions()
     }
     if (!showOptions) {
         for (auto* b : bWorld) b->x = away;
+    } else {
+        // Cheats lives on the rules page; it would cover the Caves toggle here
+        bWorld[11]->x = away;
     }
     if (!showRules) {
         bCrouchRule->x = bKeepRule->x = bWeatherRule->x = bRulesDone->x = away;
