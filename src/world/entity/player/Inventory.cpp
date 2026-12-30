@@ -261,10 +261,16 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Item::bow));
 		addItem(new ItemInstance(Item::sign));
 
-		// every other item too, so no tab is missing anything
+		// every other item too, so no tab is missing anything, except the ones
+		// that do nothing yet. They stay registered for old saves and for later
+		const Item* useless[] = { Item::slimeBall, Item::compass, Item::clock,
+			Item::sugar, Item::netherbrick, Item::netherQuartz, Item::door_iron };
 		for (int id = 256; id < 512; ++id) {
 			if (!Item::items[id]) continue;
-			const int variants = Item::items[id] == Item::dye_powder? 16 : 1;
+			if (std::find(useless, useless + sizeof(useless) / sizeof(*useless), Item::items[id])
+					!= useless + sizeof(useless) / sizeof(*useless)) continue;
+			const int variants = Item::items[id] == Item::dye_powder? 16
+				: Item::items[id] == Item::coal? 2 : 1;	// coal and charcoal
 			for (int aux = 0; aux < variants; ++aux) {
 				bool have = false;
 				for (unsigned int i = 0; i < items.size(); ++i)

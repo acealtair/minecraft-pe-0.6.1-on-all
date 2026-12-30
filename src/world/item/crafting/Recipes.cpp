@@ -186,10 +186,7 @@ Recipes::Recipes()
 	//				'B', Item::sugar,//
 	//				'C', Item::wheat, 'E', Item::egg));
 
-	addShapedRecipe(ItemInstance(Item::sugar, 1), //
-		"#", //
-
-		definition('#', Item::reeds));
+	// sugar is left out until something (cake) uses it
 
 	addShapedRecipe(ItemInstance(Tile::wood, 4), //
 		"#", //
