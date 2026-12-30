@@ -108,6 +108,8 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::ironBlock));
 		addItem(new ItemInstance(Tile::emeraldBlock));
 		addItem(new ItemInstance(Tile::lapisBlock));
+		addItem(new ItemInstance(Tile::redstoneBlock));
+		addItem(new ItemInstance(Item::redStone));
 		addItem(new ItemInstance(Tile::obsidian));
 		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 0));
 		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 1));
@@ -190,6 +192,8 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::ironBlock));
 		addItem(new ItemInstance(Tile::emeraldBlock));
 		addItem(new ItemInstance(Tile::lapisBlock));
+		addItem(new ItemInstance(Tile::redstoneBlock));
+		addItem(new ItemInstance(Item::redStone));
 		addItem(new ItemInstance(Tile::obsidian));
 		addItem(new ItemInstance(Tile::snow));
 		addItem(new ItemInstance(Tile::glass));

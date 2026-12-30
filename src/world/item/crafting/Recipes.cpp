@@ -214,18 +214,12 @@ Recipes::Recipes()
 
 		definition('#', Tile::wood));
 
+	// coal or charcoal
 	addShapedRecipe(ItemInstance(Tile::torch, 4), //
 		"X", //
 		"#", //
 
-		definition(	'X', Item::coal,//
-					'#', Item::stick));
-	// torch made of charcoal
-	addShapedRecipe(ItemInstance(Tile::torch, 4), //
-		"X", //
-		"#", //
-
-		definition( 'X', ItemInstance(Item::coal, 1, CoalItem::CHAR_COAL),//
+		definition( 'X', ItemInstance(Item::coal, 1, Recipe::ANY_AUX_VALUE),//
 					'#', Item::stick));
 
 	addShapedRecipe(ItemInstance(Item::bowl, 4), //

@@ -297,6 +297,7 @@ tile.rose.name=Rose
 tile.mushroom.name=Mushroom
 tile.blockGold.name=Block of Gold
 tile.blockIron.name=Block of Iron
+tile.blockRedstone.name=Block of Redstone
 tile.stoneSlab.stone.name=Stone Slab
 tile.stoneSlab.sand.name=Sandstone Slab
 tile.stoneSlab.wood.name=Wooden Slab

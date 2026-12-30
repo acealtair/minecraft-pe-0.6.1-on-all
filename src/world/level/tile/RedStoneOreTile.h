@@ -56,8 +56,7 @@ public:
     }
 
     int getResource(int data, Random* random) {
-        //return Item.redStone.id;
-		return 0;
+        return Item::redStone->id;
     }
 
     int getResourceCount(Random* random) {

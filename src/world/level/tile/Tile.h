@@ -136,6 +136,7 @@ public:
 	static Tile* thinGlass;
     static Tile* lapisOre;
     static Tile* lapisBlock;
+    static Tile* redstoneBlock;
     static Tile* dispenser;
     static Tile* sandStone;
     static Tile* musicBlock;
