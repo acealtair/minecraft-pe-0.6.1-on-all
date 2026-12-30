@@ -207,6 +207,10 @@ void SimpleChooseLevelScreen::setupPositions()
     waterSlider.y = buttonHeight + 2 + 5 * rowHeight;
     waterSlider.width = 164;
     waterSlider.height = 18;
+    oreSlider.x = showOptions ? centerX + 2 : -10000;
+    oreSlider.y = waterSlider.y;
+    oreSlider.width = 164;
+    oreSlider.height = 18;
     bWorld[7]->width = 120;
     bWorld[7]->x = centerX - 60;
     bWorld[7]->y = buttonHeight + 4 + 6 * rowHeight;
@@ -242,6 +246,7 @@ void SimpleChooseLevelScreen::setupPositions()
 void SimpleChooseLevelScreen::tick()
 {
     waterSlider.tick(minecraft);
+    oreSlider.tick(minecraft);
     // let any textboxes handle their own blinking/input
     for (auto* tb : textBoxes)
         tb->tick(minecraft);
@@ -259,6 +264,7 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
         modeDesc = "Unlimited resources and flying";
     }
     if (showOptions) waterSlider.render(minecraft, xm, ym);
+    if (showOptions) oreSlider.render(minecraft, xm, ym);
     if (modeDesc && !showOptions && !showRules) {
         drawCenteredString(minecraft->font, modeDesc, width / 2, bGamemode->y + bGamemode->height + 4, 0xffcccccc);
     }
@@ -277,6 +283,7 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
 void SimpleChooseLevelScreen::mouseClicked(int x, int y, int buttonNum)
 {
     if (showOptions) waterSlider.mouseClicked(minecraft, x, y, buttonNum);
+    if (showOptions) oreSlider.mouseClicked(minecraft, x, y, buttonNum);
 
     if (buttonNum == MouseAction::ACTION_LEFT) {
         // determine if the click landed on either textbox or its label above
@@ -387,6 +394,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
         std::string levelId = getUniqueLevelName(tLevelName.text);
         LevelSettings settings(seed, gamemode, cheatsEnabled);
         world.water = waterSlider.water();
+        world.ores = oreSlider.ores();
         settings.world = world;
         minecraft->selectLevel(levelId, levelId, settings);
         minecraft->hostMultiplayer();
@@ -419,5 +427,6 @@ bool SimpleChooseLevelScreen::handleBackEvent(bool isDown) {
 void SimpleChooseLevelScreen::mouseReleased(int x, int y, int buttonNum)
 {
     waterSlider.mouseReleased(minecraft, x, y, buttonNum);
+    oreSlider.mouseReleased(minecraft, x, y, buttonNum);
     ChooseLevelScreen::mouseReleased(x, y, buttonNum);
 }

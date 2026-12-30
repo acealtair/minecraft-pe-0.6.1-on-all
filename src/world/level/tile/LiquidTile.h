@@ -99,7 +99,7 @@ public:
         if (material == Material::water && random->nextInt(64) == 0) {
             int d = level->getData(x, y, z);
             if (d > 0 && d < 8) {
-                //level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", random.nextFloat() * 0.25f + 0.75f, random.nextFloat() * 1.0f + 0.5f);
+                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", random->nextFloat() * 0.25f + 0.75f, random->nextFloat() * 1.0f + 0.5f);
             }
         }
         if (material == Material::lava) {

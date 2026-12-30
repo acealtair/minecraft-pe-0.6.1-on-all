@@ -184,6 +184,7 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putBoolean("BigTrees", worldOptions.bigTrees);
 	tag->putBoolean("NoTrees", worldOptions.noTrees);
 	tag->putInt("WaterLevel", worldOptions.water);
+	tag->putInt("OreAmount", worldOptions.ores);
 	tag->putBoolean("NoPassiveMobs", worldOptions.noPassive);
 	tag->putBoolean("NoHostileMobs", worldOptions.noHostile);
 	tag->putBoolean("CrouchSprint", worldOptions.crouchSprint);
@@ -235,6 +236,7 @@ void LevelData::getTagData( const CompoundTag* tag )
 	worldOptions.daylightCycle = !tag->getBoolean("NoDaylightCycle");
 	worldOptions.noTrees = tag->getBoolean("NoTrees");
 	worldOptions.water = tag->getInt("WaterLevel");
+	worldOptions.ores = tag->getInt("OreAmount");
 
 	spawnMobs = (gameType == GameType::Survival);
 

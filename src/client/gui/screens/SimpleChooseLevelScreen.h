@@ -3,6 +3,7 @@
 
 #include "ChooseLevelScreen.h"
 #include "WaterSlider.h"
+#include "OreSlider.h"
 #include "../../../world/level/LevelSettings.h"
 #include "../components/TextBox.h"
 #include "../components/Button.h"    // for Touch::THeader
@@ -42,6 +43,7 @@ private:
 	Button* bWeatherRule;
 	Button* bRulesDone;
 	WaterSlider waterSlider;
+	OreSlider oreSlider;
 private:
 	WorldOptions world;
 

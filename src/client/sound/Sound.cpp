@@ -30,6 +30,7 @@
 #include "data/click.pcm"
 #include "data/explode.pcm"
 #include "data/splash.pcm"
+#include "data/water.pcm"
 #include "data/pop.pcm"
 #include "data/pop2.pcm"
 #include "data/hurt.pcm"
@@ -149,6 +150,7 @@ SoundDesc SA_wood4((char*)PCM_wood4);
 SoundDesc SA_click((char*)PCM_click);
 SoundDesc SA_explode((char*)PCM_explode);
 SoundDesc SA_splash((char*)PCM_splash);
+SoundDesc SA_water((char*)PCM_water);
 
 SoundDesc SA_door_open((char*)PCM_door_open);
 SoundDesc SA_door_close((char*)PCM_door_close);

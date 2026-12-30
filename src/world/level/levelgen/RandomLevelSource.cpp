@@ -329,55 +329,30 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		feature.place(level, &random, x, y, z);
 	}
 
-	// @todo - add generation options to enable or disable adjusted ore spawn rates as they affect seed parity with the original vanilla game - shredder
+	// Ore veins per chunk, as in Java 1.7. The world option halves (sparse)
+	// or doubles (generous) the number of veins.
+	auto veins = [&](int normal) {
+		if (options.ores == 1) return normal / 2 + (random.nextInt(2) < normal % 2 ? 1 : 0);
+		if (options.ores == 2) return normal * 2;
+		return normal;
+	};
+	auto placeOre = [&](int tile, int count, int size, int height) {
+		for (int i = veins(count); i > 0; i--) {
+			int x = xo + random.nextInt(16);
+			int y = random.nextInt(height);
+			int z = zo + random.nextInt(16);
+			OreFeature feature(tile, size);
+			feature.place(level, &random, x, y, z);
+		}
+	};
+	placeOre(Tile::coalOre->id, 20, 16, 128);
+	placeOre(Tile::ironOre->id, 20, 8, 64);
+	placeOre(Tile::goldOre->id, 2, 8, 32);
+	placeOre(Tile::redStoneOre->id, 8, 7, 16);
+	placeOre(Tile::emeraldOre->id, 1, 7, 16);	// emeraldOre is diamond ore
 
-	// Coal: common, wide Y range, moderate vein size
-	for (int i = 0; i < 16; i++) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(128);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::coalOre->id, 14);
-		feature.place(level, &random, x, y, z);
-	}
-
-	// Iron: common, limited to upper underground
-	for (int i = 0; i < 14; i++) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(64);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::ironOre->id, 10);
-		feature.place(level, &random, x, y, z);
-	}
-
-	// Gold: rarer and deeper
-	for (int i = 0; i < 2; i++) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(32);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::goldOre->id, 9);
-		feature.place(level, &random, x, y, z);
-	}
-
-	// Redstone: somewhat common at low depths
-	for (int i = 0; i < 6; i++) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(16);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::redStoneOre->id, 8);
-		feature.place(level, &random, x, y, z);
-	}
-
-	// Emerald (diamond-equivalent): still rare but slightly more than vanilla
-	for (int i = 0; i < 3; i++) {
-		int x = xo + random.nextInt(16);
-		int y = random.nextInt(16);
-		int z = zo + random.nextInt(16);
-		OreFeature feature(Tile::emeraldOre->id, 6);
-		feature.place(level, &random, x, y, z);
-	}
-
-	// Lapis: rare and not in very high Y
-	for (int i = 0; i < 1; i++) {
+	// Lapis: most common around y = 16
+	for (int i = veins(1); i > 0; i--) {
 		int x = xo + random.nextInt(16);
 		int y = random.nextInt(16) + random.nextInt(16);
 		int z = zo + random.nextInt(16);
