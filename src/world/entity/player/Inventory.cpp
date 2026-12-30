@@ -263,8 +263,9 @@ void Inventory::setupDefault() {
 
 		// every other item too, so no tab is missing anything, except the ones
 		// that do nothing yet. They stay registered for old saves and for later
+		// (the camera's icon is a music disc)
 		const Item* useless[] = { Item::slimeBall, Item::compass, Item::clock,
-			Item::sugar, Item::netherbrick, Item::netherQuartz, Item::door_iron };
+			Item::door_iron, Item::camera };
 		for (int id = 256; id < 512; ++id) {
 			if (!Item::items[id]) continue;
 			if (std::find(useless, useless + sizeof(useless) / sizeof(*useless), Item::items[id])

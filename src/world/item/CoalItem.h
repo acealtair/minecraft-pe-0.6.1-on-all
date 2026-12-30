@@ -10,6 +10,11 @@ public:
     static const int STONE_COAL = 0;
     static const int CHAR_COAL = 1;
 
+    // charcoal has its own sprite on items.png
+    int getIcon(int auxValue) {
+        return auxValue == CHAR_COAL? 6 * 16 + 6 : super::getIcon(auxValue);
+    }
+
     CoalItem(int id)
     :   super(id)
     {

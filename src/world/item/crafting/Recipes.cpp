@@ -186,7 +186,22 @@ Recipes::Recipes()
 	//				'B', Item::sugar,//
 	//				'C', Item::wheat, 'E', Item::egg));
 
-	// sugar is left out until something (cake) uses it
+	addShapedRecipe(ItemInstance(Item::sugar, 1), //
+		"#", //
+
+		definition('#', Item::reeds));
+
+	addShapedRecipe(ItemInstance(Tile::netherBrick, 1), //
+		"##", //
+		"##", //
+
+		definition('#', Item::netherbrick));
+
+	addShapedRecipe(ItemInstance(Tile::quartzBlock, 1, 0), //
+		"##", //
+		"##", //
+
+		definition('#', Item::netherQuartz));
 
 	addShapedRecipe(ItemInstance(Tile::wood, 4), //
 		"#", //
