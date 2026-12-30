@@ -38,7 +38,8 @@ private:
 };
 
 // The frame shared by the inventory, armor and crafting screens: a titled
-// panel, the close button and item filters, and the Armor/Craft/Chest tabs.
+// panel and close button, the Armor/Craft/Chest tabs on the left and the
+// item filters on the right.
 // The strip under the panel is left free for the hotbar.
 class InventoryFrame
 {
@@ -46,7 +47,7 @@ public:
 	static const int ARMOR = 0;
 	static const int CRAFT = 1;
 	static const int CHEST = 2;
-	static const int NONE = -1;	// opened from a block: no tabs on the right
+	static const int NONE = -1;	// opened from a block: no screen tabs
 
 	InventoryFrame();
 	~InventoryFrame();
