@@ -9,18 +9,17 @@ ChestTile::ChestTile( int id )
 :	super(id, Material::wood)
 {
 	tex = 10 + 16;
-	const float m = 0.025f;
-	setShape(m, 0, m, 1-m, 1-m-m, 1-m);
+	setShape(0, 0, 0, 1, 1, 1);
 }
 
 bool ChestTile::isSolidRender()
 {
-	return false;
+	return true;
 }
 
 bool ChestTile::isCubeShaped()
 {
-	return false;
+	return true;
 }
 
 int ChestTile::getRenderShape()
