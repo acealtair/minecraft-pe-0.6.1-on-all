@@ -51,6 +51,7 @@ public:
 	void tick();
 	void render(int xm, int ym, float a);
 	bool renderGameBehind();
+	bool showsStatusBars() { return _frame.barsShown; }
     bool closeOnPlayerHurt();
 	void buttonClicked(Button* button);
 	void keyPressed( int eventKey );

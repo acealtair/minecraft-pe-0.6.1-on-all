@@ -30,6 +30,7 @@ public:
 	void tick();
 	void render(int xm, int ym, float a);
 	bool renderGameBehind();
+	bool showsStatusBars() { return _frame.barsShown; }
 	void buttonClicked(Button* button);
 
 	// IInventoryPaneCallback

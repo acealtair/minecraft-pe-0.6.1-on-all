@@ -3,6 +3,8 @@
 #include "ScreenChooser.h"
 #include "crafting/WorkbenchScreen.h"
 #include "../Font.h"
+#include "../Gui.h"
+#include "../../gamemode/GameMode.h"
 #include "../../../world/item/crafting/Recipe.h"
 #include "../components/NinePatch.h"
 #include "../../Minecraft.h"
@@ -80,6 +82,7 @@ InventoryFrame::InventoryFrame()
 	_panel(NULL), _bezel(NULL), _slot(NULL), _slotPressed(NULL)
 {
 	_side[0] = _side[1] = _side[2] = NULL;
+	barsShown = false;
 }
 
 InventoryFrame::~InventoryFrame() {
@@ -156,6 +159,14 @@ void InventoryFrame::draw( Minecraft* minecraft, const std::string& title ) {
 	_panel->draw(Tesselator::instance, (float)(size + 4), 0);
 	const int x = _width / 2 - minecraft->font->width(title) / 2;
 	minecraft->font->drawShadow(title, (float)x, 6, 0xffffffff);
+
+	const int left = size + 10;
+	const int right = _width - size - 10;
+	barsShown = minecraft->gameMode->canHurtPlayer()
+		&& !minecraft->options.getBooleanValue(OPTIONS_HIDEGUI)
+		&& left + Gui::BAR_WIDTH + 4 <= x;
+	if (barsShown)
+		minecraft->gui.renderTitleBars(left, right, 5, _tab == ARMOR);
 }
 
 void InventoryFrame::drawBezel( int x, int y, int w, int h ) {

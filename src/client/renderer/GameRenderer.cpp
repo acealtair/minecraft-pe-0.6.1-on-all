@@ -693,6 +693,11 @@ void GameRenderer::pick(float a) {
 	if (mc->level == NULL) return;
 	if (mc->cameraTargetPlayer == NULL) return;
 	if (!mc->cameraTargetPlayer->isAlive()) return;
+	// touches on a menu must not highlight blocks behind it
+	if (mc->screen && !mc->screen->passEvents) {
+		mc->hitResult.type = NO_HIT;
+		return;
+	}
 
 	float range = mc->gameMode->getPickRange();
 	bool isPicking = true;

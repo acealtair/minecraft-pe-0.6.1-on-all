@@ -61,6 +61,7 @@ public:
 	void showFilter(int filter);
 
 	IntRectangle content;	// inside the panel, under the title
+	bool barsShown;	// the title bar had room for health and food
 private:
 	int _width, _height, _tab;
 	ImageButton _close;

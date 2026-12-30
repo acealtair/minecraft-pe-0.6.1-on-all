@@ -100,9 +100,11 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 			Tesselator& t = Tesselator::instance;
 			t.beginOverride();
 			t.colorABGR(0xffffffff);
-			renderHearts();
-			renderHunger();
-			renderBubbles();
+			// a menu with room in its title bar draws these itself
+			if (!(minecraft->screen && minecraft->screen->showsStatusBars())) {
+				renderHudBars();
+				renderBubbles();
+			}
 			t.endOverrideAndDraw();
 		}
 	}
@@ -655,21 +657,49 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, const int screen
 	}
 }
 
-void Gui::renderHearts() {
+void Gui::renderHudBars() {
+	const bool onTop = minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP);
+	const int screenWidth = (int)(minecraft->width * InvGuiScale);
+	const int screenHeight = (int)(minecraft->height * InvGuiScale);
+	const int y = onTop ? screenHeight - 32 : 2;
+
+	renderHearts(onTop ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2, y, true);
+	// top right of the screen, or the right end above the hotbar
+	renderHunger((onTop ? screenWidth / 2 + getNumSlots() * 10 : screenWidth - 1) - 82, y);
+}
+
+void Gui::renderTitleBars(int left, int right, int y, bool armor) {
+	minecraft->textures->loadAndBindTexture("gui/icons.png");
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	t.colorABGR(0xffffffff);
+	renderHearts(left, y, false);
+	const int x = right - BAR_WIDTH;
+	if (armor) {
+		const int points = minecraft->player->getArmorValue();
+		for (int i = 0; i < 10; ++i) {
+			const int half = i + i + 1;
+			const int icon = half < points ? 2 : half == points ? 4 : 0;
+			blit(x + i * 8, y, 16 + icon * 9, 9, 9, 9);
+		}
+	} else {
+		renderHunger(x, y);
+	}
+	t.endOverrideAndDraw();
+}
+
+void Gui::renderHearts(int xx, int y, bool armorRow) {
 	bool blink = (minecraft->player->invulnerableTime / 3) % 2 == 1;
 	if (minecraft->player->invulnerableTime < 10) blink = false;
 	int h = minecraft->player->health;
 	int oh = minecraft->player->lastHealth;
 	random.setSeed(tickCount * 312871);
 
-	int screenWidth = (int)(minecraft->width * InvGuiScale);
 	int screenHeight = (int)(minecraft->height * InvGuiScale);
 
-	int xx = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenWidth / 2 - getNumSlots() * 10 - 1 : 2;
-
-	int armor = minecraft->player->getArmorValue();
+	int armor = armorRow ? minecraft->player->getArmorValue() : 0;
 	for (int i = 0; i < Player::MAX_HEALTH / 2; i++) {
-		int yo = (minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP)) ? screenHeight - 32 : 2;
+		int yo = y;
 		int ip2 = i + i + 1;
 
 		if (armor > 0) {
@@ -696,14 +726,8 @@ void Gui::renderHearts() {
 	}
 }
 
-void Gui::renderHunger() {
+void Gui::renderHunger(int xx, int yo) {
 	if (!SimpleFoodData::hungerEnabled(minecraft->player)) return;
-	const bool onTop = minecraft->options.getBooleanValue(OPTIONS_BAR_ON_TOP);
-	int screenWidth = (int)(minecraft->width * InvGuiScale);
-	int screenHeight = (int)(minecraft->height * InvGuiScale);
-	// top right of the screen, or the right end above the hotbar
-	int xx = (onTop ? screenWidth / 2 + getNumSlots() * 10 : screenWidth - 1) - 82;
-	int yo = onTop ? screenHeight - 32 : 2;
 	const int food = minecraft->player->foodData.getFoodLevel();
 	for (int i = 0; i < 10; i++) {
 		int xo = xx + (9 - i) * 8;

@@ -59,8 +59,12 @@ public:
 	void renderSleepAnimation( const int screenWidth, const int screenHeight );
 
 	void renderBubbles();
-	void renderHunger();
-	void renderHearts();
+	void renderHunger(int x, int y);
+	void renderHearts(int x, int y, bool armorRow);
+	void renderHudBars();
+	// health on the left, food or armor on the right, for a menu's title bar
+	void renderTitleBars(int left, int right, int y, bool armor);
+	static const int BAR_WIDTH = 81;
 	void renderDebugInfo();
 	void renderPlayerList(Font* font, int screenWidth, int screenHeight);
 

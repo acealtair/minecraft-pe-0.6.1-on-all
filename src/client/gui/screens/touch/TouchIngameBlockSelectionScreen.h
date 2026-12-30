@@ -53,6 +53,9 @@ private:
 	int getSlotHeight();
 
 private:
+public:
+	bool showsStatusBars() { return _frame.barsShown; }
+private:
 	int selectedItem;
 	bool  _pendingClose;
 	InventoryPane* _blockList;
