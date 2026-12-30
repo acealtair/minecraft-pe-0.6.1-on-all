@@ -92,6 +92,8 @@ extern SoundDesc SA_click;
 extern SoundDesc SA_explode;
 extern SoundDesc SA_splash;
 extern SoundDesc SA_water;
+extern SoundDesc SA_lava;
+extern SoundDesc SA_lavapop;
 
 extern SoundDesc SA_door_open;
 extern SoundDesc SA_door_close;

@@ -103,12 +103,16 @@ public:
             }
         }
         if (material == Material::lava) {
+            if (random->nextInt(200) == 0) {
+                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.lava", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
+            }
             if (level->getMaterial(x, y + 1, z) == Material::air && !level->isSolidRenderTile(x, y + 1, z)) {
                 if (random->nextInt(100) == 0) {
                     float xx = x + random->nextFloat();
                     float yy = y + yy1;
                     float zz = z + random->nextFloat();
                     level->addParticle(PARTICLETYPE(lava), xx, yy, zz, 0, 0, 0);
+                    level->playSound(xx, yy, zz, "liquid.lavapop", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
                 }
             }
         }

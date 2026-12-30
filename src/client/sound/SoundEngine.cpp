@@ -61,6 +61,8 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 
 	sounds.add("random.splash", SA_splash);
 	sounds.add("liquid.water", SA_water);
+	sounds.add("liquid.lava", SA_lava);
+	sounds.add("liquid.lavapop", SA_lavapop);
 	sounds.add("weather.rain", SA_rain1);
 	sounds.add("weather.rain", SA_rain2);
 	sounds.add("weather.rain", SA_rain3);
