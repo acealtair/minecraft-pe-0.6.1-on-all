@@ -54,6 +54,7 @@ public:
 	virtual ~IInventoryPaneCallback() {}
 	virtual bool addItem(const InventoryPane* forPane, int index) = 0;
 	virtual bool isAllowed( int slot ) = 0;
+	virtual bool isDimmed(int slot) { return false; }
 	virtual std::vector<const ItemInstance*> getItems(const InventoryPane* forPane) = 0;
 };
 

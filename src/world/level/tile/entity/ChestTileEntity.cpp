@@ -12,7 +12,8 @@ ChestTileEntity::ChestTileEntity()
 	openness(0), oOpenness(0),
 	hasCheckedNeighbors(false),
 	n(NULL), s(NULL), w(NULL), e(NULL),
-	pair(NULL)
+	pair(NULL),
+	second(false)
 {
 	//rendererId = TR_CHEST_RENDERER;
 }
@@ -103,6 +104,7 @@ bool ChestTileEntity::shouldSave() {
 
 void ChestTileEntity::load( CompoundTag* base )
 {
+	second = base->getBoolean("Second");
 	super::load(base);
 
 	if (!base->contains("Items"))//, Tag::TAG_List)
@@ -125,6 +127,7 @@ void ChestTileEntity::load( CompoundTag* base )
 
 bool ChestTileEntity::save( CompoundTag* base )
 {
+	base->putBoolean("Second", second);
 	if (!super::save(base))
 		return false;
 

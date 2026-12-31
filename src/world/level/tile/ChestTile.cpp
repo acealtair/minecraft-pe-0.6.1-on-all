@@ -102,6 +102,19 @@ void ChestTile::setPlacedBy( Level* level, int x, int y, int z, Mob* by )
 		if (findPair(level, id, x + dx + dx, y, z + dz + dz, px, pz) && px == x + dx && pz == z + dz)
 			level->setData(x + dx, y, z + dz, facing);
 	}
+
+	// the newcomer goes underneath, whichever side it is on
+	TileEntity* te = level->getTileEntity(x, y, z);
+	if (TileEntity::isType(te, TileEntityType::Chest)) {
+		int px, pz;
+		const bool joined = findPair(level, id, x, y, z, px, pz);
+		((ChestTileEntity*) te)->second = joined;
+		if (joined) {
+			TileEntity* other = level->getTileEntity(px, y, pz);
+			if (TileEntity::isType(other, TileEntityType::Chest))
+				((ChestTileEntity*) other)->second = false;
+		}
+	}
 }
 
 void ChestTile::recalcLockDir( Level* level, int x, int y, int z )
@@ -213,8 +226,8 @@ bool ChestTile::use( Level* level, int x, int y, int z, Player* player )
 		if (level->isSolidBlockingTile(px, y + 1, pz)) return true;
 		TileEntity* other = level->getTileEntity(px, y, pz);
 		if (TileEntity::isType(other, TileEntityType::Chest)) {
-			// always list the lower half first
-			if (px < x || pz < z) {
+			// the older chest is listed first
+			if (chest->second) {
 				chest->pair = NULL;
 				ChestTileEntity* lower = (ChestTileEntity*) other;
 				lower->pair = chest;

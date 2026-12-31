@@ -60,6 +60,8 @@ public:
 
 	// the other half of a double chest while it is open: slots 27-53
 	ChestTileEntity* pair;
+	// placed second in a double chest: its slots are listed last
+	bool second;
 	float openness, oOpenness;
 	int openCount;
 

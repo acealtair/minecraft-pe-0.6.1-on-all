@@ -98,6 +98,8 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 			if (lastItemTicks > 0 && lastItemIndex == j) {
 				int gv = 255 - lastItemTicks * 15;
 				t.color(gv, gv, gv, (allowed && citem->count <= 0)?0x60:0xff);
+			} else if (screen->isDimmed(j)) {
+				t.color(255, 255, 255, 0x80);	// see-through item
 			} else {
 				t.color(255, 255, 255, (allowed && citem->count <= 0)?0x60:0xff);
 			}          

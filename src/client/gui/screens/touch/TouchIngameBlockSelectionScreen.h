@@ -66,7 +66,7 @@ private:
 	int InventoryColumns;
 
 	void selectFilter(int filter);
-	void dimShortcuts();
+	bool isDimmed(int slot);
 	std::vector<int> _shown;	// inventory slots listed under the open filter
 };
 
