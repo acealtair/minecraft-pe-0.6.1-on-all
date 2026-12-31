@@ -140,6 +140,13 @@ int IngameBlockSelectionScreen::getSlotHeight() {
 }
 
 void IngameBlockSelectionScreen::mouseClicked(int x, int y, int buttonNum) {
+	// tapping the hotbar picks the slot the next item goes to
+	const int slot = minecraft->gui.getSlotIdAt(Mouse::getX(), Mouse::getY());
+	if (slot >= 0 && slot < minecraft->gui.getNumSlots() - 1) {
+		minecraft->player->inventory->selectSlot(slot);
+		_pendingClose = false;
+		return;
+	}
 	_pendingClose = _blockList->_clickArea->isInside((float)x, (float)y);
 	if (!_pendingClose)
 		super::mouseClicked(x, y, buttonNum);
@@ -179,9 +186,13 @@ bool IngameBlockSelectionScreen::addItem(const InventoryPane* pane, int itemId)
 	if (!inventory->getItem(itemId))
 		return false;
 
-	inventory->moveToSelectionSlot(0, itemId, true);
-
-	inventory->selectSlot(0);
+	// shortcut it from the selected hotbar slot; if another slot already had
+	// it, that one takes what the selected slot held
+	const int previous = inventory->linkedSlots[inventory->selected].inventorySlot;
+	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
+		if (i != inventory->selected && inventory->linkedSlots[i].inventorySlot == itemId)
+			inventory->linkedSlots[i].inventorySlot = previous;
+	inventory->moveToSelectionSlot(inventory->selected, itemId, false);
 #ifdef __APPLE__
 	minecraft->soundEngine->playUI("random.pop", 0.3f, 0.3f);//1.0f + 0.2f*(Mth::random()-Mth::random()));
 #else
@@ -207,9 +218,31 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 	_frame.draw(minecraft, "Inventory");
 	Screen::render(xm, ym, a);
 	_blockList->render(xm, ym, a);
+	dimShortcuts();
 	const IntRectangle& room = _frame.content;
 	_frame.drawBezel(room.x + 1, room.y + 1, room.w - 2, room.h - 1);
 	glEnable2(GL_DEPTH_TEST);
+}
+
+// items that are on the hotbar are shown 50% darker
+void IngameBlockSelectionScreen::dimShortcuts()
+{
+	Inventory* inventory = minecraft->player->inventory;
+	const IntRectangle& room = _frame.content;
+	glEnable2(GL_BLEND);
+	for (unsigned int i = 0; i < _shown.size(); ++i) {
+		bool linked = false;
+		for (int j = 0; j < Inventory::MAX_SELECTION_SIZE; ++j)
+			linked |= inventory->linkedSlots[j].inventorySlot == _shown[i];
+		if (!linked || !inventory->getItem(_shown[i])) continue;
+
+		ScrollingPane::GridItem g;
+		_blockList->getGridItemFor_slow(i, g);
+		const float top = Mth::Max(g.yf, (float)(room.y + 3));
+		const float bottom = Mth::Min(g.yf + ItemSize, (float)(room.y + room.h - 2));
+		if (bottom > top)
+			fill(g.xf + 2, top, g.xf + ItemSize - 2, bottom, 0x80000000);
+	}
 }
 
 void IngameBlockSelectionScreen::renderDemoOverlay() {
