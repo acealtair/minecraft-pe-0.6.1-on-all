@@ -4,6 +4,7 @@
 #include "../Screen.h"
 #include "../components/Button.h"
 #include "../components/TextBox.h"
+#include "../components/ColumnScroll.h"
 #include "../../../world/level/storage/LevelStorageSource.h"
 #include "../../../world/level/storage/LevelData.h"
 
@@ -23,8 +24,13 @@ public:
 	bool handleBackEvent(bool isDown);
 	virtual void keyPressed(int eventKey);
 	virtual void mouseClicked(int x, int y, int buttonNum);
+	virtual void mouseWheel(int dx, int dy, int xm, int ym);
+	virtual void mouseReleased(int x, int y, int buttonNum);
 private:
 	void updateLabels();
+	void layoutColumn();
+	bool narrow() const { return width < ColumnScroll::MinTwoColumnWidth; }
+	ColumnScroll column;
 	void save();
 	void leave();
 

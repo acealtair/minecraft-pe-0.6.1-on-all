@@ -2,6 +2,10 @@
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
 #include "../../../util/Mth.h"
+
+// rows narrower than this put the control under its label
+static const int StackBelowWidth = 250;
+static const int LabelLine = 11;
 OptionsItem::OptionsItem( OptionId optionId, std::string label, GuiElement* element )
 : GuiElementContainer(false, true, 0, 0, 24, 12),
   m_optionId(optionId),
@@ -10,7 +14,7 @@ OptionsItem::OptionsItem( OptionId optionId, std::string label, GuiElement* elem
 }
 
 void OptionsItem::setupPositions() {
-	int currentHeight = 0;
+	int currentHeight = width < StackBelowWidth? LabelLine : 0;
 	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
 		(*it)->x = x + width - (*it)->width - 15;
 		(*it)->y = y + currentHeight;
@@ -20,7 +24,7 @@ void OptionsItem::setupPositions() {
 }
 
 void OptionsItem::render( Minecraft* minecraft, int xm, int ym ) {
-	int yOffset = (height - 8) / 2;
+	int yOffset = width < StackBelowWidth? 1 : (height - 8) / 2;
 	std::string text = m_label;
 	if (m_optionId == OPTIONS_GUI_SCALE) {
 		int value = minecraft->options.getIntValue(OPTIONS_GUI_SCALE);

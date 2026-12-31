@@ -83,6 +83,38 @@ void EditWorldScreen::setupPositions()
 	bDone.width = 120;
 	bDone.x = _showRules? centerX - 60 : away;
 	bDone.y = top + 4 + 6 * 19;
+	if (narrow()) layoutColumn();
+}
+
+void EditWorldScreen::layoutColumn()
+{
+	const int w = width - 8 < 200 ? width - 8 : 200;
+	column.begin(bBack.height + 2, height - 2);
+	if (_showRules) {
+		Button* rules[] = { &bModern, &bKeep, &bCheats, &bWeather, &bDone };
+		for (int i = 0; i < 5; ++i) column.add(*rules[i], width, w);
+	} else {
+		// label above, seed below
+		column.add(tName, width, w, 12);
+		column.next += 14;
+		Button* main[] = { &bGamemode, &bRules, &bClone, &bDelete };
+		for (int i = 0; i < 4; ++i) column.add(*main[i], width, w);
+	}
+	if (column.end()) layoutColumn();
+}
+
+void EditWorldScreen::mouseWheel(int dx, int dy, int xm, int ym)
+{
+	if (narrow() && column.wheel(dy)) setupPositions();
+}
+
+void EditWorldScreen::mouseReleased(int x, int y, int buttonNum)
+{
+	if (narrow() && column.dragged && clickedButton) {
+		clickedButton->released(x, y);
+		clickedButton = NULL;
+	}
+	Screen::mouseReleased(x, y, buttonNum);
 }
 
 void EditWorldScreen::tick()
@@ -92,8 +124,9 @@ void EditWorldScreen::tick()
 
 void EditWorldScreen::render( int xm, int ym, float a )
 {
+	if (narrow() && column.drag(ym)) setupPositions();
 	renderDirtBackground(0);
-	if (!_showRules) {
+	if (!_showRules && tName.x >= 0) {
 		drawString(minecraft->font, "World name:", tName.x, tName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
 		char seed[48];
 		sprintf(seed, "Seed: %ld", _data.getSeed());
@@ -127,6 +160,7 @@ void EditWorldScreen::buttonClicked( Button* button )
 		leave();
 	} else if (button == &bRules || button == &bDone) {
 		_showRules = (button == &bRules);
+		column.offset = 0;
 		tName.loseFocus(minecraft);
 		setupPositions();
 	} else if (button == &bClone) {
@@ -164,6 +198,7 @@ void EditWorldScreen::keyPressed( int eventKey )
 
 void EditWorldScreen::mouseClicked( int x, int y, int buttonNum )
 {
+	if (narrow()) column.press(y);
 	if (buttonNum == MouseAction::ACTION_LEFT) {
 		if (x >= tName.x && x < tName.x + tName.width && y >= tName.y - 12 && y < tName.y + tName.height)
 			tName.setFocus(minecraft);

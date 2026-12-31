@@ -244,6 +244,35 @@ void SimpleChooseLevelScreen::setupPositions()
     } else {
         bWorld[11]->x = centerX - 166;
     }
+    if (narrow()) layoutColumn();
+}
+
+void SimpleChooseLevelScreen::layoutColumn()
+{
+    const int w = width - 8 < 200 ? width - 8 : 200;
+    const int top = bBack->height + 2;
+    column.begin(top, height - 2);
+    if (showOptions) {
+        static const int order[] = { 0, 1, 2, 3, 4, 8, 5, 6, 9, 10 };
+        for (int k = 0; k < 10; k++) column.add(*bWorld[order[k]], width, w);
+        column.add(waterSlider, width, w);
+        column.add(oreSlider, width, w);
+        column.add(*bWorld[7], width, w);
+    } else if (showRules) {
+        Button* rules[] = { bCrouchRule, bKeepRule, bWorld[11], bWeatherRule, bRulesDone };
+        for (Button* b : rules) column.add(*b, width, w);
+    } else {
+        column.add(tLevelName, width, w, 12);
+        column.add(tSeed, width, w, 12);
+        Button* main[] = { bGamemode, bRules, bOptions, bCreate };
+        for (Button* b : main) column.add(*b, width, w);
+    }
+    if (column.end()) layoutColumn();
+}
+
+void SimpleChooseLevelScreen::mouseWheel(int dx, int dy, int xm, int ym)
+{
+    if (narrow() && column.wheel(dy)) setupPositions();
 }
 
 void SimpleChooseLevelScreen::tick()
@@ -257,6 +286,14 @@ void SimpleChooseLevelScreen::tick()
 
 void SimpleChooseLevelScreen::render( int xm, int ym, float a )
 {
+    if (narrow()) {
+        const bool moved = column.drag(ym);
+        if (column.dragged) {
+            waterSlider.cancel();
+            oreSlider.cancel();
+        }
+        if (moved) setupPositions();
+    }
     renderDirtBackground(0);
     glEnable2(GL_BLEND);
 
@@ -268,14 +305,14 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
     }
     if (showOptions) waterSlider.render(minecraft, xm, ym);
     if (showOptions) oreSlider.render(minecraft, xm, ym);
-    if (modeDesc && !showOptions && !showRules) {
+    if (modeDesc && !showOptions && !showRules && !narrow()) {
         drawCenteredString(minecraft->font, modeDesc, width / 2, bGamemode->y + bGamemode->height + 4, 0xffcccccc);
     }
 
-    if (!showOptions && !showRules) drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
-    if (!showOptions && !showRules) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions && !showRules && tLevelName.x >= 0) drawString(minecraft->font, "World name:", tLevelName.x, tLevelName.y - Font::DefaultLineHeight - 2, 0xffcccccc);
+    if (!showOptions && !showRules && tSeed.x >= 0) drawString(minecraft->font, "World seed:", tSeed.x, tSeed.y - Font::DefaultLineHeight - 2, 0xffcccccc);
 
-    if (showRules) {
+    if (showRules && !narrow()) {
         drawCenteredString(minecraft->font, "Modern movement: sprint, crouch, jump on the right", width / 2, bWorld[11]->y + bWorld[11]->height + 8, 0xffcccccc);
     }
     Screen::render(xm, ym, a);
@@ -285,6 +322,7 @@ void SimpleChooseLevelScreen::render( int xm, int ym, float a )
 // mouse clicks should also manage textbox focus explicitly
 void SimpleChooseLevelScreen::mouseClicked(int x, int y, int buttonNum)
 {
+    if (narrow()) column.press(y);
     if (showOptions) waterSlider.mouseClicked(minecraft, x, y, buttonNum);
     if (showOptions) oreSlider.mouseClicked(minecraft, x, y, buttonNum);
 
@@ -328,6 +366,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
 
     if (button == bOptions || button == bWorld[7]) {
         showOptions = (button == bOptions);
+        column.offset = 0;
         tLevelName.loseFocus(minecraft);
         tSeed.loseFocus(minecraft);
         setupPositions();
@@ -336,6 +375,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
 
     if (button == bRules || button == bRulesDone) {
         showRules = (button == bRules);
+        column.offset = 0;
         tLevelName.loseFocus(minecraft);
         tSeed.loseFocus(minecraft);
         setupPositions();
@@ -431,5 +471,10 @@ void SimpleChooseLevelScreen::mouseReleased(int x, int y, int buttonNum)
 {
     waterSlider.mouseReleased(minecraft, x, y, buttonNum);
     oreSlider.mouseReleased(minecraft, x, y, buttonNum);
+    // a drag scrolls; it must not press what it ends on
+    if (narrow() && column.dragged && clickedButton) {
+        clickedButton->released(x, y);
+        clickedButton = NULL;
+    }
     ChooseLevelScreen::mouseReleased(x, y, buttonNum);
 }

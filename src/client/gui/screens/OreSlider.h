@@ -38,12 +38,21 @@ public:
 	void mouseClicked(Minecraft* minecraft, int mx, int my, int buttonNum) override {
 		if (!pointInside(mx, my)) return;
 		m_mouseDownOnElement = true;
+		before = step;
 		drag(mx);
 	}
 
 	void mouseReleased(Minecraft* minecraft, int mx, int my, int buttonNum) override {
 		if (m_mouseDownOnElement) drag(mx);
 		m_mouseDownOnElement = false;
+		m_percentage = step / 2.0f;
+	}
+
+	// the press turned out to be a scroll: put the value back
+	void cancel() {
+		if (!m_mouseDownOnElement) return;
+		m_mouseDownOnElement = false;
+		step = before;
 		m_percentage = step / 2.0f;
 	}
 
@@ -61,6 +70,7 @@ private:
 	}
 
 	int step;
+	int before;
 };
 
 #endif

@@ -77,7 +77,8 @@ protected:
 	int tabButtonIndex;
 
 	Font* font;
-private:
+protected:
+	// cleared by screens that turn a press into a drag
 	Button* clickedButton;
 };
 

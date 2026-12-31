@@ -6,6 +6,7 @@
 #include "OreSlider.h"
 #include "../../../world/level/LevelSettings.h"
 #include "../components/TextBox.h"
+#include "../components/ColumnScroll.h"
 #include "../components/Button.h"    // for Touch::THeader
 class Button;
 class ImageButton;
@@ -27,10 +28,14 @@ public:
 	bool handleBackEvent(bool isDown);
 	virtual void keyPressed(int eventKey);
 	virtual void mouseClicked(int x, int y, int buttonNum);
+	virtual void mouseWheel(int dx, int dy, int xm, int ym);
 	virtual void mouseReleased(int x, int y, int buttonNum);
 
 private:
 	void updateOptionLabels();
+	void layoutColumn();
+	bool narrow() const { return width < ColumnScroll::MinTwoColumnWidth; }
+	ColumnScroll column;
 
 	// "World options" page toggles plus "Done"
 	static const int OPTION_BUTTONS = 12;
