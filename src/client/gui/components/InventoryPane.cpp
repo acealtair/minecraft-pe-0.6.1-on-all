@@ -98,8 +98,6 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 			if (lastItemTicks > 0 && lastItemIndex == j) {
 				int gv = 255 - lastItemTicks * 15;
 				t.color(gv, gv, gv, (allowed && citem->count <= 0)?0x60:0xff);
-			} else if (screen->isDimmed(j)) {
-				t.color(255, 255, 255, 0x80);	// see-through item
 			} else {
 				t.color(255, 255, 255, (allowed && citem->count <= 0)?0x60:0xff);
 			}          
@@ -113,6 +111,23 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 
 	}
 	t.endOverrideAndDraw();
+
+	// tiles on the hotbar are shaded, the picked up one is lit with a count bar
+	glDisable2(GL_TEXTURE_2D);
+	for (unsigned int i = 0; i < items.size(); ++i) {
+		GridItem& item = items[i];
+		const float x1 = item.xf + itemBbox.w, y1 = item.yf + itemBbox.h;
+		if (screen->isDimmed(item.id))
+			fill(item.xf, item.yf, x1, y1, 0x40000000);
+		const float share = screen->pickedShare(this, item.id);
+		if (share >= 0) {
+			fill(item.xf, item.yf, x1, y1, 0x50ffffff);
+			fill(item.xf + 8, item.yf + 3, item.xf + 24, item.yf + 5, 0xff606060);
+			fill(item.xf + 8, item.yf + 3, item.xf + 8 + 16 * share, item.yf + 5, 0xff00ff00);
+		}
+	}
+	glEnable2(GL_BLEND);
+	glEnable2(GL_TEXTURE_2D);
 
 	if (marked) {
 		glDisable2(GL_TEXTURE_2D);

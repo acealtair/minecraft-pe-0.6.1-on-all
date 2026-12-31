@@ -55,6 +55,8 @@ public:
 	virtual bool addItem(const InventoryPane* forPane, int index) = 0;
 	virtual bool isAllowed( int slot ) = 0;
 	virtual bool isDimmed(int slot) { return false; }
+	// how much of a tile is picked up, 0..1; negative when it isn't
+	virtual float pickedShare(const InventoryPane* pane, int slot) { return -1; }
 	virtual std::vector<const ItemInstance*> getItems(const InventoryPane* forPane) = 0;
 };
 

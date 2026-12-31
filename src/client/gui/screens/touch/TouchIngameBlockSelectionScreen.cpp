@@ -21,6 +21,7 @@
 #include "../../../player/input/touchscreen/TouchAreaModel.h"
 #include "../ArmorScreen.h"
 #include "../ItemTabs.h"
+#include "../ItemMove.h"
 #include "../../components/NinePatch.h"
 #include "../../../../world/item/Item.h"
 #include "../../../../world/level/tile/Tile.h"
@@ -57,7 +58,11 @@ static const int By = 6; // Border Frame height
 IngameBlockSelectionScreen::IngameBlockSelectionScreen() 
 :	selectedItem(0),
 	_blockList(NULL),
-	_pendingClose(false)
+	_pendingClose(false),
+	_armed(false),
+	_picked(-1),
+	_pickedCount(0),
+	_heldMs(-1)
 {
 }
 
@@ -143,7 +148,15 @@ void IngameBlockSelectionScreen::mouseClicked(int x, int y, int buttonNum) {
 	// tapping the hotbar picks the slot the next item goes to
 	const int slot = minecraft->gui.getSlotIdAt(Mouse::getX(), Mouse::getY());
 	if (slot >= 0 && slot < minecraft->gui.getNumSlots() - 1) {
-		minecraft->player->inventory->selectSlot(slot);
+		Inventory* inventory = minecraft->player->inventory;
+		// either order works: slot then item, or item then slot
+		_armed = !(_armed && slot == inventory->selected);
+		inventory->selectSlot(slot);
+		if (_picked >= 0) {
+			shortcut(_picked);
+			_picked = -1;
+			_armed = false;
+		}
 		_pendingClose = false;
 		return;
 	}
@@ -183,25 +196,72 @@ bool IngameBlockSelectionScreen::addItem(const InventoryPane* pane, int itemId)
 	if (itemId < 0 || itemId >= (int)_shown.size()) return false;
 	itemId = _shown[itemId];
 
-	if (!inventory->getItem(itemId))
-		return false;
+	const int held = _heldMs;
+	_heldMs = -1;
+	ItemInstance* item = inventory->getItem(itemId);
 
-	// shortcut it from the selected hotbar slot; if another slot already had
-	// it, that one takes what the selected slot held
+	// the creative list can't be rearranged, so a tap always shortcuts
+	if (minecraft->isCreativeMode() || _armed) {
+		if (!ItemMove::has(item)) return false;
+		_armed = false;
+		shortcut(itemId);
+		return true;
+	}
+
+	if (_picked < 0) {
+		if (!ItemMove::has(item)) return false;
+		_picked = itemId;
+		_pickedCount = ItemMove::countFor(item->count, held);
+		return true;
+	}
+
+	const int from = _picked;
+	_picked = -1;
+	// hotbar shortcuts follow their items around
+	int links[Inventory::MAX_SELECTION_SIZE];
+	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
+		links[i] = inventory->linkedSlots[i].inventorySlot;
+	ItemInstance* source = inventory->getItem(from);
+	const bool swapped = ItemMove::has(source) && ItemMove::has(item)
+		&& !ItemInstance::isStackable(source, item);
+	if (!ItemMove::move(inventory, from, inventory, itemId, _pickedCount, false, false))
+		return false;
+	const bool emptied = !ItemMove::has(inventory->getItem(from));
+	bool targetLinked = false;
+	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
+		targetLinked = targetLinked || links[i] == itemId;
+	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i) {
+		if (links[i] == from && swapped) links[i] = itemId;
+		else if (links[i] == from && emptied) links[i] = targetLinked? -1 : itemId;
+		else if (links[i] == itemId && swapped) links[i] = from;
+		inventory->linkedSlots[i].inventorySlot = links[i];
+	}
+	return true;
+}
+
+void IngameBlockSelectionScreen::shortcut(int itemId)
+{
+	Inventory* inventory = minecraft->player->inventory;
+	// if another slot already had it, that one takes what the selected slot held
 	const int previous = inventory->linkedSlots[inventory->selected].inventorySlot;
 	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
 		if (i != inventory->selected && inventory->linkedSlots[i].inventorySlot == itemId)
 			inventory->linkedSlots[i].inventorySlot = previous;
 	inventory->moveToSelectionSlot(inventory->selected, itemId, false);
 #ifdef __APPLE__
-	minecraft->soundEngine->playUI("random.pop", 0.3f, 0.3f);//1.0f + 0.2f*(Mth::random()-Mth::random()));
+	minecraft->soundEngine->playUI("random.pop", 0.3f, 0.3f);
 #else
-    minecraft->soundEngine->playUI("random.pop2", 1.0f, 0.3f);//1.0f + 0.2f*(Mth::random()-Mth::random()));
+	minecraft->soundEngine->playUI("random.pop2", 1.0f, 0.3f);
 #endif
-
 	// Flash the selected gui item
 	minecraft->gui.flashSlot(inventory->selected);
-    return true;
+}
+
+float IngameBlockSelectionScreen::pickedShare(const InventoryPane* pane, int slot)
+{
+	if (slot < 0 || slot >= (int)_shown.size() || _shown[slot] != _picked) return -1;
+	ItemInstance* item = minecraft->player->inventory->getItem(_picked);
+	return ItemMove::has(item)? Mth::Min(1.0f, (float)_pickedCount / item->count) : -1;
 }
 
 void IngameBlockSelectionScreen::tick()
@@ -217,6 +277,18 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 
 	_frame.draw(minecraft, "Inventory");
 	Screen::render(xm, ym, a);
+	int id, ms;
+	_blockList->markerIndex = -1;
+	if (_blockList->queryHoldTime(&id, &ms) && id >= 0 && id < (int)_shown.size()) {
+		_heldMs = ms;
+		ItemInstance* item = minecraft->player->inventory->getItem(_shown[id]);
+		if (!minecraft->isCreativeMode() && !_armed && _picked < 0
+				&& ItemMove::has(item) && item->count > 1 && ms >= ItemMove::MinHoldMs) {
+			_blockList->markerType = 1;
+			_blockList->markerIndex = id;
+			_blockList->markerShare = (float)ItemMove::countFor(item->count, ms) / item->count;
+		}
+	}
 	_blockList->render(xm, ym, a);
 	const IntRectangle& room = _frame.content;
 	_frame.drawBezel(room.x + 1, room.y + 1, room.w - 2, room.h - 1);

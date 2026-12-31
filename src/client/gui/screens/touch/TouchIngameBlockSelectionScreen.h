@@ -67,6 +67,10 @@ private:
 
 	void selectFilter(int filter);
 	bool isDimmed(int slot);
+	float pickedShare(const InventoryPane* pane, int slot);
+	void shortcut(int inventorySlot);
+	bool _armed;	// a hotbar slot was just tapped: the next item goes there
+	int _picked, _pickedCount, _heldMs;
 	std::vector<int> _shown;	// inventory slots listed under the open filter
 };
 

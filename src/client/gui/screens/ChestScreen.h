@@ -35,12 +35,15 @@ public:
 	// IInventoryPaneCallback
 	bool addItem(const Touch::InventoryPane* pane, int itemId);
 	bool isAllowed( int slot );
+	float pickedShare(const Touch::InventoryPane* pane, int slot);
 	std::vector<const ItemInstance*> getItems( const Touch::InventoryPane* forPane );
 	//const ItemList& getItems(const ItemPane* forPane);
 private:
 	void setupPane();
 
-	bool handleAddItem(FillingContainer* from, FillingContainer* to, int itemIndex);
+	FillingContainer* containerOf(const Touch::InventoryPane* pane);
+	FillingContainer* _picked;
+	int _pickedSlot, _pickedCount;
 	void handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, int xm, int ym, float a);
 
 	std::string currentItemDesc;
