@@ -40,6 +40,7 @@ public:
 
 	const RectangleArea& getRectangleArea();
     const RectangleArea& getPauseRectangleArea();
+	const RectangleArea& getChatRectangleArea() { return *aChat; }
 	// the right-hand jump button; off screen unless the world rule is on
 	IArea* getSideJumpArea() { return &_sideColumn; }
 

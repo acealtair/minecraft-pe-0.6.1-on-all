@@ -152,6 +152,9 @@ void IngameBlockSelectionScreen::mouseClicked(int x, int y, int buttonNum) {
 		if (_picked >= 0) {
 			shortcut(_picked);
 			_picked = -1;
+		} else {
+			// tapping the hotbar with nothing picked up clears that slot
+			inventory->linkedSlots[slot].inventorySlot = -1;
 		}
 		_pendingClose = false;
 		return;
@@ -308,8 +311,10 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 		}
 	}
 	_blockList->render(xm, ym, a);
+	// the border hugs the tiles; what is left over belongs to the window
 	const IntRectangle& room = _frame.content;
-	_frame.drawBezel(room.x + 1, room.y + 1, room.w - 2, room.h - 1);
+	const int tiles = InventoryColumns * ItemSize;
+	_frame.drawBezel((width - tiles) / 2 - 2, room.y + 1, tiles + 4, room.h - 1);
 	glEnable2(GL_DEPTH_TEST);
 }
 
@@ -318,7 +323,8 @@ bool IngameBlockSelectionScreen::isDimmed(int slot)
 {
 	if (slot < 0 || slot >= (int)_shown.size()) return false;
 	Inventory* inventory = minecraft->player->inventory;
-	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
+	// the last link sits behind the "..." button, so it isn't on show
+	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE - 1; ++i)
 		if (inventory->linkedSlots[i].inventorySlot == _shown[slot]) return true;
 	return false;
 }

@@ -131,9 +131,8 @@ public:
 			_area.exclude(&moveArea);
 			_area.exclude(&inventoryArea);
 			if (sideJumpArea) _area.exclude(sideJumpArea);
-#ifdef __APPLE__
-            _area.exclude(&pauseArea);
-#endif /*__APPLE__*/
+			// touching the top buttons must not reach the world
+			_area.exclude(&pauseArea);
 			//LOGI("Movearea: %f %f %f% f\n", moveArea._x0, moveArea._x1, moveArea._y0, moveArea._y1);
 
 			_model.clear();
@@ -430,6 +429,8 @@ public:
 		_move.onConfigChanged(c);
 		_turnBuild.moveArea = _move.getRectangleArea();
 		_turnBuild.pauseArea = _move.getPauseRectangleArea();
+		// chat sits right beside pause, so one rectangle covers both
+		_turnBuild.pauseArea._x0 = _move.getChatRectangleArea()._x0;
 		_turnBuild.sideJumpArea = _move.getSideJumpArea();
 		_turnBuild.inventoryArea = _mc->gui.getRectangleArea( _mc->options.getBooleanValue(OPTIONS_IS_LEFT_HANDED)? 1 : -1 );
 		_turnBuild.setSensitivity(c.options->getBooleanValue(OPTIONS_IS_JOY_TOUCH_AREA)? 1.8f : 1.0f);
