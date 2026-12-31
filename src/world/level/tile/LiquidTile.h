@@ -99,12 +99,12 @@ public:
         if (material == Material::water && random->nextInt(64) == 0) {
             int d = level->getData(x, y, z);
             if (d > 0 && d < 8) {
-                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", random->nextFloat() * 0.25f + 0.75f, random->nextFloat() * 1.0f + 0.5f);
+                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", 1.0f, random->nextFloat() * 1.0f + 0.5f);
             }
         }
         if (material == Material::lava) {
             if (random->nextInt(200) == 0) {
-                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.lava", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
+                level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.lava", 0.8f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
             }
             if (level->getMaterial(x, y + 1, z) == Material::air && !level->isSolidRenderTile(x, y + 1, z)) {
                 if (random->nextInt(100) == 0) {
@@ -112,7 +112,7 @@ public:
                     float yy = y + yy1;
                     float zz = z + random->nextFloat();
                     level->addParticle(PARTICLETYPE(lava), xx, yy, zz, 0, 0, 0);
-                    level->playSound(xx, yy, zz, "liquid.lavapop", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
+                    level->playSound(xx, yy, zz, "liquid.lavapop", 0.6f + random->nextFloat() * 0.3f, 0.9f + random->nextFloat() * 0.15f);
                 }
             }
         }
