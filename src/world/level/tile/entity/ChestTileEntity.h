@@ -25,6 +25,9 @@ public:
 	std::string getName() const;
 
     ItemInstance* getItem(int slot);
+	void setItem(int slot, ItemInstance* item);
+	bool add(ItemInstance* item);
+	void clearSlot(int slot);
 	//void setItem(int slot, ItemInstance* item);
     //ItemInstance removeItem(int slot, int count);
     //ItemInstance removeItemNoUpdate(int slot);
@@ -55,6 +58,8 @@ public:
 	ChestTileEntity* w;
 	ChestTileEntity* s;
 
+	// the other half of a double chest while it is open: slots 27-53
+	ChestTileEntity* pair;
 	float openness, oOpenness;
 	int openCount;
 

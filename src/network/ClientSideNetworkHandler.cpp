@@ -948,6 +948,10 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 	if (packet->type == ContainerType::CONTAINER) {
 		ChestTileEntity* te = new ChestTileEntity();
 		te->clientSideOnly = true;
+		if (packet->size > te->getContainerSize()) {
+			te->pair = new ChestTileEntity();
+			te->pair->clientSideOnly = true;
+		}
 		minecraft->player->openContainer(te);
 		if (minecraft->player->containerMenu)
 			minecraft->player->containerMenu->containerId = packet->containerId;

@@ -11,19 +11,46 @@ ChestTileEntity::ChestTileEntity()
 	openCount(0),
 	openness(0), oOpenness(0),
 	hasCheckedNeighbors(false),
-	n(NULL), s(NULL), w(NULL), e(NULL)
+	n(NULL), s(NULL), w(NULL), e(NULL),
+	pair(NULL)
 {
 	//rendererId = TR_CHEST_RENDERER;
 }
 
 int ChestTileEntity::getContainerSize() const
 {
-	return ItemsSize;
+	return pair? 2 * ItemsSize : ItemsSize;
 }
 
 ItemInstance* ChestTileEntity::getItem( int slot )
 {
-	return items[slot];
+	if (pair && slot >= ItemsSize)
+		return pair->FillingContainer::getItem(slot - ItemsSize);
+	return FillingContainer::getItem(slot);
+}
+
+void ChestTileEntity::setItem( int slot, ItemInstance* item )
+{
+	if (pair && slot >= ItemsSize)
+		pair->FillingContainer::setItem(slot - ItemsSize, item);
+	else
+		FillingContainer::setItem(slot, item);
+}
+
+bool ChestTileEntity::add( ItemInstance* item )
+{
+	bool added = FillingContainer::add(item);
+	if (pair && item && !item->isNull() && item->count > 0)
+		added = pair->FillingContainer::add(item) || added;
+	return added;
+}
+
+void ChestTileEntity::clearSlot( int slot )
+{
+	if (pair && slot >= ItemsSize)
+		pair->FillingContainer::clearSlot(slot - ItemsSize);
+	else
+		FillingContainer::clearSlot(slot);
 }
 
 /*

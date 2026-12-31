@@ -141,8 +141,10 @@ ChestScreen::~ChestScreen() {
 
 	delete menu;
 
-	if (chest->clientSideOnly)
+	if (chest->clientSideOnly) {
+		delete chest->pair;
 		delete chest;
+	}
 }
 
 void ChestScreen::init() {

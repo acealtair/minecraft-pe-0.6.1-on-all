@@ -1,5 +1,6 @@
 #include "ContainerMenu.h"
 #include "../Container.h"
+#include "../level/tile/entity/ChestTileEntity.h"
 #include "../entity/player/Player.h"
 #include "../item/ItemInstance.h"
 
@@ -27,7 +28,10 @@ std::vector<ItemInstance> ContainerMenu::getItems()
 
 bool ContainerMenu::tileEntityDestroyedIsInvalid( int tileEntityId )
 {
-	return (this->tileEntityId == tileEntityId);
+	// either half of a double chest
+	ChestTileEntity* chest = (ChestTileEntity*) container;
+	return (this->tileEntityId == tileEntityId)
+		|| (chest->pair && chest->pair->runningId == tileEntityId);
 	/*
 	return (this->tileEntityId >= 0
 		&&	this->tileEntityId == tileEntityId);
