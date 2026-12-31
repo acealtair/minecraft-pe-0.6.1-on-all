@@ -5,6 +5,7 @@
 
 #include "../components/InventoryPane.h"
 #include "../components/Button.h"
+#include "ItemTabs.h"
 
 class Font;
 class CItem;
@@ -29,7 +30,6 @@ public:
 
 	void tick();
 	void render(int xm, int ym, float a);
-	bool renderGameBehind();
 	void buttonClicked(Button* button);
 
 	// IInventoryPaneCallback
@@ -40,14 +40,11 @@ public:
 private:
 	void setupPane();
 
-	void drawSlotItemAt(Tesselator& t, const ItemInstance* item, int x, int y, bool selected);
 	bool handleAddItem(FillingContainer* from, FillingContainer* to, int itemIndex);
 	void handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, int xm, int ym, float a);
 
 	std::string currentItemDesc;
-	ImageButton btnClose;
-	Touch::THeader bHeader;
-	Touch::THeader bHeaderChest;
+	InventoryFrame _frame;
 
 	Touch::InventoryPane* inventoryPane;
 	Touch::InventoryPane* chestPane;
@@ -59,12 +56,6 @@ private:
 
 	int selectedSlot;
 
-	// GUI elements such as 9-Patches
-	NinePatchLayer* guiBackground;
-	NinePatchLayer* guiSlot;
-	NinePatchLayer* guiSlotMarked;
-	NinePatchLayer* guiSlotMarker;
-	NinePatchLayer* guiPaneFrame;
 	Player* player;
 	ChestTileEntity* chest;
 };

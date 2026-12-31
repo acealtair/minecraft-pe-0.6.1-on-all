@@ -135,7 +135,9 @@ void InventoryFrame::layout( int width, int height ) {
 	const int size = Mth::Min(32, (_height - 8) / 4);
 
 	_close.width = _close.height = 19;
-	_close.x = width - 4 - (size + 19) / 2;
+	// no columns at all: the panel takes the whole width
+	const int margin = (_side[0] || !_filters.empty())? size : 0;
+	_close.x = margin? width - 4 - (size + 19) / 2 : width - 27;
 	_close.y = 4;
 
 	// both columns sit in the middle of the screen, not of the panel
@@ -151,7 +153,7 @@ void InventoryFrame::layout( int width, int height ) {
 		_filters[i]->y = Mth::Max(25, (height - (int)_filters.size() * size) / 2) + i * size;
 		_filters[i]->width = _filters[i]->height = size;
 	}
-	content = IntRectangle(size + 8, TITLE + 2, width - 2 * size - 16, _height - TITLE - 6);
+	content = IntRectangle(margin + 8, TITLE + 2, width - 2 * margin - 16, _height - TITLE - 6);
 }
 
 void InventoryFrame::draw( Minecraft* minecraft, const std::string& title ) {
@@ -163,7 +165,8 @@ void InventoryFrame::draw( Minecraft* minecraft, const std::string& title ) {
 
 	const int left = size + 10;
 	const int right = _width - size - 10;
-	barsShown = minecraft->gameMode->canHurtPlayer()
+	// an untitled window uses the bar for something else
+	barsShown = !title.empty() && minecraft->gameMode->canHurtPlayer()
 		&& !minecraft->options.getBooleanValue(OPTIONS_HIDEGUI)
 		&& left + Gui::BAR_WIDTH + 4 <= x;
 	if (barsShown)

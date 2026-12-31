@@ -113,31 +113,16 @@ ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
 :	super(new ContainerMenu(chest, chest->runningId)), //@huge @attn
 	inventoryPane(NULL),
 	chestPane(NULL),
-	btnClose(4, ""),
-	bHeader (5, "Inventory"),
-	bHeaderChest (6, "Chest"),
-	guiBackground(NULL),
-	guiSlot(NULL),
-	guiSlotMarked(NULL),
-	guiSlotMarker(NULL),
 	player(player),
 	chest(chest),
 	selectedSlot(-1),
 	doRecreatePane(false)
-	//guiSlotItem(NULL),
-	//guiSlotItemSelected(NULL)
 {
 }
 
 ChestScreen::~ChestScreen() {
 	delete inventoryPane;
 	delete chestPane;
-
-	delete guiBackground;
-	delete guiSlot;
-	delete guiSlotMarked;
-	delete guiSlotMarker;
-	delete guiPaneFrame;
 
 	delete menu;
 
@@ -149,48 +134,12 @@ ChestScreen::~ChestScreen() {
 
 void ChestScreen::init() {
 	super::init();
-	//printf("-> %d\n", width/2);
-
-	ImageDef def;
-	def.name = "gui/spritesheet.png";
-	def.x = 0;
-	def.y = 1;
-	def.width = def.height = 18;
-	def.setSrc(IntRectangle(60, 0, 18, 18));
-	btnClose.setImageDef(def, true);
-	btnClose.scaleWhenPressed = false;
-
-	buttons.push_back(&bHeader);
-	buttons.push_back(&bHeaderChest);
-	buttons.push_back(&btnClose);
-
-	// GUI - nine patches
-	NinePatchFactory builder(minecraft->textures, "gui/spritesheet.png");
-
-	guiBackground   = builder.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4);
-	guiSlot         = builder.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3);
-	guiSlotMarked   = builder.createSymmetrical(IntRectangle(0, 44, 8, 8), 3, 3);
-	guiSlotMarker   = builder.createSymmetrical(IntRectangle(10, 42, 16, 16), 5, 5);
-	guiPaneFrame    = builder.createSymmetrical(IntRectangle(28, 42, 4, 4), 1, 1)->exclude(4);
+	// a window from a block: no screen tabs, no filters
+	_frame.init(minecraft, buttons, InventoryFrame::NONE, false);
 }
 
 void ChestScreen::setupPositions() {
-	// Left  - Categories
-	bHeader.x = 0;
-	bHeader.y = bHeaderChest.y = 0;
-	bHeader.width = bHeaderChest.width = width / 2;// -  bDone.w;
-	bHeaderChest.x = bHeader.x + bHeader.width;
-
-	// Right  - Description
-	btnClose.width = btnClose.height = 19;
-	btnClose.x = width - btnClose.width;
-	btnClose.y = 0;
-
-	//guiPaneFrame->setSize((float)paneFuelRect.w + 2, (float)paneFuelRect.h + 4);
-	guiBackground->setSize((float)width, (float)height);
-	//guiSlotItem->setSize((float)width, 22); //@todo
-	//guiSlotItemSelected->setSize((float)width, 22);
-
+	_frame.layout(width, height);
 	setupPane();
 }
 
@@ -237,7 +186,7 @@ void ChestScreen::handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, in
 		}
 
 		pane->render(xm, ym, a);
-		guiPaneFrame->draw(t, (float)(pane->rect.x - 1), (float)(pane->rect.y - 1));
+		_frame.drawBezel(pane->rect.x - 1, pane->rect.y - 1, pane->rect.w + 2, pane->rect.h + 2);
 		//LOGI("query-iv: %d, %d\n", gridId, heldMs);
 
 	}
@@ -246,14 +195,21 @@ void ChestScreen::handleRenderPane(Touch::InventoryPane* pane, Tesselator& t, in
 void ChestScreen::render(int xm, int ym, float a) {
 	const int N = 5;
 	static StopwatchNLast r(N);
-	//renderBackground();
-
 	Tesselator& t = Tesselator::instance;
-	guiBackground->draw(t, 0, 0);
+	glDisable2(GL_DEPTH_TEST);
+	glEnable2(GL_BLEND);
+	// each column is named in the title bar, so there is no title of its own
+	_frame.draw(minecraft, "");
 	glEnable2(GL_ALPHA_TEST);
-
-	// Buttons (Left side + crafting)
 	super::render(xm, ym, a);
+
+	if (chestPane && inventoryPane) {
+		drawCenteredString(minecraft->font, chest->getContainerSize() > 27? "Large Chest" : "Chest",
+			chestPane->rect.x + chestPane->rect.w / 2, 6, 0xffffffff);
+		// kept clear of the close button
+		drawCenteredString(minecraft->font, "Inventory",
+			inventoryPane->rect.x + inventoryPane->rect.w / 2 - 8, 6, 0xffffffff);
+	}
 
 	heldMs = -1;
 
@@ -297,11 +253,12 @@ void ChestScreen::render(int xm, int ym, float a) {
 	t.colorABGR(0xffffffff);
 	glDisable2(GL_BLEND);
 
+	glEnable2(GL_DEPTH_TEST);
 	minecraft->textures->loadAndBindTexture("gui/spritesheet.png");
 }
 
 void ChestScreen::buttonClicked(Button* button) {
-	if (button == &btnClose) {
+	if (_frame.isClose(button)) {
 		minecraft->player->closeContainer();
 	}
 }
@@ -395,11 +352,6 @@ bool ChestScreen::isAllowed( int slot )
 	return true;
 }
 
-bool ChestScreen::renderGameBehind()
-{
-	return false;
-}
-
 std::vector<const ItemInstance*> ChestScreen::getItems( const Touch::InventoryPane* forPane )
 {
 	if (forPane == inventoryPane) {
@@ -430,28 +382,23 @@ void ChestScreen::setupPane()
 		chestItems.push_back(item);
 	}
 
-	int maxWidth = width/2 - Bx/2;//- Bx - Bx/*- Bx*/;
-	int InventoryColumns = maxWidth / ItemSize;
-	const int realWidth = InventoryColumns * ItemSize;
-	int paneWidth = realWidth;// + Bx + Bx;
-	const int realBx = (width/2 - realWidth) / 2;
-    
-	IntRectangle rect(realBx,
-#ifdef __APPLE__
-		24 + By - ((width==240)?1:0), realWidth, ((width==240)?1:0) + height-By-By-24);
-#else
-		24 + By, realWidth, height-By-By-24);
-#endif
-	// IntRectangle(0, 0, 100, 100)
+	// the chest on the left, what you carry on the right
+	const IntRectangle& room = _frame.content;
+	const int half = (room.w - 8) / 2;
+	const int columns = Mth::Max(1, half / ItemSize);
+	const int paneWidth = columns * ItemSize;
+	const int inset = (half - paneWidth) / 2;
+	IntRectangle left(room.x + inset + 2, room.y + 5, paneWidth, room.h - 8);
+	IntRectangle right(left.x + half + 4, left.y, paneWidth, left.h);
+	IntRectangle rect = right;
+
 	if (inventoryPane) delete inventoryPane;
 	inventoryPane = new Touch::InventoryPane(this, minecraft, rect, paneWidth, BorderPixels, minecraft->player->inventory->getContainerSize() - Inventory::MAX_SELECTION_SIZE, ItemSize, (int)BorderPixels);
 	inventoryPane->fillMarginX = 0;
 	inventoryPane->fillMarginY = 0;
-	guiPaneFrame->setSize((float)rect.w + 2, (float)rect.h + 2);
-
-	panesBbox = rect;
-	rect.x += width/2;// - rect.w - Bx;
-	panesBbox.w += (rect.x - panesBbox.x);
+	panesBbox = left;
+	panesBbox.w = right.x + right.w - left.x;
+	rect = left;
 
 	if (chestPane) delete chestPane;
 	chestPane = new Touch::InventoryPane(this, minecraft, rect, paneWidth, BorderPixels, chest->getContainerSize(), ItemSize, (int)BorderPixels);
@@ -460,20 +407,4 @@ void ChestScreen::setupPane()
 	LOGI("Creating new panes\n:"
 		"          Inventory %d %p\n"
 		"          Chest     %d %p\n", (int)inventoryItems.size(), inventoryPane, (int)chestItems.size(), chestPane);
-}
-
-void ChestScreen::drawSlotItemAt( Tesselator& t, const ItemInstance* item, int x, int y, bool selected)
-{
-	float xx = (float)x;
-	float yy = (float)y;
-
-	(selected? guiSlot/*Marked*/ : guiSlot)->draw(t, xx, yy);
-
-	if (selected)
-		guiSlotMarker->draw(t, xx - 2, yy - 2);
-
-	if (item && !item->isNull()) {
-		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, xx + 7, yy + 8, true);
-		minecraft->gui.renderSlotText(item, xx + 7, yy + 8, true, true);
-	}
 }
