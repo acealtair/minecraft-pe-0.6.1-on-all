@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "EntityTypes.h"
 #include "EntityPos.h"
 #include "../level/Level.h"
 #include "../level/tile/LiquidTile.h"
@@ -676,8 +677,12 @@ void Entity::push( Entity* e )
 		xa *= 1 - pushthrough;
 		za *= 1 - pushthrough;
 
-		this->push(-xa, 0, -za);
-		e->push(xa, 0, za);
+		// animals don't shove players around (players can still push them)
+		const int animal = MobTypes::BaseCreature;
+		if (!(isPlayer() && e->getCreatureBaseType() == animal))
+			this->push(-xa, 0, -za);
+		if (!(e->isPlayer() && getCreatureBaseType() == animal))
+			e->push(xa, 0, za);
 	}
 }
 

@@ -333,8 +333,8 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		{
 			setButton = true;
 			heldJump = true;
-			if (player->isInWater() || Multitouch::isPressed(p))
-				jumping = true;
+			// held, not just tapped: swimming, lava and climbing out need it every tick
+			jumping = true;
 		}
 		else if (areaId == AREA_DPAD_C && _crouchRule)
 		{
@@ -356,8 +356,8 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		{
 			setButton = true;
 			heldJump = true;
-			// If we're in water or pressed down on the button: jump
-			if (player->isInWater()) {
+			// If we're in a liquid or pressed down on the button: jump
+			if (player->isInWater() || player->isInLava()) {
 				jumping = true;
 			}
 			else if (Multitouch::isPressed(p)) {
@@ -374,7 +374,7 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		if	(areaId == AREA_DPAD_N)
 		{
 			setButton = true;
-			if (player->isInWater())
+			if (player->isInWater() || player->isInLava())
 				jumping = true;
 			else if (!isChangingFlightHeight)
 				tmpForward = true;
