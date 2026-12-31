@@ -29,6 +29,9 @@ public class SoundPlayer
 			new SoundId(R.raw.click, "random.click"),
 			new SoundId(R.raw.explode, "random.explode"),
 			new SoundId(R.raw.splash, "random.splash"),
+			new SoundId(R.raw.water, "liquid.water"),
+			new SoundId(R.raw.lava, "liquid.lava"),
+			new SoundId(R.raw.lavapop, "liquid.lavapop"),
 			new SoundId(R.raw.hurt, "random.hurt"),
 			new SoundId(R.raw.pop, "random.pop"),
 
