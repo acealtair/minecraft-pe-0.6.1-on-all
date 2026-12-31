@@ -905,6 +905,16 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
 	int yTile0 = Mth::floor(a.y);
 	int zTile0 = Mth::floor(a.z);
 
+	// the block the ray starts in, such as the top of a door being stood in
+	if (!solidOnly) {
+		const int t = getTile(xTile0, yTile0, zTile0);
+		if (t > 0 && Tile::tiles[t]->mayPick(getData(xTile0, yTile0, zTile0), liquid)
+				&& !Tile::tiles[t]->isSolidRender()) {
+			HitResult r = Tile::tiles[t]->clip(this, xTile0, yTile0, zTile0, a, b);
+			if (r.isHit()) return r;
+		}
+	}
+
 	int maxIterations = 200;
 	while (maxIterations-- >= 0) {
 		if (a.x != a.x || a.y != a.y || a.z != a.z)

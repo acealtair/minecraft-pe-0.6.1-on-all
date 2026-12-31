@@ -466,6 +466,12 @@ void TouchscreenInput_TestFps::tick( Player* player )
 #endif
 
 	if (sneaking) {
+		// the stick and the arrow can add up to 2, which made crouching twice as fast
+		const float length = Mth::sqrt(xa * xa + ya * ya);
+		if (length > 1) {
+			xa /= length;
+			ya /= length;
+		}
 		xa *= 0.3f;
 		ya *= 0.3f;
 	}

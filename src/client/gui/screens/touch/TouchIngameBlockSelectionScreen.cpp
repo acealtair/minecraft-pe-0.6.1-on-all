@@ -59,7 +59,6 @@ IngameBlockSelectionScreen::IngameBlockSelectionScreen()
 :	selectedItem(0),
 	_blockList(NULL),
 	_pendingClose(false),
-	_armed(false),
 	_picked(-1),
 	_pickedCount(0),
 	_heldMs(-1)
@@ -149,13 +148,10 @@ void IngameBlockSelectionScreen::mouseClicked(int x, int y, int buttonNum) {
 	const int slot = minecraft->gui.getSlotIdAt(Mouse::getX(), Mouse::getY());
 	if (slot >= 0 && slot < minecraft->gui.getNumSlots() - 1) {
 		Inventory* inventory = minecraft->player->inventory;
-		// either order works: slot then item, or item then slot
-		_armed = !(_armed && slot == inventory->selected);
 		inventory->selectSlot(slot);
 		if (_picked >= 0) {
 			shortcut(_picked);
 			_picked = -1;
-			_armed = false;
 		}
 		_pendingClose = false;
 		return;
@@ -200,15 +196,25 @@ bool IngameBlockSelectionScreen::addItem(const InventoryPane* pane, int itemId)
 	_heldMs = -1;
 	ItemInstance* item = inventory->getItem(itemId);
 
-	// the creative list can't be rearranged, so a tap always shortcuts
-	if (minecraft->isCreativeMode() || _armed) {
-		if (!ItemMove::has(item)) return false;
-		_armed = false;
-		shortcut(itemId);
+	const bool creative = minecraft->isCreativeMode();
+	const bool twice = ItemMove::doubleTap(inventory, itemId);
+	// a double tap gathers the matching stacks into this one
+	if (twice && !creative && ItemMove::has(item)) {
+		_picked = -1;
+		int links[Inventory::MAX_SELECTION_SIZE];
+		for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
+			links[i] = inventory->linkedSlots[i].inventorySlot;
+		ItemMove::gather(inventory, Inventory::MAX_SELECTION_SIZE, inventory->getContainerSize(), itemId);
+		followLinks(links, itemId, -1);
 		return true;
 	}
 
-	if (_picked < 0) {
+	// the creative list can't be rearranged: picking there is only for the hotbar
+	if (_picked < 0 || creative) {
+		if (_picked == itemId) {
+			_picked = -1;
+			return true;
+		}
 		if (!ItemMove::has(item)) return false;
 		_picked = itemId;
 		_pickedCount = ItemMove::countFor(item->count, held);
@@ -221,22 +227,33 @@ bool IngameBlockSelectionScreen::addItem(const InventoryPane* pane, int itemId)
 	int links[Inventory::MAX_SELECTION_SIZE];
 	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
 		links[i] = inventory->linkedSlots[i].inventorySlot;
+	// tapping it again puts it back
+	if (from == itemId) return true;
 	ItemInstance* source = inventory->getItem(from);
 	const bool swapped = ItemMove::has(source) && ItemMove::has(item)
 		&& !ItemInstance::isStackable(source, item);
 	if (!ItemMove::move(inventory, from, inventory, itemId, _pickedCount, false, false))
 		return false;
-	const bool emptied = !ItemMove::has(inventory->getItem(from));
+	followLinks(links, itemId, swapped? from : -1);
+	return true;
+}
+
+// links were saved before items moved into 'into'; 'swappedFrom' traded places with it
+void IngameBlockSelectionScreen::followLinks(int* links, int into, int swappedFrom)
+{
+	Inventory* inventory = minecraft->player->inventory;
 	bool targetLinked = false;
 	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i)
-		targetLinked = targetLinked || links[i] == itemId;
+		targetLinked = targetLinked || links[i] == into;
 	for (int i = 0; i < Inventory::MAX_SELECTION_SIZE; ++i) {
-		if (links[i] == from && swapped) links[i] = itemId;
-		else if (links[i] == from && emptied) links[i] = targetLinked? -1 : itemId;
-		else if (links[i] == itemId && swapped) links[i] = from;
+		if (swappedFrom >= 0 && links[i] == swappedFrom) links[i] = into;
+		else if (swappedFrom >= 0 && links[i] == into) links[i] = swappedFrom;
+		else if (links[i] >= 0 && !ItemMove::has(inventory->getItem(links[i]))) {
+			links[i] = targetLinked? -1 : into;
+			targetLinked = true;
+		}
 		inventory->linkedSlots[i].inventorySlot = links[i];
 	}
-	return true;
 }
 
 void IngameBlockSelectionScreen::shortcut(int itemId)
@@ -260,6 +277,7 @@ void IngameBlockSelectionScreen::shortcut(int itemId)
 float IngameBlockSelectionScreen::pickedShare(const InventoryPane* pane, int slot)
 {
 	if (slot < 0 || slot >= (int)_shown.size() || _shown[slot] != _picked) return -1;
+	if (minecraft->isCreativeMode()) return 0;
 	ItemInstance* item = minecraft->player->inventory->getItem(_picked);
 	return ItemMove::has(item)? Mth::Min(1.0f, (float)_pickedCount / item->count) : -1;
 }
@@ -282,7 +300,7 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 	if (_blockList->queryHoldTime(&id, &ms) && id >= 0 && id < (int)_shown.size()) {
 		_heldMs = ms;
 		ItemInstance* item = minecraft->player->inventory->getItem(_shown[id]);
-		if (!minecraft->isCreativeMode() && !_armed && _picked < 0
+		if (!minecraft->isCreativeMode() && _picked < 0
 				&& ItemMove::has(item) && item->count > 1 && ms >= ItemMove::MinHoldMs) {
 			_blockList->markerType = 1;
 			_blockList->markerIndex = id;

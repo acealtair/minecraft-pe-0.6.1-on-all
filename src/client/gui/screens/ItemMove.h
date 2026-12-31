@@ -3,6 +3,7 @@
 
 #include "../../../world/inventory/FillingContainer.h"
 #include "../../../world/item/ItemInstance.h"
+#include "../../../platform/time.h"
 
 // Tap a tile to pick it up (hold for more than one), tap another to put it down
 namespace ItemMove {
@@ -17,6 +18,37 @@ namespace ItemMove {
 		const float share = (heldMs - MinHoldMs) / (500.0f + 10.0f * count);
 		const int wanted = (int)(share * count);
 		return wanted < 1? 1 : (wanted > count? count : wanted);
+	}
+
+	// true on the second quick tap of the same tile
+	inline bool doubleTap(const void* container, int slot) {
+		static const void* lastContainer = 0;
+		static int lastSlot = -1, lastMs = 0;
+		const int now = getTimeMs();
+		const bool twice = container == lastContainer && slot == lastSlot && now - lastMs < 400;
+		lastContainer = twice? 0 : container;
+		lastSlot = slot;
+		lastMs = now;
+		return twice;
+	}
+
+	// tops the stack at 'into' up from the matching stacks around it
+	inline bool gather(FillingContainer* c, int first, int end, int into) {
+		ItemInstance* target = c->getItem(into);
+		if (!has(target)) return false;
+		bool moved = false;
+		for (int i = first; i < end; ++i) {
+			ItemInstance* other = c->getItem(i);
+			const int room = target->getMaxStackSize() - target->count;
+			if (room <= 0) break;
+			if (i == into || !has(other) || !ItemInstance::isStackable(other, target)) continue;
+			const int take = other->count < room? other->count : room;
+			target->count += take;
+			if (take >= other->count) c->clearSlot(i);
+			else other->count -= take;
+			moved = true;
+		}
+		return moved;
 	}
 
 	// Moves onto an empty or matching tile, swaps whole stacks otherwise.

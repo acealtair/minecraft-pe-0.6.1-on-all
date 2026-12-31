@@ -177,6 +177,22 @@ bool ChestScreen::addItem(const Touch::InventoryPane* forPane, int itemIndex) {
 	const int held = heldMs;
 	heldMs = -1;
 
+	// a double tap gathers the matching stacks on that side into this one
+	if (ItemMove::doubleTap(c, slot) && ItemMove::has(c->getItem(slot))
+			&& !(minecraft->isCreativeMode() && c != upcast<FillingContainer>(chest))) {
+		_picked = NULL;
+		const int first = c == upcast<FillingContainer>(chest)? 0 : Inventory::MAX_SELECTION_SIZE;
+		if (!ItemMove::gather(c, first, c->getContainerSize(), slot)) return false;
+		if (c == upcast<FillingContainer>(chest)) {
+			for (int i = 0; i < chest->getContainerSize(); ++i) {
+				ItemInstance* item = chest->getItem(i);
+				ContainerSetSlotPacket p(menu->containerId, i, ItemMove::has(item)? *item : ItemInstance());
+				minecraft->raknetInstance->send(p);
+			}
+		}
+		return true;
+	}
+
 	if (!_picked) {
 		ItemInstance* item = c->getItem(slot);
 		if (!ItemMove::has(item)) return false;

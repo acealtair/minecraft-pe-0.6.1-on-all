@@ -879,6 +879,7 @@ void LevelRenderer::renderHit( Player* player, const HitResult& h, int mode, /*I
 			const int progress = (int) (destroyProgress * 10);
 			tileRenderer->tesselateInWorld(tile, h.x, h.y, h.z, 15 * 16 + progress);
 
+			glDepthMask(false);
 			t.draw();
 			t.offset(0, 0, 0);
 			glPolygonOffset(0.0f, 0.0f);
@@ -1617,6 +1618,8 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 		if (tile == NULL) tile = Tile::rock;
 		tileRenderer->tesselateInWorld(tile, h.x, h.y, h.z);
 
+		// tint only: writing depth here hid snow and rain behind glass
+		glDepthMask(false);
 		t.draw();
 		t.offset(0, 0, 0);
 		glPolygonOffset(0.0f, 0.0f);

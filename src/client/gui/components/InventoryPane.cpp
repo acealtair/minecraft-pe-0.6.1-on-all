@@ -120,8 +120,11 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 		if (screen->isDimmed(item.id))
 			fill(item.xf, item.yf, x1, y1, 0x40000000);
 		const float share = screen->pickedShare(this, item.id);
-		if (share >= 0) {
-			fill(item.xf, item.yf, x1, y1, 0x50ffffff);
+		if (share < 0) continue;
+		fill(item.xf, item.yf, x1, y1, 0x50ffffff);
+		const ItemInstance* picked = inventoryItems[item.id];
+		// no amount bar for a single item
+		if (share > 0 && picked && picked->count > 1) {
 			fill(item.xf + 8, item.yf + 3, item.xf + 24, item.yf + 5, 0xff606060);
 			fill(item.xf + 8, item.yf + 3, item.xf + 8 + 16 * share, item.yf + 5, 0xff00ff00);
 		}
@@ -188,6 +191,8 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 bool InventoryPane::onSelect( int gridId, bool selected )
 {
 	//screen->onItemSelected(gridId);
+	// the scrolling pane also reports the previous tile as deselected
+	if (!selected) return false;
 	if (screen->isAllowed(gridId))
 		if (screen->addItem(this, gridId)) {
 			lastItemIndex = gridId;
