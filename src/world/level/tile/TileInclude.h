@@ -39,6 +39,7 @@
 #include "NetherReactor.h"
 #include "QuartzBlockTile.h"
 #include "RedStoneOreTile.h"
+#include "RedstoneTiles.h"
 #include "ReedTile.h"
 #include "SandStoneTile.h"
 #include "Sapling.h"

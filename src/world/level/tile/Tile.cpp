@@ -99,6 +99,9 @@ Tile* Tile::coalOre     = NULL;
 Tile* Tile::lapisOre    = NULL;
 Tile* Tile::lapisBlock	= NULL;
 Tile* Tile::redstoneBlock = NULL;
+Tile* Tile::redStoneDust = NULL;
+Tile* Tile::redstoneTorch = NULL;
+Tile* Tile::redstoneTorch_off = NULL;
 Tile* Tile::reeds       = NULL;
 Tile* Tile::ladder      = NULL;
 Tile* Tile::obsidian    = NULL;
@@ -193,6 +196,9 @@ void Tile::initTiles() {
 	mushroom2   = (new Mushroom(40, 12 + 16))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Decorations)->setDescriptionId("mushroom");
 	goldBlock   = (new MetalTile(41, 39 - 16))->init()->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Decorations)->setDescriptionId("blockGold");
 	ironBlock   = (new MetalTile(42, 38 - 16))->init()->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Decorations)->setDescriptionId("blockIron");
+	redStoneDust = (new RedstoneWireTile(55, 10 * 16 + 4))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_NORMAL)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("redstoneDust");
+	redstoneTorch_off = (new RedstoneTorchTile(75, 7 * 16 + 3, false))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_WOOD)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("notGate");
+	redstoneTorch = (new RedstoneTorchTile(76, 6 * 16 + 3, true))->init()->setDestroyTime(0.0f)->setLightEmission(7 / 16.0f)->setSoundType(SOUND_WOOD)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("notGate");
 	redstoneBlock = (new MetalTile(152, 11 * 16 + 4))->init()->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Decorations)->setDescriptionId("blockRedstone");
 	stoneSlab   = (new StoneSlabTile(43, true))->init()->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("stoneSlab");
 	stoneSlabHalf=(new StoneSlabTile(44, false))->init()->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("stoneSlab");
@@ -637,11 +643,13 @@ bool Tile::getSignal( LevelSource* level, int x, int y, int z )
 
 bool Tile::getSignal( LevelSource* level, int x, int y, int z, int dir )
 {
+	if (redstoneBlock && id == redstoneBlock->id) return true;
 	return false;
 }
 
 bool Tile::isSignalSource()
 {
+	if (redstoneBlock && id == redstoneBlock->id) return true;
 	return false;
 }
 

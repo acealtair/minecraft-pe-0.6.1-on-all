@@ -222,6 +222,12 @@ Recipes::Recipes()
 		definition( 'X', ItemInstance(Item::coal, 1, Recipe::ANY_AUX_VALUE),//
 					'#', Item::stick));
 
+	addShapedRecipe(ItemInstance(Tile::redstoneTorch, 1), //
+		"X", //
+		"#", //
+
+		definition('X', Item::redStone, '#', Item::stick));
+
 	addShapedRecipe(ItemInstance(Item::bowl, 4), //
 		"# #", //
 		" # ", //

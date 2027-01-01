@@ -32,6 +32,9 @@ public:
 	bool			isCreative() const { return _isCreative; }
 	ListTag*		saveSurvival(ListTag* list);
 	void			loadSurvival(ListTag* list);
+	// creative items are endless, so only the hotbar choice is kept
+	ListTag*		saveHotbar(ListTag* list);
+	void			loadHotbar(ListTag* list);
 	//
 	// Selection slots
 	//

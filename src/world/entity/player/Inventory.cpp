@@ -109,6 +109,7 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::emeraldBlock));
 		addItem(new ItemInstance(Tile::redstoneBlock));
 		addItem(new ItemInstance(Item::redStone));
+		addItem(new ItemInstance(Tile::redstoneTorch));
 		addItem(new ItemInstance(Tile::obsidian));
 		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 0));
 		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 1));
@@ -191,6 +192,7 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::emeraldBlock));
 		addItem(new ItemInstance(Tile::redstoneBlock));
 		addItem(new ItemInstance(Item::redStone));
+		addItem(new ItemInstance(Tile::redstoneTorch));
 		addItem(new ItemInstance(Tile::obsidian));
 		addItem(new ItemInstance(Tile::snow));
 		addItem(new ItemInstance(Tile::glass));
@@ -347,6 +349,41 @@ void Inventory::setCreative(bool creative)
 	}
 	list->deleteChildren();
 	delete list;
+}
+
+ListTag* Inventory::saveHotbar(ListTag* list)
+{
+	for (int i = 0; i < MAX_SELECTION_SIZE; ++i) {
+		ItemInstance* item = getLinked(i);
+		if (!item) continue;
+		CompoundTag* tag = new CompoundTag();
+		tag->putByte("Slot", (char) i);
+		item->save(tag);
+		list->add(tag);
+	}
+	return list;
+}
+
+void Inventory::loadHotbar(ListTag* list)
+{
+	for (int i = 0; i < MAX_SELECTION_SIZE; ++i)
+		linkedSlots[i].inventorySlot = -1;
+
+	for (int i = 0; i < list->size(); ++i) {
+		Tag* t = list->get(i);
+		if (t->getId() != Tag::TAG_Compound) continue;
+		CompoundTag* tag = (CompoundTag*) t;
+		ItemInstance* saved = ItemInstance::fromTag(tag);
+		if (!saved) continue;
+		// point at the same item in the creative list
+		for (int j = MAX_SELECTION_SIZE; j < (int)items.size(); ++j) {
+			if (items[j] && items[j]->id == saved->id && items[j]->getAuxValue() == saved->getAuxValue()) {
+				linkSlot(tag->getByte("Slot") & 0xff, j, false);
+				break;
+			}
+		}
+		delete saved;
+	}
 }
 
 ListTag* Inventory::saveSurvival(ListTag* list)

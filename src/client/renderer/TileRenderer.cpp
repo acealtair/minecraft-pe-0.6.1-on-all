@@ -14,6 +14,7 @@
 #include "../../world/level/tile/StemTile.h"
 #include "../../world/level/tile/StairTile.h"
 #include "../../world/level/tile/FireTile.h"
+#include "../../world/level/tile/RedstoneTiles.h"
 #include "../../world/Direction.h"
 #include "../../world/Facing.h"
 #include "tileentity/TileEntityRenderer.h"
@@ -183,8 +184,8 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
 		return tesselateTorchInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_FIRE) {
 		return tesselateFireInWorld(tt, x, y, z);
-		//} else if (shape == Tile::SHAPE_RED_DUST) {
-		//    return tesselateDustInWorld(tt, x, y, z);
+	} else if (shape == Tile::SHAPE_RED_DUST) {
+		return tesselateDustInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_LADDER) {
 		return tesselateLadderInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_DOOR) {
@@ -217,6 +218,73 @@ void TileRenderer::tesselateInWorldNoCulling( Tile* tile, int x, int y, int z )
 	noCulling = true;
 	tesselateInWorld(tile, x, y, z);
 	noCulling = false;
+}
+
+bool TileRenderer::tesselateDustInWorld( Tile* tt, int x, int y, int z )
+{
+	Tesselator& t = Tesselator::instance;
+
+	float br = tt->getBrightness(level, x, y, z);
+	if (level->getData(x, y, z) > 0 && br < 0.6f) br = 0.6f;
+	int col = tt->getColor(level, x, y, z);
+	t.color(br * ((col >> 16) & 0xff) / 255.0f, br * ((col >> 8) & 0xff) / 255.0f, br * (col & 0xff) / 255.0f);
+
+	// d is a Level::getSignal direction: 2 north, 3 south, 4 west, 5 east
+	bool arm[6] = { false };
+	bool up[6] = { false };
+	for (int d = 2; d < 6; ++d) {
+		int dy;
+		arm[d] = Redstone::wireReaches(level, x, y, z, d);
+		up[d] = Redstone::wireTowards(level, x, y, z, d, dy) && dy == 1;
+	}
+	bool ns = arm[2] || arm[3], we = arm[4] || arm[5];
+	bool straight = ns != we;
+	int tex = fixedTexture >= 0? fixedTexture : tt->tex + (straight? 1 : 0);
+	float u = ((tex & 0xf) << 4) / 256.0f, v = (tex & 0xf0) / 256.0f;
+	const float S = 15.99f / 256.0f;
+
+	float x0 = 0, x1 = 1, z0 = 0, z1 = 1;
+	if (!straight && (ns || we)) {
+		if (!arm[4]) x0 = 5 / 16.0f;
+		if (!arm[5]) x1 = 11 / 16.0f;
+		if (!arm[2]) z0 = 5 / 16.0f;
+		if (!arm[3]) z1 = 11 / 16.0f;
+	}
+	float yy = y + 1 / 64.0f;
+	// the line texture runs west to east, turn it for north-south
+	bool turn = straight && ns;
+	auto corner = [&](float cx, float cz) {
+		float tu = turn? cz : cx, tv = turn? cx : cz;
+		t.vertexUV(x + cx, yy, z + cz, u + tu * S, v + tv * S);
+	};
+	corner(x1, z1);
+	corner(x1, z0);
+	corner(x0, z0);
+	corner(x0, z1);
+
+	// climbing the side of the block next door
+	tex = tt->tex + 1;
+	u = ((tex & 0xf) << 4) / 256.0f, v = (tex & 0xf0) / 256.0f;
+	for (int d = 2; d < 6; ++d) {
+		if (!up[d]) continue;
+		const float in = 1 / 64.0f;
+		float ax, az, bx, bz;
+		if (d == 2)      { ax = 0; bx = 1; az = bz = in; }
+		else if (d == 3) { ax = 0; bx = 1; az = bz = 1 - in; }
+		else if (d == 4) { az = 0; bz = 1; ax = bx = in; }
+		else             { az = 0; bz = 1; ax = bx = 1 - in; }
+		const float top = y + 1 + 1 / 64.0f;
+		// both windings, so it shows from either side
+		t.vertexUV(x + ax, top, z + az, u + S, v);
+		t.vertexUV(x + ax, y,   z + az, u,     v);
+		t.vertexUV(x + bx, y,   z + bz, u,     v + S);
+		t.vertexUV(x + bx, top, z + bz, u + S, v + S);
+		t.vertexUV(x + bx, top, z + bz, u + S, v + S);
+		t.vertexUV(x + bx, y,   z + bz, u,     v + S);
+		t.vertexUV(x + ax, y,   z + az, u,     v);
+		t.vertexUV(x + ax, top, z + az, u + S, v);
+	}
+	return true;
 }
 
 bool TileRenderer::tesselateTorchInWorld( Tile* tt, int x, int y, int z )

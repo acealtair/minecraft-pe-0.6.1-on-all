@@ -605,6 +605,8 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 		// reopened in survival before the items were handed back
 		else inventory->load(stash);
 	}
+	if (inventory->isCreative() && entityTag->contains("CreativeHotbar", Tag::TAG_List))
+		inventory->loadHotbar(entityTag->getList("CreativeHotbar"));
 	if (entityTag->contains("Armor", Tag::TAG_List)) {
 		loadArmor(armor, entityTag->getList("Armor"));
 	}
@@ -651,6 +653,9 @@ void Player::addAdditonalSaveData(CompoundTag* entityTag) {
 	else delete stashTag;
 	//else
 	//	delete inventoryTag;
+
+	if (inventory->isCreative())
+		entityTag->put("CreativeHotbar", inventory->saveHotbar(new ListTag()));
 
 	ListTag* armorTag = saveArmor(armor);
 	entityTag->put("Armor", armorTag);

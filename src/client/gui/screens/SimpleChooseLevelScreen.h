@@ -40,6 +40,8 @@ private:
 	// "World options" page toggles plus "Done"
 	static const int OPTION_BUTTONS = 12;
 	Button* bOptions;
+	Button* bMore;
+	bool showMore;
 	Button* bWorld[OPTION_BUTTONS];
 	bool showOptions;
 	bool showRules;

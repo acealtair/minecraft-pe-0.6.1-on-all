@@ -2210,7 +2210,8 @@ bool Level::hasDirectSignal(int x, int y, int z) {
 }
 
 bool Level::getSignal(int x, int y, int z, int dir) {
-	if (isSolidBlockingTile(x, y, z)) {
+	// a solid source (redstone block) still gives its own signal
+	if (isSolidBlockingTile(x, y, z) && !Tile::tiles[getTile(x, y, z)]->isSignalSource()) {
 		return hasDirectSignal(x, y, z);
 	}
 	int t = getTile(x, y, z);

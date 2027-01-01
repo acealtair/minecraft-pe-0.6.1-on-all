@@ -109,6 +109,11 @@ void SimpleChooseLevelScreen::init()
         buttons.push_back(b);
         tabButtons.push_back(b);
     }
+    // only used on narrow screens, to keep the first page short
+    showMore = false;
+    bMore = touch ? (Button*) new Touch::TButton(6, "More...") : new Button(6, "More...");
+    buttons.push_back(bMore);
+    tabButtons.push_back(bMore);
     updateOptionLabels();
 
     textBoxes.push_back(&tLevelName);
@@ -244,6 +249,7 @@ void SimpleChooseLevelScreen::setupPositions()
     } else {
         bWorld[11]->x = centerX - 166;
     }
+    bMore->x = ColumnScroll::Away;
     if (narrow()) layoutColumn();
 }
 
@@ -262,10 +268,19 @@ void SimpleChooseLevelScreen::layoutColumn()
         Button* rules[] = { bCrouchRule, bKeepRule, bWorld[11], bWeatherRule, bRulesDone };
         for (Button* b : rules) column.add(*b, width, w);
     } else {
-        column.add(tLevelName, width, w, 12);
-        column.add(tSeed, width, w, 12);
-        Button* main[] = { bGamemode, bRules, bOptions, bCreate };
-        for (Button* b : main) column.add(*b, width, w);
+        bMore->msg = showMore ? "Done" : "More...";
+        if (showMore) {
+            bGamemode->x = bCreate->x = ColumnScroll::Away;
+            column.add(tLevelName, width, w, 12);
+            column.add(tSeed, width, w, 12);
+            Button* more[] = { bRules, bOptions, bMore };
+            for (Button* b : more) column.add(*b, width, w);
+        } else {
+            tLevelName.x = tSeed.x = ColumnScroll::Away;
+            bRules->x = bOptions->x = ColumnScroll::Away;
+            Button* main[] = { bGamemode, bMore, bCreate };
+            for (Button* b : main) column.add(*b, width, w);
+        }
     }
     if (column.end()) layoutColumn();
 }
@@ -363,6 +378,15 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
 {
     if (hasChosen)
         return;
+
+    if (button == bMore) {
+        showMore = !showMore;
+        column.offset = 0;
+        tLevelName.loseFocus(minecraft);
+        tSeed.loseFocus(minecraft);
+        setupPositions();
+        return;
+    }
 
     if (button == bOptions || button == bWorld[7]) {
         showOptions = (button == bOptions);
