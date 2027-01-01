@@ -190,7 +190,11 @@ public:
 
     void animateTick(Level* level, int x, int y, int z, Random* random) {
 
-        if (random->nextInt(24) == 0) {
+        // crackle almost constantly, but never stack a big blaze into every channel
+        static long lastCrackle = 0;
+        long now = level->getTime();
+        if (random->nextInt(3) == 0 && (now - lastCrackle >= 12 || now < lastCrackle)) {
+            lastCrackle = now;
             level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "fire.fire", 1 + random->nextFloat(), random->nextFloat() * 0.7f + 0.3f);
         }
 
