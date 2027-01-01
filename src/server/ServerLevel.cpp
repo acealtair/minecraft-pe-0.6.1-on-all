@@ -3,9 +3,12 @@
 #include "../network/packet/SetTimePacket.h"
 #include "../network/packet/SetHealthPacket.h"
 #include "../world/level/tile/LevelEvent.h"
+#include "../world/level/tile/Tile.h"
+#include "../world/level/LevelConstants.h"
 ServerLevel::ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = NULL */)
 	: super(levelStorage, levelName, settings, generatorVersion, fixedDimension),
-	allPlayersAreSleeping(false){
+	allPlayersAreSleeping(false),
+	redstoneResumed(false){
 
 }
 
@@ -61,7 +64,24 @@ bool ServerLevel::allPlayersSleeping() {
 	return false;
 }
 
+void ServerLevel::resumeRedstone() {
+	const int size = 16 * LevelConstants::CHUNK_CACHE_WIDTH;
+	const int on = Tile::redstoneTorch->id, off = Tile::redstoneTorch_off->id;
+	for (int x = 0; x < size; ++x)
+		for (int z = 0; z < size; ++z)
+			for (int y = 0; y < DEPTH; ++y) {
+				const int t = getTile(x, y, z);
+				// a torch that disagrees with its input schedules itself again
+				if (t == on || t == off)
+					Tile::tiles[t]->neighborChanged(this, x, y, z, t);
+			}
+}
+
 void ServerLevel::tick() {
+	if (!redstoneResumed) {
+		redstoneResumed = true;
+		resumeRedstone();
+	}
 	super::tick();
 
 	if (allPlayersSleeping()) {

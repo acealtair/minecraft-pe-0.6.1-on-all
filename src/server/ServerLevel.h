@@ -15,6 +15,10 @@ public:
 	void tick();
 protected:
 	bool allPlayersAreSleeping;
+private:
+	// delayed updates are not saved, so torches are woken once after loading
+	void resumeRedstone();
+	bool redstoneResumed;
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL__ServerLevel_H__ */
