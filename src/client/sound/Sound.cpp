@@ -33,6 +33,8 @@
 #include "data/water.pcm"
 #include "data/lava.pcm"
 #include "data/lavapop.pcm"
+#include "data/fire.pcm"
+#include "data/ignite.pcm"
 #include "data/pop.pcm"
 #include "data/pop2.pcm"
 #include "data/hurt.pcm"
@@ -155,6 +157,8 @@ SoundDesc SA_splash((char*)PCM_splash);
 SoundDesc SA_water((char*)PCM_water);
 SoundDesc SA_lava((char*)PCM_lava);
 SoundDesc SA_lavapop((char*)PCM_lavapop);
+SoundDesc SA_fire((char*)PCM_fire);
+SoundDesc SA_ignite((char*)PCM_ignite);
 
 SoundDesc SA_door_open((char*)PCM_door_open);
 SoundDesc SA_door_close((char*)PCM_door_close);

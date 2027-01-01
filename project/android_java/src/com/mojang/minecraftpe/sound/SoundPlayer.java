@@ -32,6 +32,8 @@ public class SoundPlayer
 			new SoundId(R.raw.water, "liquid.water"),
 			new SoundId(R.raw.lava, "liquid.lava"),
 			new SoundId(R.raw.lavapop, "liquid.lavapop"),
+			new SoundId(R.raw.fire, "fire.fire"),
+			new SoundId(R.raw.ignite, "fire.ignite"),
 			new SoundId(R.raw.hurt, "random.hurt"),
 			new SoundId(R.raw.pop, "random.pop"),
 
