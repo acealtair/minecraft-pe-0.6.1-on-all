@@ -17,12 +17,17 @@ namespace ItemTabs {
 
 static bool in(int id, int from, int to) { return id >= from && id <= to; }
 
+bool isRedstone( const ItemInstance& item ) {
+	return item.id == Item::redStone->id || item.id == Tile::redstoneTorch->id || item.id == Tile::redstoneBlock->id;
+}
+
 int tabOf( const ItemInstance& item ) {
 	const int id = item.id;
+	if (isRedstone(item)) return WEAPONS;
 	if (id >= 256) {
 		// classic item ids
 		if (in(id, 256, 259) || id == 261 || id == 262 || in(id, 267, 279) || in(id, 283, 286)
-			|| in(id, 290, 294) || in(id, 298, 317) || id == 331 || id == 359 || id == 383)
+			|| in(id, 290, 294) || in(id, 298, 317) || id == 359 || id == 383)
 			return WEAPONS;
 		// painting, sign, doors, bed
 		if (id == 321 || id == 323 || id == 324 || id == 330 || id == 355) return DECOR;

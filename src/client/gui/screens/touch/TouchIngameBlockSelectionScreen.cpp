@@ -94,6 +94,10 @@ void IngameBlockSelectionScreen::selectFilter(int filter)
 	// the creative list reads best by name, a survival one stays as carried
 	if (filter == ItemTabs::COUNT && minecraft->isCreativeMode())
 		std::stable_sort(found.begin(), found.end(), byName);
+	if (filter == ItemTabs::WEAPONS)
+		std::stable_partition(found.begin(), found.end(), [inventory](const std::pair<std::string, int>& e) {
+			return !ItemTabs::isRedstone(*inventory->getItem(e.second));
+		});
 
 	_shown.clear();
 	for (unsigned int i = 0; i < found.size(); ++i)

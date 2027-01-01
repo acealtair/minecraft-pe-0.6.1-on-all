@@ -21,7 +21,7 @@ jobs:
 
     strategy:
       matrix:
-        abi: [ arm64-v8a ]
+        abi: [ all ]   # fat APK: arm64-v8a and armeabi-v7a
 
     env:
       ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
@@ -117,7 +117,7 @@ jobs:
 
       - name: Rename Android Artifact
         run: |
-          mv minecraftpe-apk-arm64-v8a/minecraftpe-v8a-debug.apk minecraftpe-${{ steps.ref.outputs.hash }}-android-arm64-v8a.apk
+          mv minecraftpe-apk-all/minecraftpe-all-debug.apk minecraftpe-${{ steps.ref.outputs.hash }}-android-universal.apk
 
       - name: Zip Data
         uses: vimtor/action-zip@v1.2
@@ -137,4 +137,4 @@ jobs:
             MinecraftPE development release for commit ${{ github.sha }}.
           files: |
             ./data.zip
-            ./minecraftpe-${{ steps.ref.outputs.hash }}-android-arm64-v8a.apk
+            ./minecraftpe-${{ steps.ref.outputs.hash }}-android-universal.apk

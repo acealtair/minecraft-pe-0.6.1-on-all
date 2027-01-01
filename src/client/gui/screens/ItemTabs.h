@@ -17,6 +17,8 @@ namespace ItemTabs {
 	static const int BUILD = 3;		// bricks
 	static const int COUNT = 4;
 
+	// redstone parts sit at the bottom of the weapons and armor tab
+	bool isRedstone(const ItemInstance& item);
 	int tabOf(const ItemInstance& item);
 	ItemInstance icon(int tab);		// COUNT gives the grass block of "All"
 }
