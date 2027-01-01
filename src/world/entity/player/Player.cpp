@@ -799,6 +799,11 @@ void Player::remove() {
 }
 
 //@Override
+// invulnerable (creative) players never look like they are burning
+bool Player::isOnFire() {
+    return !abilities.invulnerable && super::isOnFire();
+}
+
 bool Player::isInWall() {
     return super::isInWall();
 }

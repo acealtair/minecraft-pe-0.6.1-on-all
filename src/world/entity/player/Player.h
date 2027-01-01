@@ -72,6 +72,7 @@ public:
     bool isCreativeModeAllowed();
 	bool isPlayer();
     bool isInWall();
+	virtual bool isOnFire();
 
 	virtual bool hasResource( int id );
 
